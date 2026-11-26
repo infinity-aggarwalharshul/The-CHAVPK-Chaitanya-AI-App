@@ -1,0 +1,223 @@
+# The CHAVPK — Deployment Guide
+
+## Deployment Options
+
+| Option | Auth | DB | Difficulty | Best For |
+|--------|------|----|-----------|---------|
+| Static (file://) | IndexedDB | Browser | ⭐ Easy | Local demo |
+| GitHub Pages | IndexedDB | Browser | ⭐⭐ Easy | Public showcase |
+| Cloudflare Pages | IndexedDB | Browser | ⭐⭐ Easy | CDN-backed demo |
+| VPS + Python | SQLite3 | Server | ⭐⭐⭐ Medium | Full features |
+| Cloud (Railway/Render) | SQLite3 | Server | ⭐⭐⭐ Medium | Production demo |
+
+---
+
+## Option 1: Static Deployment (Simplest)
+
+No server needed. IndexedDB auth fallback activates automatically.
+
+### GitHub Pages
+
+1. Push `index.html` and `assets/` to `main` branch
+2. Go to **Settings → Pages → Source: Deploy from branch (main)**
+3. URL: `https://infinity-aggarwalharshul.github.io/The-CHAVPK-Chaitanya-AI-App/`
+
+> **Note:** `server.py` and SQLite auth won't work on GitHub Pages. Users will use the browser-side IndexedDB auth fallback.
+
+### Cloudflare Pages
+
+1. Connect your GitHub repo to Cloudflare Pages
+2. Build command: (leave empty — static HTML)
+3. Build output directory: `/` (root)
+4. Deploy
+
+### Direct File Open
+```bash
+# Windows
+start index.html
+
+# macOS
+open index.html
+
+# Linux
+xdg-open index.html
+```
+
+---
+
+## Option 2: Python Server Mode (Full Features)
+
+Requires Python 3.11+ — **no pip install needed** (stdlib only).
+
+### Local Development
+
+```bash
+git clone https://github.com/infinity-aggarwalharshul/The-CHAVPK-Chaitanya-AI-App.git
+cd The-CHAVPK-Chaitanya-AI-App
+
+# Default: http://127.0.0.1:8000
+python server.py
+
+# Custom host/port
+python server.py --host 0.0.0.0 --port 9000
+
+# Custom DB path
+python server.py --db /data/chavpk.db
+
+# Override founder password
+set CHAVPK_FOUNDER_PASSWORD=YourSecurePass2026    # Windows
+export CHAVPK_FOUNDER_PASSWORD=YourSecurePass2026  # Linux/macOS
+python server.py
+```
+
+The server:
+- Auto-creates `chavpk_auth.db` on first run
+- Seeds 2 demo accounts (founder + member)
+- Logs requests to stdout
+- Serves `index.html` and `assets/` as static files
+
+### VPS Deployment (Linux)
+
+```bash
+# Install Python 3.11 (Ubuntu/Debian)
+sudo apt update && sudo apt install python3.11 python3.11-dev
+
+# Clone repo
+git clone https://github.com/infinity-aggarwalharshul/The-CHAVPK-Chaitanya-AI-App.git
+cd The-CHAVPK-Chaitanya-AI-App
+
+# Run as systemd service
+sudo tee /etc/systemd/system/chavpk.service > /dev/null <<EOF
+[Unit]
+Description=CHAVPK AI App Server
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/chavpk
+ExecStart=/usr/bin/python3.11 server.py --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+Environment=CHAVPK_FOUNDER_PASSWORD=YourSecurePass2026
+Environment=CHAVPK_DB_PATH=/data/chavpk_auth.db
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl enable chavpk
+sudo systemctl start chavpk
+sudo systemctl status chavpk
+```
+
+### Nginx Reverse Proxy (Optional, for HTTPS)
+
+```nginx
+server {
+    listen 80;
+    server_name yourdomain.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name yourdomain.com;
+
+    ssl_certificate /etc/letsencrypt/live/yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/yourdomain.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+---
+
+## Option 3: Cloud Platforms
+
+### Railway (Recommended for quick cloud deployment)
+
+1. Create a new project on [Railway](https://railway.app)
+2. Connect your GitHub repo
+3. Add environment variables:
+   - `CHAVPK_FOUNDER_PASSWORD` = your secure password
+   - `PORT` = `8000` (Railway sets `$PORT` automatically — update server.py to read it)
+4. Railway will auto-detect Python and run `python server.py`
+
+### Render
+
+1. New Web Service → Connect GitHub repo
+2. Build Command: (leave empty)
+3. Start Command: `python server.py --host 0.0.0.0 --port $PORT`
+4. Environment variables: `CHAVPK_FOUNDER_PASSWORD`
+
+### PythonAnywhere
+
+1. Upload all files via the Files tab
+2. Go to **Web → Add a new web app → Manual configuration → Python 3.11**
+3. Set WSGI configuration to point to your `server.py`
+4. The SQLite DB will persist in your home directory
+
+---
+
+## Environment Variables Reference
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `CHAVPK_FOUNDER_PASSWORD` | `Founder@2026` | Founder account password at DB seeding |
+| `HOST` | `127.0.0.1` | Server bind address |
+| `PORT` | `8000` | Server listen port |
+| `CHAVPK_DB_PATH` | `./chavpk_auth.db` | SQLite database file path |
+
+---
+
+## Security Checklist for Production
+
+- [ ] Change `CHAVPK_FOUNDER_PASSWORD` from default `Founder@2026`
+- [ ] Run behind HTTPS (nginx + Let's Encrypt / Cloudflare)
+- [ ] Set `HOST=127.0.0.1` if behind reverse proxy (not `0.0.0.0`)
+- [ ] Store `chavpk_auth.db` outside the web root
+- [ ] Regularly backup the SQLite DB: `cp chavpk_auth.db chavpk_auth.db.bak`
+- [ ] Never commit `chavpk_auth.db` to git (it's in `.gitignore`)
+- [ ] Review CORS settings in `server.py` for production use
+
+---
+
+## Troubleshooting
+
+### Server won't start
+```bash
+# Check Python version (needs 3.11+)
+python --version
+
+# Check port availability
+netstat -an | grep 8000      # Linux/macOS
+netstat -an | findstr 8000   # Windows
+
+# Run with explicit Python path
+python3.11 server.py
+```
+
+### Database errors
+```bash
+# Delete and recreate (dev only — loses all data)
+del chavpk_auth.db    # Windows
+rm chavpk_auth.db     # Linux/macOS
+python server.py      # Auto-recreates with seed data
+```
+
+### Auth not working in browser
+- Ensure server is running: `curl http://127.0.0.1:8000/api/health`
+- If server unreachable, IndexedDB fallback activates — check Login tab for adapter indicator
+- Clear browser cache/IndexedDB: DevTools → Application → IndexedDB → Delete
+
+### FX rates not loading
+- The app fetches from `open.er-api.com` — requires internet connection
+- Rates are cached for 1 hour in `state.fxRatesPerUsd`
+- If offline, cached rates from last session are used

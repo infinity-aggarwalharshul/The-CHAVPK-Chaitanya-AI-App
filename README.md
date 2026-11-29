@@ -87,10 +87,18 @@ The platform combines a **LangGraph 5-node multi-agent AI system**, **virtual cl
 - CHC Crypto alternative payment
 
 ### 🔐 Dual Auth Database
-- **Primary**: Python SQLite3 server with PBKDF2-HMAC-SHA256 (310,000 iterations)
+- **Primary**: Python SQLite3 server with PBKDF2-HMAC-SHA256 (100,000 iterations)
 - **Fallback**: Browser IndexedDB with WebCrypto SHA-256
-- Session tokens (UUID4), OTP single-use system
+- URL-safe random session tokens, single-use OTP challenges
 - 4 login modes: Company ID, Virtual ID, Founder, Guest
+
+### 🏢 Enterprise Knowledge Search (Optional)
+- Qdrant-backed vector storage with an OpenAI-compatible embeddings API
+- Authenticated, chunked document upsert, semantic search, and deletion endpoints
+- Results and writes are isolated to the authenticated account
+- Disabled until vector-service environment variables are configured
+- Document text is sent to the configured embedding service and stored in the configured Qdrant instance
+- This API is separate from the simulated task pipeline; it does not claim generated answers are grounded in retrieved documents
 
 ### 📱 Multimodal Capabilities
 - 📷 Camera (getUserMedia) — capture & upload
@@ -131,26 +139,28 @@ Full UI translations: English · Hindi · Sanskrit · Tamil · Spanish · French
   ┌──────────────▼───────────────────────────────┐
   │            server.py (Python stdlib only)     │
   │  ┌─────────────────────────────────────────┐  │
-  │  │        SQLite3 Database (8 tables)       │  │
-  │  │  users · sessions · otps · payments      │  │
-  │  │  tasks · vault · contacts · quotas       │  │
+  │  │        SQLite3 Database (9 tables)       │  │
+  │  │ users · sessions · OTP/email verification │  │
+  │  │ payments · tasks · vault · contacts       │  │
+  │  │ vector_tenants (optional vector isolation)│  │
   │  └─────────────────────────────────────────┘  │
   │  11 REST endpoints (health, auth, tasks…)      │
   └───────────────────────────────────────────────┘
 ```
 
-### Database Schema (8 Tables)
+### Database Schema (9 Tables)
 
 | Table | Purpose |
 |-------|---------|
-| `users` | Accounts with PBKDF2-SHA256 hashed passwords, roles, quota |
-| `sessions` | Active session tokens (UUID4) with expiry |
-| `otps` | Single-use one-time passwords for 2FA |
+| `users` | Accounts with PBKDF2-SHA256 hashed passwords, roles, and task quotas |
+| `sessions` | Active URL-safe random session tokens with expiry |
+| `otp_challenges` | Single-use one-time passwords |
+| `email_verifications` | Email verification state |
 | `payments` | UPI/CHC transaction records with UTR duplicate guard |
-| `tasks` | AI task submissions with status and results |
-| `vault` | File metadata (name, type, size, path) |
-| `contacts` | Support tickets submitted by users |
-| `task_quotas` | Per-user freemium task count tracking |
+| `task_executions` | Task execution records |
+| `cloud_vault` | Uploaded file metadata |
+| `contact_messages` | Support tickets submitted by users |
+| `vector_tenants` | Stable per-account Qdrant tenant isolation IDs |
 
 ---
 
@@ -196,18 +206,19 @@ Base URL: `http://127.0.0.1:8000`
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `GET` | `/api/health` | None | Server health + DB stats |
-| `POST` | `/api/register` | None | Register new user |
-| `POST` | `/api/login` | None | Login (4 modes) |
-| `POST` | `/api/logout` | Token | Invalidate session |
-| `GET` | `/api/me` | Token | Current user profile |
-| `POST` | `/api/verify-email` | Token | Send email OTP |
-| `POST` | `/api/otp` | None | Validate OTP |
-| `POST` | `/api/payments/submit` | Token | Submit UPI/CHC payment |
-| `POST` | `/api/tasks/execute` | Token | Execute AI task |
-| `GET/POST/DELETE` | `/api/vault/*` | Token | File vault operations |
-| `POST` | `/api/contact` | Optional | Submit support ticket |
-| `GET` | `/api/db/stats` | Founder | Full database statistics |
+| `GET` | `/api/v1/health` | None | Server health + DB counts |
+| `POST` | `/api/v1/auth/register` | None | Register new user |
+| `POST` | `/api/v1/auth/login` | None | Login (company, virtual ID, founder, guest) |
+| `POST` | `/api/v1/auth/logout` | Token | Invalidate session |
+| `GET` | `/api/v1/auth/me` | Token | Current user profile |
+| `POST` | `/api/v1/auth/verify-email` | None | Mark email verified (demo flow) |
+| `POST` | `/api/v1/auth/otp` | None | Generate demo OTP |
+| `POST` | `/api/v1/payments/submit` | Optional | Record UPI/CHC payment reference |
+| `POST` | `/api/v1/tasks/execute` | Optional | Record a simulated task execution |
+| `GET/POST/DELETE` | `/api/v1/vault/*` | Optional | Vault metadata operations |
+| `POST` | `/api/v1/contact` | None | Submit support ticket |
+| `GET` | `/api/v1/db/stats` | None | Database counts and recent users |
+| `POST` | `/api/v1/enterprise/vectors/{upsert,search,delete}` | Token | Qdrant-backed account-scoped retrieval |
 
 See [docs/API.md](docs/API.md) for full request/response examples.
 
@@ -253,7 +264,7 @@ Payments go directly to the founder's verified UPI:
 upi://pay?pa=aggarwalharshul49-1@okhdfcbank&pn=Harshul%20Aggarwal%20(IAH)&cu=INR
 ```
 
-**After payment:** Enter your UTR (transaction reference) in the app. The server validates it, checks for duplicates, and activates your plan instantly.
+**Demo behavior:** Enter a transaction reference in the app. The server checks its format and uniqueness, then grants the plan; it does not verify the payment with a bank or blockchain provider. Do not use this flow for real paid entitlements.
 
 ---
 
@@ -261,11 +272,11 @@ upi://pay?pa=aggarwalharshul49-1@okhdfcbank&pn=Harshul%20Aggarwal%20(IAH)&cu=INR
 
 ### PBKDF2-SHA256 (Server Mode)
 ```
-Password → PBKDF2-HMAC-SHA256 (310,000 iterations, 32-byte salt) → stored hash
+Password → PBKDF2-HMAC-SHA256 (100,000 iterations, 16-byte salt) → stored hash
 ```
-- Session tokens: UUID4, stored in `sessions` table
+- Session tokens: cryptographically random URL-safe tokens, stored in `sessions`
 - OTP: 6-digit, single-use, 10-minute expiry
-- Founder gating: special `role='founder'` column check
+- Founder role checks are performed for founder-only UI sections; not all API endpoints enforce the role server-side
 
 ### IndexedDB Fallback (Offline / file://)
 - WebCrypto SHA-256 password hashing
@@ -312,10 +323,12 @@ Password → PBKDF2-HMAC-SHA256 (310,000 iterations, 32-byte salt) → stored ha
 | Python 3.11+ | HTTP server (stdlib `http.server`) |
 | SQLite3 | Auth database (stdlib `sqlite3`) |
 | PBKDF2-HMAC-SHA256 | Password hashing (stdlib `hashlib`) |
-| UUID4 | Session tokens (stdlib `uuid`) |
+| `secrets.token_urlsafe` | Session tokens |
 | JSON | API communication (stdlib `json`) |
 
 **Zero external Python dependencies** — runs with any Python 3.11+ installation.
+
+Enterprise vector search uses external Qdrant and embedding services over HTTPS; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for configuration. Core server and browser features continue to run without these integrations.
 
 ---
 
@@ -403,6 +416,14 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for detailed deployment guides.
 | `HOST` | `127.0.0.1` | Server bind host |
 | `PORT` | `8000` | Server listen port |
 | `CHAVPK_DB_PATH` | `./chavpk_auth.db` | SQLite database file path |
+| `CHAVPK_QDRANT_URL` | (unset) | Qdrant base URL; enables enterprise vector endpoints |
+| `CHAVPK_QDRANT_API_KEY` | (unset) | Qdrant API key, when required |
+| `CHAVPK_QDRANT_COLLECTION` | `chavpk-enterprise` | Qdrant collection name |
+| `CHAVPK_EMBEDDING_API_URL` | OpenAI embeddings URL | OpenAI-compatible embeddings endpoint |
+| `CHAVPK_EMBEDDING_API_KEY` | (unset) | Embeddings provider API key |
+| `CHAVPK_EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model name |
+| `CHAVPK_VECTOR_SIZE` | `1536` | Embedding and collection vector dimension |
+| `CHAVPK_EMBEDDING_DIMENSIONS` | (unset) | Optional output dimension sent to compatible embedding APIs |
 
 ---
 

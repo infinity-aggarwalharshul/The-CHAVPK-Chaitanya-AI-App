@@ -174,6 +174,16 @@ server {
 | `HOST` | `127.0.0.1` | Server bind address |
 | `PORT` | `8000` | Server listen port |
 | `CHAVPK_DB_PATH` | `./chavpk_auth.db` | SQLite database file path |
+| `CHAVPK_QDRANT_URL` | unset | Qdrant base URL; enables enterprise vector endpoints |
+| `CHAVPK_QDRANT_API_KEY` | unset | Qdrant API key, if required by the deployment |
+| `CHAVPK_QDRANT_COLLECTION` | `chavpk-enterprise` | Qdrant collection name |
+| `CHAVPK_EMBEDDING_API_URL` | `https://api.openai.com/v1/embeddings` | OpenAI-compatible embeddings endpoint |
+| `CHAVPK_EMBEDDING_API_KEY` | unset | Embeddings provider credential |
+| `CHAVPK_EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model identifier |
+| `CHAVPK_VECTOR_SIZE` | `1536` | Vector dimension; must match the embedding model |
+| `CHAVPK_EMBEDDING_DIMENSIONS` | unset | Optional embedding API dimensions parameter; must match vector size |
+
+Enterprise vector search is optional and available only in Python server mode. Configure the Qdrant and embeddings URLs/credentials before enabling it. For production, keep credentials in the hosting provider's secret manager, use HTTPS, and set vector dimensions to the selected model's output. Document text is sent to the configured embedding provider and stored in the configured Qdrant collection as overlapping chunks with account-scoped payload filters. The current task pipeline is simulated and does not automatically use vector search to generate task responses.
 
 ---
 
@@ -213,7 +223,7 @@ python server.py      # Auto-recreates with seed data
 ```
 
 ### Auth not working in browser
-- Ensure server is running: `curl http://127.0.0.1:8000/api/health`
+- Ensure server is running: `curl http://127.0.0.1:8000/api/v1/health`
 - If server unreachable, IndexedDB fallback activates — check Login tab for adapter indicator
 - Clear browser cache/IndexedDB: DevTools → Application → IndexedDB → Delete
 

@@ -17,10 +17,11 @@ The CHAVPK is a **single-page application (SPA)** that runs in two modes:
 │                                                                              │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │                        index.html (4.4 MB)                           │    │
+│  │                        problem_solver.js                              │    │
 │  │                                                                      │    │
 │  │  ╔══════════╗ ╔══════════╗ ╔══════════╗ ╔══════════╗ ╔══════════╗  │    │
-│  │  ║   Home   ║ ║LangGraph ║ ║ Find     ║ ║Currencies║ ║Plans/Pay ║  │    │
-│  │  ║   Tab    ║ ║  AI Tab  ║ ║ Client   ║ ║   Tab    ║ ║   Tab    ║  │    │
+│  │  ║   Home   ║ ║  Task   ║ ║ Find     ║ ║Currencies║ ║Plans/Pay ║  │    │
+│  │  ║   Tab    ║ ║ Preview ║ ║ Client   ║ ║   Tab    ║ ║   Tab    ║  │    │
 │  │  ╚══════════╝ ╚══════════╝ ╚══════════╝ ╚══════════╝ ╚══════════╝  │    │
 │  │  ╔══════════╗ ╔══════════╗ ╔══════════╗                             │    │
 │  │  ║  Blogs   ║ ║  About   ║ ║ Login/DB ║                             │    │
@@ -107,7 +108,9 @@ const db = {
 
 ---
 
-## LangGraph Pipeline
+## Simulated Task Pipeline
+
+The five named stages below are a front-end animation only. They do not invoke LangGraph or an LLM, and the task preview is not a generated or verified deliverable.
 
 ```
 Input Query (from user)
@@ -171,8 +174,16 @@ Input Query (from user)
 
 ### Payment Security
 - UTR/reference stored with UNIQUE constraint — prevents duplicate references
-- Server selects plan pricing, but does not verify payment with a provider
+- Reference submissions are stored as `Demo - Unverified`; they do not activate paid entitlements
+- Proposed enterprise prices are sales-assisted display offers, not active subscriptions or checkout plans
 - No credit card or sensitive financial data stored
+
+### Enterprise Problem-Solving Studio
+- `problem_solver.js` produces deterministic, explainable prioritization and action-plan data without sending case details to an external model or server
+- Light, Standard, and Heavy modes produce 3, 6, or 9 action workstreams and cap the browser-local active case board at 3, 10, or 25 cases
+- JSON export is available; local cases are not shared across browsers or team members and have no server backup
+- The priority score is a decision-support aid, not a financial forecast or autonomous execution
+- Enterprise monthly prices are proposed and sales-assisted; billing, team access control, and contracted service levels are not implemented
 
 ### Founder Gating
 - INR conversion view requires `role='founder'` in DB
@@ -195,7 +206,7 @@ index.html
 │   ├── #sidebar — Collapsible feature navigator
 │   │
 │   ├── #tab-home — Hero section, feature cards, quick launch buttons
-│   ├── #tab-agent — LangGraph 5-node UI, chat interface, mic/camera/GPS
+│   ├── #tab-agent — simulated task preview, chat interface, mic/camera/GPS
 │   ├── #tab-globe — D3.js virtual globe, client cards, bounty listings
 │   ├── #tab-currency — FX rate table, converter, CHC tracker
 │   ├── #tab-pricing — Plans comparison, UPI QR, CHC payment, receipt
@@ -207,11 +218,12 @@ index.html
     ├── Constants (UPI_ID, FOUNDER_*, PLANS)
     ├── State management (global `state` object)
     ├── DB Adapter (server + IndexedDB implementations)
-    ├── LangGraph engine (animateLangGraph, processQuery)
+    ├── Task-preview animation (animateLangGraph, processQuery)
     ├── Globe renderer (D3 geo, client node system)
     ├── FX Gateway (fetchFxRates, renderCurrencyTable)
     ├── Payment engine (renderQrSection, handlePaymentSubmit)
-    ├── Task Mode (freemiumTaskEngine, executeTask)
+    ├── Problem-solving plans (problem_solver.js, local browser case board)
+    ├── Task Mode (simulated task execution and demo quotas)
     ├── i18n engine (applyLang, 10 language dictionaries)
     ├── Audio synthesis (playShankhChime, Web Audio API)
     └── Init (DOMContentLoaded, tab routing, event listeners)

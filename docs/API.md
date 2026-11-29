@@ -76,13 +76,21 @@ These are demonstration flows and are not suitable for real identity verificatio
 }
 ```
 
-Supported plans are `task_pass` and `pro`; payment methods are `upi_qr` and `chc_crypto`. The server checks the plan, reference length, and duplicate references, then records the payment as `Verified` and grants plan credits. **It does not verify a payment with a bank, UPI provider, or blockchain. Do not use this endpoint to grant real paid entitlements.**
+The demo API accepts the legacy plan keys `task_pass` and `pro`, and payment methods `upi_qr` and `chc_crypto`. It checks the reference format and duplicate references, then stores the record with status `Demo - Unverified`. It does not confirm a transfer or grant paid plan credits. The legacy `pro` amount is retained for API compatibility only; the browser no longer offers it as a purchasable plan. **Do not use this endpoint for real payments or entitlements.**
 
 ### Execute task
 
 `POST /api/v1/tasks/execute`
 
 Accepts `title` (required), `bounty_id`, `tier`, `model`, `reward_usd`, and `summary`. It records the task and applies the demo quota/credit rules. It does not call an LLM or return a generated deliverable; task output in the browser is simulated.
+
+## Enterprise Problem-Solving Studio
+
+The browser loads `problem_solver.js` in static and server modes. It builds deterministic decision-support plans from the supplied problem, desired outcome, impact, urgency, feasibility, deadline, and constraints. The output includes a weighted priority score, mode-specific workstreams, 30/60/90-day decision gates, risks, mitigations, and measurement suggestions.
+
+Light, Standard, and Heavy modes generate 3, 6, or 9 workstreams and set a 3, 10, or 25 active-case limit for the browser-local case board. Plans can be exported as JSON. Case content stays in the current browser profile; it is not sent to the server or shared with a team. The score is not an AI-generated answer, financial forecast, or autonomous action. The case board is not a contracted enterprise workspace.
+
+Proposed sales-assisted monthly packages shown in the UI are $1,000, $2,500, and $5,000+; they are not available through checkout. Billing, subscription management, team workspaces, and service-level agreements are not implemented.
 
 ## Vault and administrative routes
 

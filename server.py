@@ -157,7 +157,7 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                     amount_inr REAL NOT NULL,
                     amount_usd REAL NOT NULL,
                     upi_id TEXT NOT NULL DEFAULT 'aggarwalharshul49-1@okhdfcbank',
-                    status TEXT NOT NULL DEFAULT 'Verified',
+                    status TEXT NOT NULL DEFAULT 'Demo - Unverified',
                     created_at TEXT NOT NULL
                 );
 
@@ -1040,7 +1040,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                 try:
                     dup = conn.execute("SELECT 1 FROM payments WHERE utr_or_hash = ?", (utr_or_hash,)).fetchone()
                     if dup:
-                        self._send_json(HTTPStatus.CONFLICT, {"ok": False, "error": "This UTR / Transaction Hash has already been verified."})
+                        self._send_json(HTTPStatus.CONFLICT, {"ok": False, "error": "This UTR / Transaction Hash has already been recorded."})
                         return
 
                     user = get_session_user(conn, token)
@@ -1053,7 +1053,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         INSERT INTO payments (
                             user_id, payer_label, tx_ref, utr_or_hash, method, plan,
                             amount_inr, amount_usd, upi_id, status, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Verified', ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Demo - Unverified', ?)
                         """,
                         (
                             user_id,
@@ -1069,21 +1069,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         ),
                     )
 
-                    updated_user = None
-                    if user_id:
-                        if plan == "pro":
-                            conn.execute(
-                                "UPDATE users SET plan = 'pro', task_pass_credits = task_pass_credits + 50 WHERE id = ?",
-                                (user_id,),
-                            )
-                        elif plan == "task_pass":
-                            conn.execute(
-                                "UPDATE users SET plan = CASE WHEN plan = 'pro' THEN 'pro' ELSE 'task_pass' END, task_pass_credits = task_pass_credits + 10 WHERE id = ?",
-                                (user_id,),
-                            )
-                        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-                        if row:
-                            updated_user = sanitize_user(row)
+                    updated_user = sanitize_user(user) if user else None
 
                     conn.commit()
                     receipt = {
@@ -1095,7 +1081,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         "amount_usd": pricing[plan]["usd"],
                         "upi_id": UPI_ID,
                         "payer_label": payer_label,
-                        "status": "Verified",
+                        "status": "Demo - Unverified",
                         "created_at": now,
                     }
                     self._send_json(HTTPStatus.CREATED, {"ok": True, "receipt": receipt, "user": updated_user})
@@ -1114,6 +1100,9 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             if not title:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Task title is required."})
                 return
+            if tier not in ("freemium", "pro"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "tier must be freemium or pro."})
+                return
 
             token = self._extract_token()
             now = utc_now_iso()
@@ -1127,15 +1116,15 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         if tier == "pro" and plan != "pro":
                             if plan == "task_pass" and user["task_pass_credits"] > 0:
                                 conn.execute(
-                                    "UPDATE users SET task_pass_credits = task_pass_credits - 1, wallet_usd = wallet_usd + ? WHERE id = ?",
-                                    (reward_usd, user["id"]),
+                                    "UPDATE users SET task_pass_credits = task_pass_credits - 1 WHERE id = ?",
+                                    (user["id"],),
                                 )
                             else:
                                 self._send_json(
                                     HTTPStatus.PAYMENT_REQUIRED,
                                     {
                                         "ok": False,
-                                        "error": "Enterprise Pro Task Mode requires Chaitanya Pro or Client Task Pass. Please scan the UPI QR code in Plans & Pay.",
+                                        "error": "Pro task preview requires an existing Pro plan or demo task credits.",
                                     },
                                 )
                                 return
@@ -1145,7 +1134,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                                     HTTPStatus.PAYMENT_REQUIRED,
                                     {
                                         "ok": False,
-                                        "error": "Free task quota reached (3/3). Upgrade via UPI QR or Task Pass to continue.",
+                                        "error": "Free task-preview quota reached (3/3). Demo checkout does not grant paid access.",
                                     },
                                 )
                                 return
@@ -1159,12 +1148,6 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                                     "UPDATE users SET task_pass_credits = task_pass_credits - 1 WHERE id = ?",
                                     (user["id"],),
                                 )
-                        else:
-                            conn.execute(
-                                "UPDATE users SET wallet_usd = wallet_usd + ? WHERE id = ?",
-                                (reward_usd, user["id"]),
-                            )
-
                     conn.execute(
                         """
                         INSERT INTO task_executions (user_id, bounty_id, title, tier, model, reward_usd, summary, created_at)

@@ -194,6 +194,24 @@ class EnterpriseVectorApiTests(unittest.TestCase):
 
         self.assertEqual(created, [{"vectors": {"size": 2, "distance": "Cosine"}}])
 
+    def test_static_server_serves_problem_solver_and_complete_app_page(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port)
+        try:
+            conn.request("GET", "/problem_solver.js")
+            script_response = conn.getresponse()
+            script = script_response.read().decode("utf-8")
+            self.assertEqual(script_response.status, 200)
+            self.assertIn("function buildPlan", script)
+
+            conn.request("GET", "/")
+            page_response = conn.getresponse()
+            page = page_response.read().decode("utf-8")
+            self.assertEqual(page_response.status, 200)
+            self.assertIn('<script src="problem_solver.js"></script>', page)
+            self.assertTrue(page.rstrip().endswith("</html>"))
+        finally:
+            conn.close()
+
     def test_existing_server_api_smoke_flows(self):
         status, health = self.request("/api/v1/health", method="GET")
         self.assertEqual(status, 200)
@@ -238,15 +256,26 @@ class EnterpriseVectorApiTests(unittest.TestCase):
             token,
         )
         self.assertEqual(status, 201)
-        self.assertEqual(payment["user"]["plan"], "task_pass")
+        self.assertEqual(payment["user"]["plan"], "freemium")
+        self.assertEqual(payment["receipt"]["status"], "Demo - Unverified")
+        self.assertEqual(payment["user"]["task_pass_credits"], 0)
 
         status, task = self.request(
             "/api/v1/tasks/execute",
-            {"title": "Smoke test task", "tier": "freemium"},
+            {"title": "Smoke test task", "tier": "freemium", "reward_usd": 5000},
             token,
         )
         self.assertEqual(status, 201)
         self.assertTrue(task["ok"])
+        self.assertEqual(task["user"]["wallet_usd"], 0)
+
+        status, invalid_tier = self.request(
+            "/api/v1/tasks/execute",
+            {"title": "Invalid tier task", "tier": "unlimited"},
+            token,
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("tier", invalid_tier["error"])
 
         status, uploaded = self.request(
             "/api/v1/vault/upload",

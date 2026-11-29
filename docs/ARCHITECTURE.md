@@ -79,7 +79,7 @@ Server mode can connect to Qdrant and an OpenAI-compatible embeddings API when c
 
 This is per-account isolation, not shared organization-level access. Vector search is an API capability and is not currently connected to the simulated task-generation pipeline.
 
-The current SQLite schema is initialized in `server.py` and contains `users`, `sessions`, `otp_challenges`, `email_verifications`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, and `vector_tenants`. Task quota counters live on each user row; they are not stored in a separate quota table.
+The current SQLite schema is initialized in `server.py` and contains `users`, `sessions`, `otp_challenges`, `email_verifications`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, and `vector_tenants`. Task quota counters live on each user row; they are not stored in a separate quota table. `task_executions` records optional `batch_id` and an `execution_mode`/`worker_limit` pair (`light`/1, `balanced`/2, `heavy`/4). Existing databases are migrated with a `light` default. The batch API validates quota/credits and writes each task and usage update in one SQLite transaction. The current executor is simulated; the worker limit is metadata, not a running worker pool.
 
 ---
 

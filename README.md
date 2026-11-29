@@ -80,6 +80,8 @@ The platform combines a **LangGraph 5-node multi-agent AI system**, **virtual cl
 | **Task Pass** ₹499 ($6) | +10 Pro credits | Custom deliverables, priority processing |
 | **Chaitanya Pro** ₹2,499 ($29/mo) | Unlimited | Pro bounties $1K–$5K, INR gateway, vault |
 
+Custom enterprise tasks can also be submitted as an atomic batch of up to 10 titles with a shared brief. Choose Light (1 worker slot), Balanced (2), or Heavy (4); the mode and worker limit are recorded per task, and the server applies quota/credit checks to the entire batch before saving it. The current task executor is simulated and does not provision real parallel workers or run an LLM.
+
 ### 💳 UPI QR Checkout
 - Actual UPI QR code (IAH — Infinity Aggarwal Harshul)
 - UPI deep link: `upi://pay?pa=aggarwalharshul49-1@okhdfcbank`
@@ -215,6 +217,7 @@ Base URL: `http://127.0.0.1:8000`
 | `POST` | `/api/v1/auth/otp` | None | Generate demo OTP |
 | `POST` | `/api/v1/payments/submit` | Optional | Record UPI/CHC payment reference |
 | `POST` | `/api/v1/tasks/execute` | Optional | Record a simulated task execution |
+| `POST` | `/api/v1/tasks/execute-batch` | Required | Atomically record 1–10 tasks with Light/Balanced/Heavy execution metadata |
 | `GET/POST/DELETE` | `/api/v1/vault/*` | Optional | Vault metadata operations |
 | `POST` | `/api/v1/contact` | None | Submit support ticket |
 | `GET` | `/api/v1/db/stats` | None | Database counts and recent users |

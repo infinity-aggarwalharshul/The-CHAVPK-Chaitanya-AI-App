@@ -42,6 +42,8 @@ MAX_VECTOR_DOCUMENT_CHARS = 50_000
 MAX_VECTOR_METADATA_BYTES = 8_192
 VECTOR_CHUNK_CHARS = 6_000
 VECTOR_CHUNK_OVERLAP_CHARS = 400
+TASK_EXECUTION_MODES = {"light": 1, "balanced": 2, "heavy": 4}
+MAX_TASK_BATCH_SIZE = 10
 
 
 def utc_now_iso() -> str:
@@ -170,6 +172,9 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                     model TEXT NOT NULL,
                     reward_usd REAL NOT NULL DEFAULT 0.0,
                     summary TEXT NOT NULL,
+                    batch_id TEXT,
+                    execution_mode TEXT NOT NULL DEFAULT 'light',
+                    worker_limit INTEGER NOT NULL DEFAULT 1,
                     created_at TEXT NOT NULL
                 );
 
@@ -199,6 +204,17 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                 );
                 """
             )
+
+            task_columns = {
+                row["name"] for row in conn.execute("PRAGMA table_info(task_executions)")
+            }
+            for column, definition in (
+                ("batch_id", "TEXT"),
+                ("execution_mode", "TEXT NOT NULL DEFAULT 'light'"),
+                ("worker_limit", "INTEGER NOT NULL DEFAULT 1"),
+            ):
+                if column not in task_columns:
+                    conn.execute(f"ALTER TABLE task_executions ADD COLUMN {column} {definition}")
 
             count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
             if count == 0:
@@ -697,12 +713,12 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     user = get_session_user(conn, token)
                     if user:
                         rows = conn.execute(
-                            "SELECT bounty_id, title, tier, model, reward_usd, summary, created_at FROM task_executions WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+                            "SELECT bounty_id, title, tier, model, reward_usd, summary, batch_id, execution_mode, worker_limit, created_at FROM task_executions WHERE user_id = ? ORDER BY id DESC LIMIT 20",
                             (user["id"],),
                         ).fetchall()
                     else:
                         rows = conn.execute(
-                            "SELECT bounty_id, title, tier, model, reward_usd, summary, created_at FROM task_executions ORDER BY id DESC LIMIT 10"
+                            "SELECT bounty_id, title, tier, model, reward_usd, summary, batch_id, execution_mode, worker_limit, created_at FROM task_executions ORDER BY id DESC LIMIT 10"
                         ).fetchall()
                     self._send_json(HTTPStatus.OK, {"ok": True, "tasks": [dict(r) for r in rows]})
                 finally:
@@ -1108,11 +1124,16 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             title = str(data.get("title", "")).strip()
             tier = str(data.get("tier", "freemium")).strip()
             model = str(data.get("model", "CHAVPK-Quantum-LLM-v4")).strip()
+            execution_mode = str(data.get("execution_mode", "light")).strip().lower()
+            worker_limit = TASK_EXECUTION_MODES.get(execution_mode)
             reward_usd = float(data.get("reward_usd", 0.0) or 0.0)
             summary = str(data.get("summary", "")).strip() or "Completed via 5-Node LangGraph Pipeline."
 
             if not title:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Task title is required."})
+                return
+            if worker_limit is None:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "execution_mode must be light, balanced, or heavy."})
                 return
 
             token = self._extract_token()
@@ -1167,16 +1188,174 @@ class ChavpkHandler(BaseHTTPRequestHandler):
 
                     conn.execute(
                         """
-                        INSERT INTO task_executions (user_id, bounty_id, title, tier, model, reward_usd, summary, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO task_executions (
+                            user_id, bounty_id, title, tier, model, reward_usd, summary,
+                            execution_mode, worker_limit, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                        (user["id"] if user else None, bounty_id, title, tier, model, reward_usd, summary, now),
+                        (
+                            user["id"] if user else None,
+                            bounty_id,
+                            title,
+                            tier,
+                            model,
+                            reward_usd,
+                            summary,
+                            execution_mode,
+                            worker_limit,
+                            now,
+                        ),
                     )
                     if user:
                         row = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
                         updated_user = sanitize_user(row)
                     conn.commit()
                     self._send_json(HTTPStatus.CREATED, {"ok": True, "user": updated_user})
+                finally:
+                    conn.close()
+            return
+
+        if path == "/api/v1/tasks/execute-batch":
+            execution_mode = str(data.get("execution_mode", "light")).strip().lower()
+            worker_limit = TASK_EXECUTION_MODES.get(execution_mode)
+            tier = str(data.get("tier", "freemium")).strip().lower()
+            model = data.get("model", "CHAVPK-Quantum-LLM-v4")
+            tasks = data.get("tasks")
+            if worker_limit is None:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "execution_mode must be light, balanced, or heavy."})
+                return
+            if tier not in ("freemium", "pro"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "tier must be freemium or pro."})
+                return
+            if not isinstance(model, str) or not model.strip() or len(model) > 120:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "model must be a non-empty string of at most 120 characters."})
+                return
+            if not isinstance(tasks, list) or not 1 <= len(tasks) <= MAX_TASK_BATCH_SIZE:
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"ok": False, "error": f"tasks must contain between 1 and {MAX_TASK_BATCH_SIZE} task objects."},
+                )
+                return
+
+            prepared_tasks = []
+            for index, task in enumerate(tasks):
+                if not isinstance(task, dict):
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": f"tasks[{index}] must be an object."})
+                    return
+                title = task.get("title")
+                summary = task.get("summary", "Enterprise batch task")
+                if not isinstance(title, str) or not title.strip() or len(title.strip()) > 200:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"ok": False, "error": f"tasks[{index}].title must be a non-empty string of at most 200 characters."},
+                    )
+                    return
+                if not isinstance(summary, str) or len(summary) > 1_000:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": f"tasks[{index}].summary must be a string of at most 1000 characters."})
+                    return
+                prepared_tasks.append(
+                    {
+                        "bounty_id": f"batch-{index + 1}",
+                        "title": title.strip(),
+                        "summary": summary.strip() or "Enterprise batch task",
+                    }
+                )
+
+            token = self._extract_token()
+            batch_id = str(uuid.uuid4())
+            now = utc_now_iso()
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    user = get_session_user(conn, token)
+                    if not user:
+                        self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "A valid user session is required for task batches."})
+                        return
+
+                    count = len(prepared_tasks)
+                    plan = user["plan"]
+                    if tier == "pro" and plan != "pro":
+                        if plan != "task_pass" or user["task_pass_credits"] < count:
+                            self._send_json(
+                                HTTPStatus.PAYMENT_REQUIRED,
+                                {
+                                    "ok": False,
+                                    "error": f"This Pro batch needs {count} task credits or a Pro plan.",
+                                    "required_credits": count,
+                                    "available_credits": user["task_pass_credits"],
+                                },
+                            )
+                            return
+                        conn.execute(
+                            "UPDATE users SET task_pass_credits = task_pass_credits - ? WHERE id = ?",
+                            (count, user["id"]),
+                        )
+                    elif plan == "freemium":
+                        remaining = max(0, user["free_tasks_limit"] - user["free_tasks_used"])
+                        if count > remaining:
+                            self._send_json(
+                                HTTPStatus.PAYMENT_REQUIRED,
+                                {
+                                    "ok": False,
+                                    "error": f"This batch needs {count} free tasks, but only {remaining} remain.",
+                                    "required_tasks": count,
+                                    "available_tasks": remaining,
+                                },
+                            )
+                            return
+                        conn.execute(
+                            "UPDATE users SET free_tasks_used = free_tasks_used + ? WHERE id = ?",
+                            (count, user["id"]),
+                        )
+                    elif plan == "task_pass" and user["task_pass_credits"] > 0:
+                        conn.execute(
+                            "UPDATE users SET task_pass_credits = MAX(0, task_pass_credits - ?) WHERE id = ?",
+                            (count, user["id"]),
+                        )
+
+                    created_tasks = []
+                    for task in prepared_tasks:
+                        cursor = conn.execute(
+                            """
+                            INSERT INTO task_executions (
+                                user_id, bounty_id, title, tier, model, reward_usd, summary,
+                                batch_id, execution_mode, worker_limit, created_at
+                            ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                user["id"],
+                                task["bounty_id"],
+                                task["title"],
+                                tier,
+                                model.strip(),
+                                task["summary"],
+                                batch_id,
+                                execution_mode,
+                                worker_limit,
+                                now,
+                            ),
+                        )
+                        created_tasks.append({"id": cursor.lastrowid, **task})
+                    conn.commit()
+                    updated_user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+                    self._send_json(
+                        HTTPStatus.CREATED,
+                        {
+                            "ok": True,
+                            "atomic": True,
+                            "batch_id": batch_id,
+                            "execution_mode": execution_mode,
+                            "worker_limit": worker_limit,
+                            "tasks": created_tasks,
+                            "user": sanitize_user(updated_user),
+                        },
+                    )
+                except sqlite3.Error:
+                    conn.rollback()
+                    self._send_json(
+                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                        {"ok": False, "error": "Could not save the complete task batch; no batch changes were committed."},
+                    )
                 finally:
                     conn.close()
             return

@@ -20,6 +20,7 @@ The server implements the versioned `/api/v1/*` routes below. Some operations ar
 | `POST` | `/api/v1/payments/submit` | Optional | Record payment reference and grant plan |
 | `GET` | `/api/v1/payments/history` | Optional | Read payment history |
 | `POST` | `/api/v1/tasks/execute` | Optional | Record a simulated task execution |
+| `POST` | `/api/v1/tasks/execute-batch` | Required | Atomically record a batch of 1–10 tasks |
 | `GET` | `/api/v1/tasks/history` | Optional | Read task history |
 | `GET` | `/api/v1/vault/list` | Optional | Read vault metadata |
 | `POST` | `/api/v1/vault/upload` | Optional | Record vault metadata (not file bytes) |
@@ -82,7 +83,25 @@ Supported plans are `task_pass` and `pro`; payment methods are `upi_qr` and `chc
 
 `POST /api/v1/tasks/execute`
 
-Accepts `title` (required), `bounty_id`, `tier`, `model`, `reward_usd`, and `summary`. It records the task and applies the demo quota/credit rules. It does not call an LLM or return a generated deliverable; task output in the browser is simulated.
+Accepts `title` (required), `bounty_id`, `tier`, `model`, `reward_usd`, `summary`, and optional `execution_mode` (`light`, `balanced`, or `heavy`; defaults to `light`). It records the task and applies the demo quota/credit rules. It does not call an LLM or return a generated deliverable; task output in the browser is simulated.
+
+### Execute a task batch
+
+`POST /api/v1/tasks/execute-batch` (valid session required)
+
+```json
+{
+  "execution_mode": "heavy",
+  "tier": "freemium",
+  "model": "CHAVPK-Quantum-LLM-v4",
+  "tasks": [
+    {"title": "Analyze quarterly trends", "summary": "Finance: shared brief"},
+    {"title": "Review data pipeline", "summary": "Engineering: shared brief"}
+  ]
+}
+```
+
+`tasks` must contain 1–10 objects. Each task needs a title of 1–200 characters; `summary` is optional and limited to 1,000 characters. `execution_mode` accepts `light` (1 worker slot), `balanced` (2), or `heavy` (4). The server records `batch_id`, `execution_mode`, and `worker_limit` on each task and returns the updated user. Freemium quota or Pro task credits are preflighted for the entire batch; if the full batch cannot be accepted, no tasks are inserted and no quota/credits are consumed. Pro accounts can submit batches within the 10-task limit. This mode is scheduling metadata only: the current executor records simulated tasks and does not run concurrent AI workers or generate task output.
 
 ## Vault and administrative routes
 

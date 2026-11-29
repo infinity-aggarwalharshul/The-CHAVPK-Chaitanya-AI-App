@@ -41,6 +41,17 @@ class EnterpriseVectorApiTests(unittest.TestCase):
         cls.thread.join()
         cls.temp_dir.cleanup()
 
+    def setUp(self):
+        conn = server.get_connection(self.db_path)
+        try:
+            conn.execute(
+                "UPDATE users SET plan = 'freemium', free_tasks_used = 0, free_tasks_limit = 3, task_pass_credits = 0 WHERE id = 2"
+            )
+            conn.execute("DELETE FROM task_executions WHERE user_id = 2")
+            conn.commit()
+        finally:
+            conn.close()
+
     def request(self, path, body=None, token=None, method="POST"):
         conn = http.client.HTTPConnection("127.0.0.1", self.port)
         headers = {"Content-Type": "application/json"}
@@ -213,6 +224,13 @@ class EnterpriseVectorApiTests(unittest.TestCase):
         token = registered["token"]
         passkey = registered["user"]["passkey"]
 
+        status, verification = self.request(
+            "/api/v1/auth/verify-email",
+            {"email": "smoke-test@example.com"},
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(verification["verified"])
+
         status, login = self.request(
             "/api/v1/auth/login",
             {
@@ -228,6 +246,20 @@ class EnterpriseVectorApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(profile["user"]["username"], "smoke-test")
 
+        status, otp = self.request("/api/v1/auth/otp", {"identifier": "smoke-test"})
+        self.assertEqual(status, 200)
+        status, otp_login = self.request(
+            "/api/v1/auth/login",
+            {
+                "login_type": "company",
+                "identifier": "smoke-test",
+                "password": "SmokePass123",
+                "otp": otp["demo_otp"],
+            },
+        )
+        self.assertEqual(status, 200)
+        token = otp_login["token"]
+
         status, payment = self.request(
             "/api/v1/payments/submit",
             {
@@ -239,6 +271,9 @@ class EnterpriseVectorApiTests(unittest.TestCase):
         )
         self.assertEqual(status, 201)
         self.assertEqual(payment["user"]["plan"], "task_pass")
+        status, payment_history = self.request("/api/v1/payments/history", method="GET", token=token)
+        self.assertEqual(status, 200)
+        self.assertTrue(payment_history["payments"])
 
         status, task = self.request(
             "/api/v1/tasks/execute",
@@ -247,6 +282,11 @@ class EnterpriseVectorApiTests(unittest.TestCase):
         )
         self.assertEqual(status, 201)
         self.assertTrue(task["ok"])
+        status, history = self.request("/api/v1/tasks/history", method="GET", token=token)
+        self.assertEqual(status, 200)
+        smoke_task = next(item for item in history["tasks"] if item["title"] == "Smoke test task")
+        self.assertEqual(smoke_task["execution_mode"], "light")
+        self.assertEqual(smoke_task["worker_limit"], 1)
 
         status, uploaded = self.request(
             "/api/v1/vault/upload",
@@ -270,6 +310,189 @@ class EnterpriseVectorApiTests(unittest.TestCase):
         status, stats = self.request("/api/v1/db/stats", method="GET")
         self.assertEqual(status, 200)
         self.assertIn("counts", stats)
+
+        status, guest = self.request("/api/v1/auth/login", {"login_type": "guest"})
+        self.assertEqual(status, 200)
+        self.assertEqual(guest["user"]["role"], "guest")
+
+        status, logout = self.request("/api/v1/auth/logout", {}, token)
+        self.assertEqual(status, 200)
+        self.assertTrue(logout["ok"])
+        status, expired_profile = self.request("/api/v1/auth/me", method="GET", token=token)
+        self.assertEqual(status, 401)
+        self.assertFalse(expired_profile["ok"])
+
+    def test_batch_is_created_atomically_with_selected_worker_mode(self):
+        status, response = self.request(
+            "/api/v1/tasks/execute-batch",
+            {
+                "execution_mode": "heavy",
+                "tier": "freemium",
+                "model": "test-model",
+                "tasks": [
+                    {"title": "Analyze quarterly trends", "summary": "Finance"},
+                    {"title": "Review data pipeline", "summary": "Engineering"},
+                    {"title": "Draft migration plan", "summary": "Platform"},
+                ],
+            },
+            self.token,
+        )
+
+        self.assertEqual(status, 201)
+        self.assertTrue(response["atomic"])
+        self.assertEqual(response["execution_mode"], "heavy")
+        self.assertEqual(response["worker_limit"], 4)
+        self.assertEqual(len(response["tasks"]), 3)
+        self.assertEqual(response["user"]["free_tasks_used"], 3)
+
+        conn = server.get_connection(self.db_path)
+        try:
+            rows = conn.execute(
+                "SELECT batch_id, execution_mode, worker_limit FROM task_executions WHERE user_id = 2"
+            ).fetchall()
+        finally:
+            conn.close()
+        self.assertEqual(len(rows), 3)
+        self.assertEqual({row["batch_id"] for row in rows}, {response["batch_id"]})
+        self.assertEqual({row["execution_mode"] for row in rows}, {"heavy"})
+        self.assertEqual({row["worker_limit"] for row in rows}, {4})
+
+    def test_batch_quota_failure_creates_no_partial_tasks(self):
+        status, response = self.request(
+            "/api/v1/tasks/execute-batch",
+            {
+                "execution_mode": "balanced",
+                "tier": "freemium",
+                "tasks": [
+                    {"title": "Task one"},
+                    {"title": "Task two"},
+                    {"title": "Task three"},
+                    {"title": "Task four"},
+                ],
+            },
+            self.token,
+        )
+        self.assertEqual(status, 402)
+        self.assertEqual(response["available_tasks"], 3)
+
+        conn = server.get_connection(self.db_path)
+        try:
+            used = conn.execute("SELECT free_tasks_used FROM users WHERE id = 2").fetchone()[0]
+            count = conn.execute("SELECT COUNT(*) FROM task_executions WHERE user_id = 2").fetchone()[0]
+        finally:
+            conn.close()
+        self.assertEqual(used, 0)
+        self.assertEqual(count, 0)
+
+    def test_batch_worker_limits_cover_light_balanced_and_heavy(self):
+        for mode, expected_limit in (("light", 1), ("balanced", 2), ("heavy", 4)):
+            with self.subTest(mode=mode):
+                status, response = self.request(
+                    "/api/v1/tasks/execute-batch",
+                    {
+                        "execution_mode": mode,
+                        "tier": "freemium",
+                        "tasks": [{"title": f"{mode.title()} mode task"}],
+                    },
+                    self.token,
+                )
+                self.assertEqual(status, 201)
+                self.assertEqual(response["worker_limit"], expected_limit)
+
+    def test_pro_batch_requires_and_deducts_credits_for_the_whole_batch(self):
+        conn = server.get_connection(self.db_path)
+        try:
+            conn.execute(
+                "UPDATE users SET plan = 'task_pass', task_pass_credits = 2 WHERE id = 2"
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        payload = {
+            "execution_mode": "balanced",
+            "tier": "pro",
+            "tasks": [{"title": "Task one"}, {"title": "Task two"}, {"title": "Task three"}],
+        }
+        status, response = self.request("/api/v1/tasks/execute-batch", payload, self.token)
+        self.assertEqual(status, 402)
+        self.assertEqual(response["available_credits"], 2)
+
+        conn = server.get_connection(self.db_path)
+        try:
+            credits = conn.execute("SELECT task_pass_credits FROM users WHERE id = 2").fetchone()[0]
+            count = conn.execute("SELECT COUNT(*) FROM task_executions WHERE user_id = 2").fetchone()[0]
+        finally:
+            conn.close()
+        self.assertEqual(credits, 2)
+        self.assertEqual(count, 0)
+
+        payload["tasks"] = payload["tasks"][:2]
+        status, response = self.request("/api/v1/tasks/execute-batch", payload, self.token)
+        self.assertEqual(status, 201)
+        self.assertEqual(response["user"]["task_pass_credits"], 0)
+
+    def test_batch_rejects_invalid_mode_and_requires_authentication(self):
+        status, response = self.request(
+            "/api/v1/tasks/execute-batch",
+            {"execution_mode": "turbo", "tasks": [{"title": "Task"}]},
+            self.token,
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("execution_mode", response["error"])
+
+        status, response = self.request(
+            "/api/v1/tasks/execute-batch",
+            {"execution_mode": "light", "tasks": [{"title": "Task"}]},
+        )
+        self.assertEqual(status, 401)
+        self.assertFalse(response["ok"])
+
+    def test_static_app_serves_the_task_batch_controls(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port)
+        conn.request("GET", "/")
+        response = conn.getresponse()
+        html = response.read().decode("utf-8")
+        conn.close()
+        self.assertEqual(response.status, 200)
+        self.assertIn("customTaskBatchTitles", html)
+        self.assertIn("customTaskExecutionMode", html)
+        self.assertTrue(html.rstrip().endswith("</html>"))
+
+    def test_legacy_task_database_migrates_with_default_mode(self):
+        legacy_path = server.Path(self.temp_dir.name) / "legacy.db"
+        conn = server.get_connection(legacy_path)
+        try:
+            conn.execute(
+                """
+                CREATE TABLE task_executions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER,
+                    bounty_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    tier TEXT NOT NULL,
+                    model TEXT NOT NULL,
+                    reward_usd REAL NOT NULL DEFAULT 0,
+                    summary TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        server.init_db(legacy_path)
+        conn = server.get_connection(legacy_path)
+        try:
+            columns = {row["name"]: row for row in conn.execute("PRAGMA table_info(task_executions)")}
+        finally:
+            conn.close()
+        self.assertIn("batch_id", columns)
+        self.assertIn("execution_mode", columns)
+        self.assertIn("worker_limit", columns)
+        self.assertEqual(columns["execution_mode"]["dflt_value"], "'light'")
+        self.assertEqual(columns["worker_limit"]["dflt_value"], "1")
 
 
 if __name__ == "__main__":

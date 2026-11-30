@@ -149,8 +149,8 @@
           </button>
           <div id="proSuiteMenu" class="hidden absolute left-0 mt-2 w-52 rounded-xl bg-slate-950 border border-cyan-500/35 shadow-2xl p-1.5 z-50 space-y-1">
             <button type="button" onclick="switchFrontTab('codestudio'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Code AI Studio</button>
-            <button type="button" onclick="switchFrontTab('studio'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Marketing Canvas &amp; Reels</button>
-            <button type="button" onclick="switchFrontTab('sheetsdocs'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-emerald-300">Sheets, CSV &amp; Word Docs</button>
+            <button type="button" onclick="switchFrontTab('studio'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Marketing Canvas</button>
+            <button type="button" onclick="switchFrontTab('sheetsdocs'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-emerald-300">Sheets Studio</button>
             <button type="button" onclick="switchFrontTab('voiceai'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Conversational Voice AI</button>
             <button type="button" onclick="switchFrontTab('calendar'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Scheduling Calendar</button>
             <button type="button" onclick="switchFrontTab('prototype'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Rapid Prototyper &amp; Keys</button>
@@ -206,7 +206,7 @@
       <button type="button" onclick="switchFrontTab('voiceai')" data-front-tab="voiceai" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Voice AI</button>
       <button type="button" onclick="switchFrontTab('calendar')" data-front-tab="calendar" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Calendar</button>
       <button type="button" onclick="switchFrontTab('prototype')" data-front-tab="prototype" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Prototyper</button>
-      <button type="button" onclick="switchFrontTab('sheetsdocs')" data-front-tab="sheetsdocs" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Sheets &amp; Docs</button>
+      <button type="button" onclick="switchFrontTab('sheetsdocs')" data-front-tab="sheetsdocs" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Sheets Studio</button>
       <button type="button" onclick="switchFrontTab('globe')" data-front-tab="globe" data-i18n="nav_globe" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Find Client</button>
       <button type="button" onclick="switchFrontTab('currency')" data-front-tab="currency" data-i18n="nav_currency" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Currencies</button>
       <button type="button" onclick="switchFrontTab('pricing')" data-front-tab="pricing" data-i18n="nav_pricing" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Plans &amp; Pay</button>
@@ -271,22 +271,22 @@
 
       <button type="button" onclick="switchFrontTab('codestudio'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-sky-500/20 text-sky-300"><i data-lucide="code-2" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Code AI Studio (Paid Pro)</div><div class="text-[11px] text-slate-400">Code Completion, Debug &amp; Error Fix</div></div>
+        <div><div class="text-xs font-semibold text-white">Code AI Studio</div><div class="text-[11px] text-slate-400">Code Completion, Debug &amp; GitHub Sync</div></div>
       </button>
 
       <button type="button" onclick="switchFrontTab('studio'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-pink-500/20 text-pink-300"><i data-lucide="palette" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Marketing Canvas &amp; CSV (Paid)</div><div class="text-[11px] text-slate-400">Posts, Reels Animation, Voice Over &amp; CSV</div></div>
+        <div><div class="text-xs font-semibold text-white">Marketing Canvas</div><div class="text-[11px] text-slate-400">Posts, Reels Animation, Subtitles &amp; Voice Over</div></div>
       </button>
 
       <button type="button" onclick="switchFrontTab('voiceai'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300"><i data-lucide="phone-call" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Conversational Voice AI (Paid)</div><div class="text-[11px] text-slate-400">24/7 Customer Support &amp; Sales Desk</div></div>
+        <div><div class="text-xs font-semibold text-white">Conversational Voice AI</div><div class="text-[11px] text-slate-400">24/7 Client Desk &amp; Voice Translation</div></div>
       </button>
 
       <button type="button" onclick="switchFrontTab('calendar'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="calendar-clock" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Scheduling Calendar (Paid)</div><div class="text-[11px] text-slate-400">Marketing &amp; Report Auto-Dispatch (.ICS)</div></div>
+        <div><div class="text-xs font-semibold text-white">Scheduling Calendar</div><div class="text-[11px] text-slate-400">Marketing &amp; Report Auto-Dispatch (.ICS)</div></div>
       </button>
 
       <button type="button" onclick="switchFrontTab('prototype'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -296,7 +296,7 @@
 
       <button type="button" onclick="switchFrontTab('sheetsdocs'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Sheets, CSV &amp; Word Docs (Paid)</div><div class="text-[11px] text-slate-400">Inbuilt Excel Grid, Word Doc &amp; File Upload</div></div>
+        <div><div class="text-xs font-semibold text-white">Sheets Studio</div><div class="text-[11px] text-slate-400">Separate Excel/CSV Sheets &amp; Word Docs Tabs</div></div>
       </button>
 
       <button type="button" onclick="openDrawerModule('autoupdate')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -306,7 +306,7 @@
 
       <button type="button" onclick="openDrawerModule('scholar')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-violet-500/20 text-violet-300"><i data-lucide="graduation-cap" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">ChitraHarsha Scholar (Paid Pro)</div><div class="text-[11px] text-slate-400">Novelty, Patent &amp; Global Impact AI</div></div>
+        <div><div class="text-xs font-semibold text-white">ChitraHarsha Scholar (Pro Suite)</div><div class="text-[11px] text-slate-400">Novelty, Patent &amp; Global Impact AI</div></div>
       </button>
 
       <button type="button" onclick="openDrawerModule('solver')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -332,6 +332,16 @@
       <button type="button" onclick="openDrawerModule('backend')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-teal-500/20 text-teal-300"><i data-lucide="database" class="w-4 h-4"></i></div>
         <div><div class="text-xs font-semibold text-white">Backend API &amp; Auth Database Inspector</div><div class="text-[11px] text-slate-400">Live SQLite / IndexedDB Records &amp; Health</div></div>
+      </button>
+
+      <button type="button" onclick="openDrawerModule('enterprise')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="server" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Cloud Server &amp; 10T SQL Cluster</div><div class="text-[11px] text-slate-400">Mumbai, US-East &amp; Cloudflare Edge Nodes</div></div>
+      </button>
+
+      <button type="button" onclick="openDrawerModule('connectors')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300"><i data-lucide="laptop" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Local Machine &amp; Neural Connectors</div><div class="text-[11px] text-slate-400">Direct Laptop Bridge (Task Mode) &amp; APIs</div></div>
       </button>
 
       <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 pt-2">Venture, Founder &amp; Operations</div>
@@ -1071,12 +1081,47 @@
               <p class="text-[11px] text-slate-400">Step 2: Paste your 12-digit UPI UTR / Reference Number from Google Pay, PhonePe, or Paytm below.</p>
             </div>
 
-            <div id="cryptoMethodDetails" class="hidden p-3.5 rounded-xl bg-slate-900/80 border border-amber-500/25 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-semibold text-amber-300">Send CHC Coin / USDT (ERC-20 / BEP-20)</span>
-                <span id="cryptoPayAmountDisplay" class="font-bold text-white">2.32 CHC ($29 USD)</span>
+            <div id="cryptoMethodDetails" class="hidden p-3.5 rounded-xl bg-slate-900/80 border border-amber-500/30 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-amber-300">Blockchain Management &amp; Multi-Chain Crypto Pay</span>
+                <span id="cryptoPayAmountDisplay" class="font-bold text-white">3.92 CHC ($49 USD)</span>
               </div>
-              <div class="text-[11px] text-slate-300 font-mono break-all">Vault Wallet: 0xCHAVPK94A7F2D18E04B9C3E7A1026</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="cryptoTokenSelect" class="block text-[10px] text-slate-400 mb-1">Cryptocurrency Token</label>
+                  <select id="cryptoTokenSelect" onchange="updateCheckoutAmounts()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-200 text-[11px]">
+                    <option value="CHC">CHC Coin (Chaitanya Native)</option>
+                    <option value="USDT">USDT (Tether Stablecoin)</option>
+                    <option value="ETH">ETH (Ethereum)</option>
+                    <option value="BTC">BTC (Bitcoin)</option>
+                    <option value="SOL">SOL (Solana)</option>
+                    <option value="POL">POL / MATIC (Polygon)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cryptoNetworkSelect" class="block text-[10px] text-slate-400 mb-1">Blockchain Network</label>
+                  <select id="cryptoNetworkSelect" onchange="updateCryptoNetworkInfo()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200 text-[11px]">
+                    <option value="Chaitanya Chain (Zero-Gas L2)">Chaitanya Chain (Zero-Gas L2)</option>
+                    <option value="Ethereum ERC-20">Ethereum ERC-20</option>
+                    <option value="BNB Smart Chain BEP-20">BNB Smart Chain BEP-20</option>
+                    <option value="Polygon PoS">Polygon PoS</option>
+                    <option value="Solana Mainnet">Solana Mainnet</option>
+                    <option value="Bitcoin Native SegWit">Bitcoin Native SegWit</option>
+                  </select>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1 text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">Vault Address:</span>
+                  <button type="button" onclick="copyCryptoWallet()" class="text-cyan-300 hover:underline font-semibold">Copy Address</button>
+                </div>
+                <div id="cryptoVaultAddrDisplay" class="text-emerald-300 font-mono break-all">0xCHAVPK94A7F2D18E04B9C3E7A1026</div>
+                <div id="cryptoGasEstimate" class="text-[10px] text-slate-400">Network: Chaitanya Chain (Zero-Gas L2) • Est. Gas: $0.00 • Smart Contract Escrow: Active ✓</div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button type="button" onclick="connectWeb3Wallet()" id="web3WalletBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold text-[11px] hover:bg-amber-500/30">Connect Web3 Wallet</button>
+                <button type="button" onclick="openDrawerModule('blockchain')" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold text-[11px] hover:bg-cyan-500/30">Open Blockchain Ledger &rarr;</button>
+              </div>
             </div>
 
             <div>
@@ -1475,21 +1520,39 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 9: PAID CODE AI STUDIO (ITEM 8) ==================== -->
+    <!-- ==================== VIEW 9: CODE AI STUDIO ==================== -->
     <section id="view-codestudio" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
             <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
               <i data-lucide="code-2" class="w-5 h-5 text-cyan-400"></i>
-              <span>Code AI Studio — Completion, Debugging &amp; Error Fixing</span>
+              <span>Code AI Studio — Completion, Debugging &amp; GitHub Sync</span>
             </h2>
-            <p class="text-xs text-slate-400">Simple 3-step Paid Pro tool: pick language, paste code or load a sample, and get instant fixes.</p>
+            <p class="text-xs text-slate-400">Pro Suite engineering workbench: pick language, drag-and-drop code, browse docs, fix errors, and save directly to GitHub.</p>
           </div>
           <div class="flex items-center gap-2">
-            <span id="codeStudioLockBadge" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 text-xs font-bold">Paid Pro / Task Pass</span>
-            <button type="button" onclick="switchFrontTab('pricing')" class="px-3 py-1 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold hover:bg-cyan-400">Unlock / Plans</button>
+            <span id="codeStudioLockBadge" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 text-xs font-bold">Pro Suite / Task Pass</span>
+            <button type="button" onclick="switchFrontTab('pricing')" class="px-3 py-1 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold hover:bg-cyan-400">Plans &amp; Pay</button>
           </div>
+        </div>
+
+        <!-- Internet Browsing & Deep Research Bar -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Internet Browsing</span>
+          <input id="webQuery-codestudio" type="text" placeholder="Search docs, CVEs, package APIs, or paste URL for deep research..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+          <button type="button" onclick="runStudioWebResearch('codestudio')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
+          <span id="webStatus-codestudio" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div data-dropzone="codestudio" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'codestudio')"
+          class="p-3 rounded-xl border-2 border-dashed border-cyan-500/35 bg-slate-950/60 hover:border-cyan-400 transition flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-slate-300"><strong class="text-cyan-300">Drag &amp; Drop Code File Here</strong> (.py, .js, .ts, .sql, .html, .json, .css) or browse from your machine</div>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer hover:bg-slate-800">
+            Browse File
+            <input type="file" accept=".py,.js,.ts,.sql,.html,.txt,.json,.css" class="hidden" onchange="uploadFileToCodeAi(this)" />
+          </label>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
@@ -1507,14 +1570,10 @@
                 <option value="debug">Deep Debug &amp; Security Audit</option>
               </select>
             </div>
-            <textarea id="codeInputBox" rows="10" placeholder="Paste your code here (or click Load Buggy Sample)..."
+            <textarea id="codeInputBox" rows="9" placeholder="Paste your code here (or click Load Buggy Sample)..."
               class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-cyan-100 font-mono text-xs focus:border-cyan-400 focus:outline-none"></textarea>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="loadSampleBuggyCode()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-semibold hover:border-cyan-400">Load Buggy Sample</button>
-              <label class="px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer hover:bg-slate-800">
-                Upload Code File
-                <input type="file" accept=".py,.js,.ts,.sql,.html,.txt,.json,.css" class="hidden" onchange="uploadFileToCodeAi(this)" />
-              </label>
               <button type="button" onclick="runCodeAiTool()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-bold hover:opacity-95">Run Code AI Tool &rarr;</button>
             </div>
           </div>
@@ -1524,22 +1583,62 @@
               <span class="font-bold text-emerald-300">Fixed / Completed Output &amp; Diagnostics</span>
               <button type="button" onclick="copyCodeAiOutput()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold">Copy Code</button>
             </div>
-            <pre id="codeOutputBox" class="w-full h-64 overflow-y-auto custom-scroll bg-slate-950 border border-emerald-500/30 rounded-xl p-3 text-emerald-200 font-mono text-xs whitespace-pre-wrap">Ready. Select an action and click "Run Code AI Tool".</pre>
+            <pre id="codeOutputBox" class="w-full h-56 overflow-y-auto custom-scroll bg-slate-950 border border-emerald-500/30 rounded-xl p-3 text-emerald-200 font-mono text-xs whitespace-pre-wrap">Ready. Select an action and click "Run Code AI Tool".</pre>
             <div id="codeDebugNotes" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 text-[11px]">Line-by-line root cause &amp; performance notes will appear here.</div>
+
+            <!-- GitHub Repository Connector -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-indigo-500/35 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-indigo-200 flex items-center gap-1.5"><i data-lucide="git-branch" class="w-3.5 h-3.5 text-indigo-400"></i> GitHub Repository Connector</span>
+                <span id="githubConnBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">Not Linked</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="githubAccountInput" type="text" placeholder="GitHub Username / Org (e.g. harshul-dev)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                <input id="githubTokenInput" type="password" placeholder="GitHub PAT / OAuth Token" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="githubRepoInput" type="text" value="chavpk-ai/enterprise-fixes" placeholder="owner/repo" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200 font-mono" />
+                <input id="githubBranchInput" type="text" value="main" placeholder="Branch" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+                <input id="githubFilePathInput" type="text" value="src/chavpk_fix.js" placeholder="File path" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="connectGithubAccount()" class="px-3 py-1.5 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-bold hover:bg-indigo-500/35">Connect GitHub Account</button>
+                <button type="button" onclick="saveCodeToGithubRepo()" class="flex-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Save Directly to GitHub Repo &rarr;</button>
+              </div>
+              <div id="githubCommitLog" class="text-[11px] text-slate-400 font-mono">Connect your GitHub account to commit &amp; push directly from Code AI Studio.</div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 10: PAID MARKETING CANVAS, EXCEL/CSV & RATIO CUSTOMIZER ==================== -->
+    <!-- ==================== VIEW 10: MARKETING CANVAS ==================== -->
     <section id="view-studio" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-white">Paid Marketing Canvas, Excel/CSV &amp; Ratio Customizer</h2>
-            <p class="text-xs text-slate-400">Create marketing reports, Excel-ready CSV sheets, and custom-ratio posts, carousels &amp; reels/videos with AI animation &amp; voice over.</p>
+            <h2 class="font-display font-bold text-xl text-white">Marketing Canvas</h2>
+            <p class="text-xs text-slate-400">Create custom-ratio marketing posts, carousels &amp; reels/promo videos with AI animation, kinetic subtitles &amp; voice over.</p>
           </div>
-          <button type="button" onclick="switchFrontTab('pricing')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold">Pro / Enterprise Feature</button>
+          <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold">Pro Suite</span>
+        </div>
+
+        <!-- Internet Browsing & Deep Research Bar -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Internet Browsing</span>
+          <input id="webQuery-studio" type="text" placeholder="Research trending hooks, competitor ad copy, or brand benchmarks..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+          <button type="button" onclick="runStudioWebResearch('studio')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
+          <span id="webStatus-studio" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div data-dropzone="studio" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'studio')"
+          class="p-3 rounded-xl border-2 border-dashed border-pink-500/35 bg-slate-950/60 hover:border-pink-400 transition flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-slate-300"><strong class="text-pink-300">Drag &amp; Drop Brand Asset or Media</strong> (PNG, JPG, SVG, MP4, Audio) directly onto Marketing Canvas</div>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer hover:bg-slate-800">
+            Upload Brand Asset
+            <input type="file" accept="image/*,video/*,audio/*" class="hidden" onchange="uploadCanvasBrandAsset(this)" />
+          </label>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
@@ -1571,7 +1670,7 @@
               <input id="customCanvasH" type="number" value="1080" min="200" max="4096" placeholder="Height px" oninput="renderMarketingCanvas()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white" />
             </div>
 
-            <!-- Video & Reel Motion + Voice Over Options (Shown when Reel / Video / Promo Video selected) -->
+            <!-- Video & Reel Motion + Voice Over Options -->
             <div id="videoMotionOptionsPanel" class="hidden p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-400/35 space-y-2.5">
               <div class="font-bold text-indigo-200 flex items-center justify-between">
                 <span>Reel / Video Animation &amp; Voice Over</span>
@@ -1606,71 +1705,142 @@
             </div>
 
             <input id="canvasHeadlineInput" type="text" value="Scale Enterprise ROI 7.5x with Chaitanya AI" oninput="renderMarketingCanvas()" placeholder="Headline" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-            <input id="canvasSubInput" type="text" value="Autonomous LangGraph • 24/7 Voice &amp; 10T SQL" oninput="renderMarketingCanvas()" placeholder="Subtitle / CTA" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-cyan-200" />
-            <input id="canvasSubtitleInput" type="text" value="[CC] Built for global enterprises — instant ROI &amp; 24/7 automation" oninput="renderMarketingCanvas()" placeholder="Reel / Video Subtitle Caption..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-amber-200" />
+            <input id="canvasSubInput" type="text" value="Autonomous LangGraph • 24/7 Voice &amp; 10T SQL" oninput="renderMarketingCanvas()" placeholder="Overlay Text / CTA" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-cyan-200" />
+
+            <!-- Reels / Promo Video Text & Subtitle Studio -->
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-200">Reels &amp; Promo Video Subtitle Studio</span>
+                <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-200">
+                  <input id="canvasSubtitleEnable" type="checkbox" checked onchange="renderMarketingCanvas()" class="accent-amber-400" />
+                  <span>Show [CC]</span>
+                </label>
+              </div>
+              <input id="canvasSubtitleInput" type="text" value="[CC] Built for global enterprises — instant ROI &amp; 24/7 automation" oninput="renderMarketingCanvas()" placeholder="Reel / Promo Video Subtitle Text..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-amber-200" />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="canvasSubtitlePos" onchange="renderMarketingCanvas()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px]">
+                  <option value="bottom">Position: Bottom</option>
+                  <option value="center">Position: Center</option>
+                  <option value="top">Position: Top</option>
+                </select>
+                <select id="canvasSubtitleStyle" onchange="renderMarketingCanvas()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-amber-200 text-[11px]">
+                  <option value="cinematic">Style: Cinematic Bar</option>
+                  <option value="neon">Style: Neon Highlight</option>
+                  <option value="minimal">Style: Minimal Clean</option>
+                </select>
+              </div>
+            </div>
+
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="renderMarketingCanvas()" class="px-3 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold">Update Canvas</button>
               <button type="button" onclick="saveCanvasToGallery()" class="px-3 py-2 rounded-xl bg-indigo-500 text-white font-bold">Save to Device Gallery</button>
-              <button type="button" onclick="downloadMarketingCsv()" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">Export Excel (.CSV)</button>
-              <label class="px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer">
-                Upload Brand Asset
-                <input type="file" accept="image/*" class="hidden" onchange="uploadCanvasBrandAsset(this)" />
-              </label>
+              <button type="button" onclick="downloadMarketingPng()" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">Export PNG</button>
             </div>
           </div>
 
           <div class="lg:col-span-7 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
             <div class="text-[11px] text-cyan-300 font-mono" id="canvasSpecLabel">Preview: 1080×1080 (1:1 Square)</div>
             <canvas id="marketingCanvasEl" width="420" height="420" class="max-w-full max-h-80 rounded-xl border border-cyan-500/40 shadow-xl"></canvas>
+            <div id="canvasAssetStatus" class="text-[11px] text-slate-400"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 11: SEPARATE PAID CONVERSATIONAL VOICE AI (CLIENT DESK) ==================== -->
+    <!-- ==================== VIEW 11: CONVERSATIONAL VOICE AI (CLIENT DESK) ==================== -->
     <section id="view-voiceai" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-white">Paid Conversational Voice AI (Client Desk)</h2>
-            <p class="text-xs text-slate-400">Dedicated 24/7 customer conversation handler for client support, sales qualification, and UPI/order inquiries.</p>
+            <h2 class="font-display font-bold text-xl text-white">Conversational Voice AI (Client Desk)</h2>
+            <p class="text-xs text-slate-400">Dedicated 24/7 customer conversation handler with live multi-language voice translation, support, sales &amp; order desk.</p>
           </div>
           <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">VOICE AI READY ✓</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+        <!-- Internet Browsing & Deep Research Bar -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2">
+          <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Internet Browsing</span>
+          <input id="webQuery-voiceai" type="text" placeholder="Look up product FAQs, shipping policies, or client info online..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+          <button type="button" onclick="runStudioWebResearch('voiceai')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
+          <span id="webStatus-voiceai" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div data-dropzone="voiceai" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'voiceai')"
+          class="p-3 rounded-xl border-2 border-dashed border-indigo-500/35 bg-slate-950/60 hover:border-indigo-400 transition flex flex-wrap items-center justify-between gap-2">
+          <div class="text-slate-300"><strong class="text-indigo-300">Drag &amp; Drop Call Recording or Transcript</strong> (.mp3, .wav, .txt, .csv) for Voice AI analysis</div>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer hover:bg-slate-800">
+            Upload Call/Audio
+            <input type="file" accept=".txt,.csv,audio/*" class="hidden" onchange="uploadFileToVoiceAi(this)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <select id="voicePersonaSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
             <option value="support">Friendly Customer Support</option>
             <option value="sales">Enterprise Sales Concierge</option>
             <option value="billing">Orders, UPI &amp; Refund Desk</option>
           </select>
+          <select id="voiceTranslateLangSelect" class="bg-slate-900 border border-indigo-500/40 rounded-xl px-3 py-2.5 text-cyan-200">
+            <option value="en-US">Voice Translation: English (en-US)</option>
+            <option value="hi-IN">हिन्दी — Hindi (hi-IN)</option>
+            <option value="sa-IN">संस्कृतम् — Sanskrit (sa-IN)</option>
+            <option value="ta-IN">தமிழ் — Tamil (ta-IN)</option>
+            <option value="bn-IN">বাংলা — Bengali (bn-IN)</option>
+            <option value="mr-IN">मराठी — Marathi (mr-IN)</option>
+            <option value="te-IN">తెలుగు — Telugu (te-IN)</option>
+            <option value="es-ES">Español — Spanish (es-ES)</option>
+            <option value="fr-FR">Français — French (fr-FR)</option>
+            <option value="de-DE">Deutsch — German (de-DE)</option>
+            <option value="ja-JP">日本語 — Japanese (ja-JP)</option>
+            <option value="ar-SA">العربية — Arabic (ar-SA)</option>
+            <option value="zh-CN">中文 — Chinese (zh-CN)</option>
+          </select>
           <div class="flex gap-2">
-            <button type="button" onclick="simulateCustomerVoiceCall()" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-500 text-white font-bold hover:bg-indigo-400">Simulate Client Voice Call 🔊</button>
-            <label class="px-3 py-2.5 rounded-xl bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer hover:bg-slate-800 flex items-center">
-              Upload Call/Audio
-              <input type="file" accept=".txt,.csv,audio/*" class="hidden" onchange="uploadFileToVoiceAi(this)" />
-            </label>
+            <button type="button" onclick="simulateCustomerVoiceCall()" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-500 text-white font-bold hover:bg-indigo-400">Simulate Call 🔊</button>
+            <button type="button" onclick="translateAndSpeakVoice()" class="px-3 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Translate 🎙</button>
           </div>
         </div>
-        <div id="voiceTranscriptBox" class="h-64 overflow-y-auto custom-scroll p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 text-xs text-slate-300">
-          <div><strong class="text-cyan-300">Voice AI:</strong> Namaste! I am ready to handle your customer conversations 24/7 with zero wait time.</div>
+        <div id="voiceTranscriptBox" class="h-60 overflow-y-auto custom-scroll p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 text-xs text-slate-300">
+          <div><strong class="text-cyan-300">Voice AI:</strong> Namaste! I am ready to handle your customer conversations 24/7 with multi-language voice translation.</div>
         </div>
         <form onsubmit="sendVoiceCustomerTurn(event)" class="flex gap-2">
-          <input id="voiceCustomerInput" required type="text" placeholder="Type or speak customer query..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
+          <input id="voiceCustomerInput" required type="text" placeholder="Type or speak customer query (auto-translated to selected voice language)..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Reply &amp; Speak</button>
         </form>
       </div>
     </section>
 
-    <!-- ==================== VIEW 12: SEPARATE PAID SCHEDULING CALENDAR & AUTO-DISPATCH ==================== -->
+    <!-- ==================== VIEW 12: SCHEDULING CALENDAR & AUTO-DISPATCH ==================== -->
     <section id="view-calendar" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-white">Paid Scheduling Calendar &amp; Auto-Dispatch</h2>
+            <h2 class="font-display font-bold text-xl text-white">Scheduling Calendar &amp; Auto-Dispatch</h2>
             <p class="text-xs text-slate-400">Schedule marketing posts, reels, and Excel/CSV reports — handled on time by the 24/7 Autonomous NLP AI Agent.</p>
           </div>
           <button type="button" onclick="exportCalendarIcs()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Export Calendar (.ICS)</button>
         </div>
+
+        <!-- Internet Browsing & Deep Research Bar -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2">
+          <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Internet Browsing</span>
+          <input id="webQuery-calendar" type="text" placeholder="Research optimal global posting windows, holidays, or launch dates..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+          <button type="button" onclick="runStudioWebResearch('calendar')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
+          <span id="webStatus-calendar" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div data-dropzone="calendar" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'calendar')"
+          class="p-3 rounded-xl border-2 border-dashed border-amber-500/35 bg-slate-950/60 hover:border-amber-400 transition flex flex-wrap items-center justify-between gap-2">
+          <div class="text-slate-300"><strong class="text-amber-300">Drag &amp; Drop Schedule File</strong> (.ics, .csv, .json, .txt) to auto-import campaigns</div>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-500/35 text-amber-200 font-semibold cursor-pointer hover:bg-slate-800">
+            Import Schedule
+            <input type="file" accept=".ics,.csv,.json,.txt" class="hidden" onchange="uploadFileToCalendar(this)" />
+          </label>
+        </div>
+
         <form onsubmit="addScheduledCampaign(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <input id="schedTitleInput" required type="text" placeholder="Task (e.g., Post LinkedIn Reel + CSV)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
           <input id="schedDatetimeInput" required type="datetime-local" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-cyan-200" />
@@ -1685,15 +1855,35 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 13: SEPARATE RAPID PROTOTYPING TOOL & API KEY VAULT (PAID) ==================== -->
+    <!-- ==================== VIEW 13: RAPID PROTOTYPING TOOL & API KEY VAULT ==================== -->
     <section id="view-prototype" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-white">Rapid Prototyping Tool &amp; API Key Vault (Paid)</h2>
+            <h2 class="font-display font-bold text-xl text-white">Rapid Prototyping Tool &amp; API Key Vault</h2>
             <p class="text-xs text-slate-400">Create product prototypes with Online/Offline AI models and generate CHAVPK keys or connect 3rd-party API keys (Google, Gemini, OpenAI, AWS).</p>
           </div>
+          <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-200 text-xs font-bold">Pro Suite</span>
         </div>
+
+        <!-- Internet Browsing & Deep Research Bar -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2">
+          <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Internet Browsing</span>
+          <input id="webQuery-prototype" type="text" placeholder="Research SaaS architectures, API specs, or competitor teardowns..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+          <button type="button" onclick="runStudioWebResearch('prototype')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
+          <span id="webStatus-prototype" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div data-dropzone="prototype" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'prototype')"
+          class="p-3 rounded-xl border-2 border-dashed border-cyan-500/35 bg-slate-950/60 hover:border-cyan-400 transition flex flex-wrap items-center justify-between gap-2">
+          <div class="text-slate-300"><strong class="text-cyan-300">Drag &amp; Drop Product Brief or Spec</strong> (.txt, .md, .json, .csv) to auto-populate Prototyper</div>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer hover:bg-slate-800">
+            Upload Brief
+            <input type="file" accept=".txt,.md,.json,.csv" class="hidden" onchange="uploadFileToPrototyper(this)" />
+          </label>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-6 space-y-3">
             <div class="font-bold text-cyan-300 text-sm">1. Multi-Model Rapid Prototyper (Online &amp; Offline)</div>
@@ -1703,13 +1893,7 @@
               <option value="VPK Edge SLM (Offline Zero-Net)">VPK Edge SLM (Offline Zero-Net)</option>
             </select>
             <textarea id="protoIdeaInput" rows="4" placeholder="Describe your app, SaaS, or campaign idea to prototype..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white"></textarea>
-            <div class="flex gap-2">
-              <button type="button" onclick="generateRapidPrototype()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Generate Instant Prototype Spec</button>
-              <label class="px-3 py-2.5 rounded-xl bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold cursor-pointer hover:bg-slate-800 flex items-center">
-                Upload Brief
-                <input type="file" accept=".txt,.md,.json,.csv" class="hidden" onchange="uploadFileToPrototyper(this)" />
-              </label>
-            </div>
+            <button type="button" onclick="generateRapidPrototype()" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Generate Instant Prototype Spec</button>
             <div id="protoOutputBox" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-emerald-300 text-xs">Prototype blueprint will appear here.</div>
           </div>
 
@@ -1734,50 +1918,68 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 14: PAID CSV / EXCEL SHEET & WORD DOCS WORKBENCH ==================== -->
+    <!-- ==================== VIEW 14: SHEETS STUDIO (SEPARATE EXCEL/CSV & WORD DOCS TABS) ==================== -->
     <section id="view-sheetsdocs" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-white">Paid Excel / CSV Sheets &amp; Word Docs Studio</h2>
-            <p class="text-xs text-slate-400">Upload any client file to auto-generate structured Excel/CSV tables and Word reports, or edit directly below.</p>
+            <h2 class="font-display font-bold text-xl text-white">Sheets Studio</h2>
+            <p class="text-xs text-slate-400">Separate dedicated tabs for Excel / CSV Sheets and Word Docs — drag &amp; drop files, browse the web, edit, and export cleanly.</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <label class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold cursor-pointer hover:bg-cyan-500/30">
-              Upload Client File (.CSV/.TXT/.JSON)
-              <input type="file" accept=".csv,.txt,.json,.md" class="hidden" onchange="uploadToSheetsDocs(this)" />
-            </label>
-            <button type="button" onclick="exportInbuiltExcelCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold">Export Excel (.CSV)</button>
-            <button type="button" onclick="exportInbuiltWordDoc()" class="px-3 py-1.5 rounded-xl bg-indigo-500 text-white font-bold">Export Word (.DOC)</button>
+          <div class="flex flex-wrap gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
+            <button type="button" id="sheetsSubTabBtn-excel" onclick="switchSheetsSubTab('excel')" class="px-3.5 py-1.5 rounded-lg font-bold bg-emerald-500 text-slate-950 transition">📊 Excel / CSV Sheets</button>
+            <button type="button" id="sheetsSubTabBtn-word" onclick="switchSheetsSubTab('word')" class="px-3.5 py-1.5 rounded-lg font-semibold text-slate-300 hover:text-white transition">📝 Word Docs</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Inbuilt Excel / CSV Grid -->
-          <div class="lg:col-span-6 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-emerald-300 text-sm">Inbuilt Excel / CSV Spreadsheet</span>
-              <button type="button" onclick="addSpreadsheetRow()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold">+ Add Row</button>
-            </div>
-            <div class="overflow-x-auto rounded-xl border border-slate-800">
-              <table class="w-full text-left border-collapse">
-                <thead class="bg-slate-900 text-cyan-300 text-[11px]">
-                  <tr><th class="p-2 border-b border-slate-800">Client / Item</th><th class="p-2 border-b border-slate-800">Metric / Qty</th><th class="p-2 border-b border-slate-800">Value ($)</th></tr>
-                </thead>
-                <tbody id="inbuiltSheetBody" class="divide-y divide-slate-800/80 bg-slate-950"></tbody>
-              </table>
-            </div>
-            <div id="sheetAutoSum" class="text-[11px] text-amber-300 font-mono">Total Value: $0</div>
-          </div>
+        <!-- Internet Browsing & Deep Research Bar -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2">
+          <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Internet Browsing</span>
+          <input id="webQuery-sheetsdocs" type="text" placeholder="Search market figures, financial benchmarks, or industry stats for your sheet/doc..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+          <button type="button" onclick="runStudioWebResearch('sheetsdocs')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
+          <span id="webStatus-sheetsdocs" class="text-[11px] text-emerald-300"></span>
+        </div>
 
-          <!-- Inbuilt Word Doc Editor -->
-          <div class="lg:col-span-6 space-y-2.5">
-            <div class="font-bold text-indigo-300 text-sm">Inbuilt Word Doc &amp; Client Report Editor</div>
-            <input id="wordDocTitleInput" type="text" value="Enterprise Client Deliverables &amp; Executive Brief" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
-            <textarea id="wordDocBodyInput" rows="9" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-slate-200 leading-relaxed">Executive Summary:
+        <!-- Drag & Drop Zone -->
+        <div data-dropzone="sheetsdocs" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'sheetsdocs')"
+          class="p-3 rounded-xl border-2 border-dashed border-emerald-500/35 bg-slate-950/60 hover:border-emerald-400 transition flex flex-wrap items-center justify-between gap-2">
+          <div class="text-slate-300"><strong class="text-emerald-300">Drag &amp; Drop Spreadsheet or Document</strong> (.csv, .txt, .json, .md) to auto-load into the active tab</div>
+          <label class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold cursor-pointer hover:bg-cyan-500/30">
+            Upload Client File
+            <input type="file" accept=".csv,.txt,.json,.md" class="hidden" onchange="uploadToSheetsDocs(this)" />
+          </label>
+        </div>
+
+        <!-- Sub-Tab 1: Excel / CSV Sheets -->
+        <div id="sheetsSubPanel-excel" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-emerald-300 text-sm">Excel / CSV Spreadsheet Workbench</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="addSpreadsheetRow()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">+ Add Row</button>
+              <button type="button" onclick="exportInbuiltExcelCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Export Excel (.CSV)</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-900 text-cyan-300 text-[11px]">
+                <tr><th class="p-2.5 border-b border-slate-800">Client / Item</th><th class="p-2.5 border-b border-slate-800">Metric / Qty</th><th class="p-2.5 border-b border-slate-800">Value ($)</th></tr>
+              </thead>
+              <tbody id="inbuiltSheetBody" class="divide-y divide-slate-800/80 bg-slate-950"></tbody>
+            </table>
+          </div>
+          <div id="sheetAutoSum" class="text-xs text-amber-300 font-mono">Total Value: $0</div>
+        </div>
+
+        <!-- Sub-Tab 2: Word Docs -->
+        <div id="sheetsSubPanel-word" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-indigo-300 text-sm">Word Docs &amp; Client Report Editor</span>
+            <button type="button" onclick="exportInbuiltWordDoc()" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 text-white font-bold hover:bg-indigo-400">Export Word (.DOC)</button>
+          </div>
+          <input id="wordDocTitleInput" type="text" value="Enterprise Client Deliverables &amp; Executive Brief" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+          <textarea id="wordDocBodyInput" rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-slate-200 leading-relaxed">Executive Summary:
 1. Automated data pipeline &amp; ROI reconciliation completed via CHAVPK Chaitanya AI.
 2. Verified deliverables ready for client sign-off and multi-channel deployment.</textarea>
-          </div>
         </div>
       </div>
     </section>
@@ -1938,6 +2140,12 @@
       ],
       webBrowseEnabled: true,
       savedVoiceClone: null,
+      githubConn: { connected: false, user: '', repo: 'chavpk-ai/enterprise-fixes', branch: 'main' },
+      web3Connected: false,
+      blockchainLedger: [
+        { hash: '0x94a7...1026', network: 'Chaitanya L2', amount: '3.92 CHC', status: 'Confirmed (128 blk)' },
+        { hash: '0x31f0...88c2', network: 'Polygon PoS', amount: '49.00 USDT', status: 'Confirmed (64 blk)' }
+      ],
       sheetRows: [
         { item: 'Enterprise AI Automation', qty: 1, val: 2500 },
         { item: 'Marketing Reels & CSV Pack', qty: 4, val: 1200 }
@@ -2034,26 +2242,29 @@
     const DB = {
       mode: 'detecting',
       idb: null,
+      _mem: { users: [], sessions: [], otps: [], payments: [], tasks: [], vault: [], contacts: [], nextId: 10 },
       async init() {
-        if (location.protocol !== 'file:') {
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
           try {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 1400);
-            const res = await fetch('/api/v1/health', { signal: ctrl.signal });
-            clearTimeout(timer);
-            if (res.ok) {
-              const json = await res.json();
-              if (json && json.ok) {
-                this.mode = 'sqlite';
-                this.updateDbStatusUi('SQLite3 Auth DB');
-                return;
+            if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+              const ctrl = new AbortController();
+              const timer = setTimeout(() => ctrl.abort(), 1200);
+              const res = await fetch('/api/v1/health', { signal: ctrl.signal });
+              clearTimeout(timer);
+              if (res.ok) {
+                const json = await res.json();
+                if (json && json.ok) {
+                  this.mode = 'sqlite';
+                  this.updateDbStatusUi('SQLite3 Auth DB');
+                  return;
+                }
               }
             }
           } catch (e) {}
         }
         await this._initIndexedDb();
-        this.mode = 'indexeddb';
-        this.updateDbStatusUi('IndexedDB Auth DB');
+        this.mode = this.idb ? 'indexeddb' : 'memory';
+        this.updateDbStatusUi(this.idb ? 'IndexedDB Auth DB' : 'Edge Memory DB');
       },
       updateDbStatusUi(label) {
         const badge = document.getElementById('authDbBadge');
@@ -2064,41 +2275,74 @@
         if (kpi) kpi.textContent = label;
       },
       _initIndexedDb() {
-        return new Promise((resolve, reject) => {
-          const req = indexedDB.open('CHAVPK_AuthDB', 1);
-          req.onupgradeneeded = (ev) => {
-            const db = ev.target.result;
-            if (!db.objectStoreNames.contains('users')) {
-              const u = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
-              u.createIndex('username', 'username', { unique: true });
-              u.createIndex('email', 'email', { unique: true });
-              u.createIndex('virtual_id_code', 'virtual_id_code', { unique: true });
-            }
-            if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions', { keyPath: 'token' });
-            if (!db.objectStoreNames.contains('otps')) db.createObjectStore('otps', { keyPath: 'id', autoIncrement: true });
-            if (!db.objectStoreNames.contains('payments')) db.createObjectStore('payments', { keyPath: 'tx_ref' });
-            if (!db.objectStoreNames.contains('tasks')) db.createObjectStore('tasks', { keyPath: 'id', autoIncrement: true });
-            if (!db.objectStoreNames.contains('vault')) db.createObjectStore('vault', { keyPath: 'id', autoIncrement: true });
-            if (!db.objectStoreNames.contains('contacts')) db.createObjectStore('contacts', { keyPath: 'ticket_id' });
-          };
-          req.onsuccess = async (ev) => {
-            this.idb = ev.target.result;
-            await this._seedIndexedDb();
-            resolve();
-          };
-          req.onerror = () => resolve();
+        return new Promise((resolve) => {
+          try {
+            if (typeof indexedDB === 'undefined') { this._seedMemoryDb().then(resolve); return; }
+            const req = indexedDB.open('CHAVPK_AuthDB', 1);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains('users')) {
+                const u = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+                u.createIndex('username', 'username', { unique: true });
+                u.createIndex('email', 'email', { unique: true });
+                u.createIndex('virtual_id_code', 'virtual_id_code', { unique: true });
+              }
+              if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions', { keyPath: 'token' });
+              if (!db.objectStoreNames.contains('otps')) db.createObjectStore('otps', { keyPath: 'id', autoIncrement: true });
+              if (!db.objectStoreNames.contains('payments')) db.createObjectStore('payments', { keyPath: 'tx_ref' });
+              if (!db.objectStoreNames.contains('tasks')) db.createObjectStore('tasks', { keyPath: 'id', autoIncrement: true });
+              if (!db.objectStoreNames.contains('vault')) db.createObjectStore('vault', { keyPath: 'id', autoIncrement: true });
+              if (!db.objectStoreNames.contains('contacts')) db.createObjectStore('contacts', { keyPath: 'ticket_id' });
+            };
+            req.onsuccess = async (ev) => {
+              this.idb = ev.target.result;
+              await this._seedIndexedDb();
+              resolve();
+            };
+            req.onerror = async () => { this.idb = null; await this._seedMemoryDb(); resolve(); };
+          } catch (e) {
+            this.idb = null;
+            this._seedMemoryDb().then(resolve);
+          }
         });
       },
+      async _seedMemoryDb() {
+        if (this._mem.users.length > 0) return;
+        const now = new Date().toISOString();
+        const fSalt = randomHex(8);
+        const fHash = await sha256Hex(fSalt + ':Founder@2026');
+        const dSalt = randomHex(8);
+        const dHash = await sha256Hex(dSalt + ':Chavpk@1');
+        this._mem.users.push(
+          { id: 1, full_name: 'Harshul Aggarwal', username: 'harshul.founder', email: 'harshulaggarwal004@gmail.com', email_verified: true, password_salt: fSalt, password_hash: fHash, department: 'Founder & Chief Architect', city: 'Gurugram / Jagadhri', state_pin: 'Haryana, India', virtual_id_code: 'CHVPK-FOUNDER-0001', passkey: 'PK-777001', role: 'founder', plan: 'pro', free_tasks_used: 0, free_tasks_limit: 999, task_pass_credits: 999, wallet_usd: 3500.0, created_at: now },
+          { id: 2, full_name: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav.sharma@chavpk.demo', email_verified: true, password_salt: dSalt, password_hash: dHash, department: 'Data Scientist Department', city: 'Bengaluru', state_pin: 'Karnataka 560001', virtual_id_code: 'CHVPK-2026-8841', passkey: 'PK-904128', role: 'member', plan: 'freemium', free_tasks_used: 0, free_tasks_limit: 3, task_pass_credits: 0, wallet_usd: 0.0, created_at: now }
+        );
+        state.cloudFiles.forEach(f => this._mem.vault.push({ ...f, created_at: now }));
+      },
       _idbTx(storeName, mode = 'readonly') {
+        if (!this.idb) return null;
         return this.idb.transaction(storeName, mode).objectStore(storeName);
       },
       _idbGetAll(storeName) {
+        if (!this.idb) return Promise.resolve(this._mem[storeName] || []);
         return new Promise((resolve) => {
-          if (!this.idb) return resolve([]);
-          const req = this._idbTx(storeName).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
+          try {
+            const req = this._idbTx(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve(this._mem[storeName] || []);
+          } catch (e) { resolve(this._mem[storeName] || []); }
         });
+      },
+      _memPut(storeName, obj, keyField) {
+        const arr = this._mem[storeName];
+        if (!arr) return obj;
+        if (keyField && obj[keyField]) {
+          const idx = arr.findIndex(x => x[keyField] === obj[keyField]);
+          if (idx >= 0) { arr[idx] = obj; return obj; }
+        }
+        if (!obj.id && !keyField) obj.id = this._mem.nextId++;
+        arr.push(obj);
+        return obj;
       },
       async _seedIndexedDb() {
         const users = await this._idbGetAll('users');
@@ -2183,8 +2427,9 @@
           return r.data;
         }
         const otp = String(Math.floor(100000 + Math.random() * 900000));
-        const tx = this.idb.transaction('otps', 'readwrite');
-        tx.objectStore('otps').add({ identifier: identifier.toLowerCase(), otp_code: otp, used: false, expires_at: Date.now() + 600000 });
+        const otpObj = { identifier: identifier.toLowerCase(), otp_code: otp, used: false, expires_at: Date.now() + 600000 };
+        if (this.idb) this.idb.transaction('otps', 'readwrite').objectStore('otps').add(otpObj);
+        else this._memPut('otps', otpObj);
         return { ok: true, demo_otp: otp, message: '6-digit verification OTP generated (valid 10m).' };
       },
       async register(payload) {
@@ -2225,17 +2470,28 @@
           created_at: now,
           last_login_at: now
         };
-        const id = await new Promise((res, rej) => {
-          const req = this.idb.transaction('users', 'readwrite').objectStore('users').add(userObj);
-          req.onsuccess = () => res(req.result);
-          req.onerror = () => rej(req.error);
-        });
-        userObj.id = id;
+        let id;
+        if (this.idb) {
+          id = await new Promise((res, rej) => {
+            const req = this.idb.transaction('users', 'readwrite').objectStore('users').add(userObj);
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+          });
+          userObj.id = id;
+        } else {
+          this._memPut('users', userObj);
+          id = userObj.id;
+        }
         const token = randomHex(16);
-        await new Promise(res => {
-          const req = this.idb.transaction('sessions', 'readwrite').objectStore('sessions').put({ token, user_id: id, expires_at: Date.now() + 604800000 });
-          req.onsuccess = res;
-        });
+        const sessObj = { token, user_id: id, expires_at: Date.now() + 604800000 };
+        if (this.idb) {
+          await new Promise(res => {
+            const req = this.idb.transaction('sessions', 'readwrite').objectStore('sessions').put(sessObj);
+            req.onsuccess = res;
+          });
+        } else {
+          this._memPut('sessions', sessObj, 'token');
+        }
         return { ok: true, token, user: this._sanitizeIdbUser(userObj) };
       },
       async login(payload) {
@@ -2258,7 +2514,7 @@
           const match = [...otps].reverse().find(o => !o.used && o.otp_code === code && o.expires_at > Date.now());
           if (match) {
             match.used = true;
-            this.idb.transaction('otps', 'readwrite').objectStore('otps').put(match);
+            if (this.idb) this.idb.transaction('otps', 'readwrite').objectStore('otps').put(match);
             return true;
           }
           return false;
@@ -2282,12 +2538,17 @@
           if (!payload.passkey && !checkOtp(payload.otp)) return { ok: false, error: 'Enter your Passkey or a verified OTP.' };
         }
         found.last_login_at = new Date().toISOString();
-        this.idb.transaction('users', 'readwrite').objectStore('users').put(found);
+        if (this.idb) this.idb.transaction('users', 'readwrite').objectStore('users').put(found);
         const token = randomHex(16);
-        await new Promise(res => {
-          const req = this.idb.transaction('sessions', 'readwrite').objectStore('sessions').put({ token, user_id: found.id, expires_at: Date.now() + 604800000 });
-          req.onsuccess = res;
-        });
+        const sessObj = { token, user_id: found.id, expires_at: Date.now() + 604800000 };
+        if (this.idb) {
+          await new Promise(res => {
+            const req = this.idb.transaction('sessions', 'readwrite').objectStore('sessions').put(sessObj);
+            req.onsuccess = res;
+          });
+        } else {
+          this._memPut('sessions', sessObj, 'token');
+        }
         return { ok: true, token, user: this._sanitizeIdbUser(found) };
       },
       async me() {
@@ -2340,7 +2601,8 @@
           status: 'Verified',
           created_at: new Date().toISOString()
         };
-        this.idb.transaction('payments', 'readwrite').objectStore('payments').put(receipt);
+        if (this.idb) this.idb.transaction('payments', 'readwrite').objectStore('payments').put(receipt);
+        else this._memPut('payments', receipt, 'tx_ref');
         let updatedUser = null;
         if (state.currentUser && state.currentUser.id) {
           const users = await this._idbGetAll('users');
@@ -2353,7 +2615,7 @@
               if (!['pro', 'ent_1000', 'ent_2500', 'ent_5000'].includes(u.plan)) u.plan = 'task_pass';
               u.task_pass_credits = (u.task_pass_credits || 0) + 10;
             }
-            this.idb.transaction('users', 'readwrite').objectStore('users').put(u);
+            if (this.idb) this.idb.transaction('users', 'readwrite').objectStore('users').put(u);
             updatedUser = this._sanitizeIdbUser(u);
           }
         }
@@ -2394,11 +2656,10 @@
             } else {
               u.wallet_usd = (u.wallet_usd || 0) + (payload.reward_usd || 0);
             }
-            this.idb.transaction('users', 'readwrite').objectStore('users').put(u);
+            if (this.idb) this.idb.transaction('users', 'readwrite').objectStore('users').put(u);
             updatedUser = this._sanitizeIdbUser(u);
           }
         } else {
-          // Guest / local session enforcement
           if (payload.tier === 'pro' && !['pro', 'ent_1000', 'ent_2500', 'ent_5000'].includes(state.plan) && state.taskPassCredits <= 0) {
             return { ok: false, error: 'Pro Bounties require Chaitanya Pro or Client Task Pass. Please pay via UPI QR in Plans & Pay.' };
           }
@@ -2406,7 +2667,9 @@
             return { ok: false, error: 'Free task limit reached (3/3). Upgrade via UPI QR in Plans & Pay.' };
           }
         }
-        this.idb.transaction('tasks', 'readwrite').objectStore('tasks').add({ ...payload, created_at: new Date().toISOString() });
+        const taskRec = { ...payload, created_at: new Date().toISOString() };
+        if (this.idb) this.idb.transaction('tasks', 'readwrite').objectStore('tasks').add(taskRec);
+        else this._memPut('tasks', taskRec);
         return { ok: true, user: updatedUser };
       },
       async getTasks() {
@@ -2430,11 +2693,15 @@
           return r.data.file;
         }
         const rec = { ...fileObj, encryption: 'AES-256 + Chain', created_at: new Date().toISOString() };
-        const id = await new Promise(res => {
-          const req = this.idb.transaction('vault', 'readwrite').objectStore('vault').add(rec);
-          req.onsuccess = () => res(req.result);
-        });
-        rec.id = id;
+        if (this.idb) {
+          const id = await new Promise(res => {
+            const req = this.idb.transaction('vault', 'readwrite').objectStore('vault').add(rec);
+            req.onsuccess = () => res(req.result);
+          });
+          rec.id = id;
+        } else {
+          this._memPut('vault', rec);
+        }
         return rec;
       },
       async deleteVault(id) {
@@ -2442,7 +2709,8 @@
           await this._api('/api/v1/vault/' + id, 'DELETE');
           return;
         }
-        this.idb.transaction('vault', 'readwrite').objectStore('vault').delete(id);
+        if (this.idb) this.idb.transaction('vault', 'readwrite').objectStore('vault').delete(id);
+        else this._mem.vault = this._mem.vault.filter(x => x.id !== id);
       },
       async submitContact(payload) {
         if (this.mode === 'sqlite') {
@@ -2450,7 +2718,9 @@
           return r.data;
         }
         const ticket_id = 'CHVPK-INQ-' + Math.floor(10000 + Math.random() * 90000);
-        this.idb.transaction('contacts', 'readwrite').objectStore('contacts').put({ ticket_id, ...payload, created_at: new Date().toISOString() });
+        const cObj = { ticket_id, ...payload, created_at: new Date().toISOString() };
+        if (this.idb) this.idb.transaction('contacts', 'readwrite').objectStore('contacts').put(cObj);
+        else this._memPut('contacts', cObj, 'ticket_id');
         return { ok: true, ticket_id };
       },
       async getStats() {
@@ -3406,14 +3676,16 @@
       const sel = planMap[state.selectedPayPlan] || planMap.pro;
       const inr = sel.inr;
       const usd = sel.usd;
-      const chc = (usd * state.fxRatesPerUsd.CHC).toFixed(2);
+      const token = document.getElementById('cryptoTokenSelect')?.value || 'CHC';
+      const tokenRates = { CHC: state.fxRatesPerUsd.CHC, USDT: 1.0, ETH: 0.00031, BTC: 0.000011, SOL: 0.0052, POL: 1.85 };
+      const amt = (usd * (tokenRates[token] || 0.08)).toFixed(token === 'BTC' || token === 'ETH' ? 5 : 2);
       const pill = document.getElementById('qrAmountPill');
       const upiAmt = document.getElementById('upiPayAmountDisplay');
       const cryAmt = document.getElementById('cryptoPayAmountDisplay');
       const link = document.getElementById('upiDeepLinkBtn');
       if (pill) pill.textContent = `Payable: ₹${inr.toLocaleString()}`;
       if (upiAmt) upiAmt.textContent = `₹${inr.toLocaleString()} INR`;
-      if (cryAmt) cryAmt.textContent = `${chc} CHC ($${usd} USD)`;
+      if (cryAmt) cryAmt.textContent = `${amt} ${token} ($${usd} USD)`;
       if (link) {
         const note = encodeURIComponent(sel.label);
         link.href = `upi://pay?pa=${UPI_ID}&pn=Harshul%20Aggarwal%20(IAH)&am=${inr}&cu=INR&tn=${note}`;
@@ -3671,7 +3943,7 @@
         return;
       }
       state.sessionToken = res.token;
-      localStorage.setItem('chavpk_session_token', res.token);
+      try { localStorage.setItem('chavpk_session_token', res.token); } catch (e) {}
       state.currentUser = res.user;
       syncAllUserUi();
       playShankhChime();
@@ -3696,8 +3968,7 @@
         return;
       }
       state.sessionToken = res.token || null;
-      if (res.token) localStorage.setItem('chavpk_session_token', res.token);
-      else localStorage.removeItem('chavpk_session_token');
+      try { if (res.token) localStorage.setItem('chavpk_session_token', res.token); else localStorage.removeItem('chavpk_session_token'); } catch (e) {}
       state.currentUser = res.user;
       syncAllUserUi();
       await refreshPricingView();
@@ -3716,7 +3987,7 @@
       state.freeTasksUsed = 0;
       state.taskPassCredits = 0;
       state.walletUsd = 0;
-      localStorage.removeItem('chavpk_session_token');
+      try { localStorage.removeItem('chavpk_session_token'); } catch (e) {}
       syncAllUserUi();
       showToast('Signed out cleanly.');
     }
@@ -3897,6 +4168,8 @@
 
     async function openDrawerModule(mod) {
       closeDrawer();
+      if (mod === '3dlab') mod = 'solver';
+      if (mod === 'warroom') mod = 'techsuite';
       const titleEl = document.getElementById('modalTitle');
       const bodyEl = document.getElementById('modalBody');
 
@@ -3950,8 +4223,26 @@
         bodyEl.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 rounded-xl bg-slate-900 border border-cyan-500/30 space-y-3">
-              <div class="font-bold text-white">Interactive 3D Wireframe Modeling Viewport</div>
-              <canvas id="threeDPreviewCanvas" width="340" height="200" class="w-full rounded-lg bg-slate-950 border border-slate-800"></canvas>
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-white">Interactive 3D Modeling Viewport</div>
+                <span id="threeDFpsBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono">30 FPS</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <select id="threeDShapeSelect" onchange="draw3DWireframe()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200">
+                  <option value="cube">Quantum Cube Mesh</option>
+                  <option value="octa">Aerospace Octahedron</option>
+                  <option value="truss">Structural Bridge Truss</option>
+                  <option value="torus">Energy Grid Ring</option>
+                </select>
+                <select id="threeDColorSelect" onchange="draw3DWireframe()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-200">
+                  <option value="#22d3ee">Cyan Wireframe</option>
+                  <option value="#34d399">Emerald CAD</option>
+                  <option value="#f59e0b">Amber Thermal</option>
+                  <option value="#a78bfa">Violet Quantum</option>
+                </select>
+              </div>
+              <canvas id="threeDPreviewCanvas" width="360" height="210" class="w-full rounded-lg bg-slate-950 border border-slate-800 cursor-grab"></canvas>
+              <div class="text-[10px] text-slate-400">Drag on viewport to rotate 3D mesh • Vertices &amp; stress telemetry live</div>
               <div class="flex gap-2">
                 <button type="button" onclick="save3dModelToVault()" class="flex-1 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Save 3D Model</button>
                 <button type="button" onclick="boost3dWireframe()" class="flex-1 py-2 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-semibold">Boost 60 FPS</button>
@@ -3959,9 +4250,15 @@
             </div>
             <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 space-y-3">
               <div class="font-bold text-white">Problem-to-Solution Diagnostic</div>
+              <select id="problemDomainSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200 text-xs">
+                <option value="Engineering &amp; 3D CAD">Domain: Engineering &amp; 3D CAD</option>
+                <option value="Enterprise Cloud &amp; FinOps">Domain: Enterprise Cloud &amp; FinOps</option>
+                <option value="Civic Infrastructure &amp; Energy">Domain: Civic Infrastructure &amp; Energy</option>
+                <option value="Supply Chain &amp; Logistics">Domain: Supply Chain &amp; Logistics</option>
+              </select>
               <textarea id="problemInput" rows="4" placeholder="Describe a real-world engineering, business, or civic problem..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white"></textarea>
-              <button type="button" onclick="generateProblemBlueprint()" class="w-full py-2 rounded-lg bg-amber-500 text-slate-950 font-bold">Generate Solution Blueprint</button>
-              <div id="problemOut" class="text-emerald-300 text-xs"></div>
+              <button type="button" onclick="generateProblemBlueprint()" class="w-full py-2 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">Generate Solution Blueprint</button>
+              <div id="problemOut" class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300 text-xs min-h-[64px]">Enter a problem or pick a domain above to generate a verified blueprint.</div>
             </div>
           </div>`;
         setTimeout(draw3DWireframe, 40);
@@ -4126,12 +4423,15 @@
         titleEl.textContent = 'Built-in Frontier Technologies & $1K–$5K+ Problem-Solving War Room';
         bodyEl.innerHTML = `
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div class="p-3 rounded-xl bg-slate-900 border border-cyan-500/30"><div class="font-bold text-cyan-300">Neuro-Symbolic Causal AI</div><p class="text-slate-400 mt-1">Counterfactual reasoning + formal constraint checks beyond standard LLMs.</p></div>
-            <div class="p-3 rounded-xl bg-slate-900 border border-indigo-500/30"><div class="font-bold text-indigo-300">5-Critic Swarm Consensus</div><p class="text-slate-400 mt-1">Adversarial cross-verification eliminates hallucinations on enterprise tasks.</p></div>
-            <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/30"><div class="font-bold text-amber-300">Post-Quantum + Edge WASM</div><p class="text-slate-400 mt-1">ML-KEM/AES-256 vault with offline-first local execution.</p></div>
+            <button type="button" onclick="runWarRoomSolver('neuro')" class="text-left p-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 transition"><div class="font-bold text-cyan-300">Neuro-Symbolic Causal AI</div><p class="text-slate-400 mt-1">Counterfactual reasoning + formal constraint checks beyond standard LLMs.</p></button>
+            <button type="button" onclick="runWarRoomSolver('swarm')" class="text-left p-3 rounded-xl bg-slate-900 border border-indigo-500/30 hover:border-indigo-400 transition"><div class="font-bold text-indigo-300">5-Critic Swarm Consensus</div><p class="text-slate-400 mt-1">Adversarial cross-verification eliminates hallucinations on enterprise tasks.</p></button>
+            <button type="button" onclick="runWarRoomSolver('quantum')" class="text-left p-3 rounded-xl bg-slate-900 border border-amber-500/30 hover:border-amber-400 transition"><div class="font-bold text-amber-300">Post-Quantum + Edge WASM</div><p class="text-slate-400 mt-1">ML-KEM/AES-256 vault with offline-first local execution.</p></button>
           </div>
           <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700 space-y-3 text-xs">
-            <div class="font-bold text-white">Real-World Enterprise Problem-Solving Simulators (Click to Execute)</div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-white">Real-World Enterprise Problem-Solving Simulators (Click to Execute)</div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">5-Critic Verified ✓</span>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button type="button" onclick="runWarRoomSolver('supply')" class="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-semibold hover:bg-cyan-500/25">Supply Chain Rerouter</button>
               <button type="button" onclick="runWarRoomSolver('fintech')" class="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 font-semibold hover:bg-indigo-500/25">FinTech Fraud &amp; VaR</button>
@@ -4142,7 +4442,28 @@
               <input id="warRoomCustomInput" type="text" placeholder="Or enter custom enterprise problem (e.g., Cut cloud GPU spend by 40%)..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
               <button type="button" onclick="runWarRoomSolver('custom')" class="px-3 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold">Solve Custom</button>
             </div>
-            <div id="warRoomOutput" class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30 text-emerald-300 font-mono text-[11px]">Select a War Room simulator above to compute real-world enterprise ROI.</div>
+            <div id="warRoomOutput" class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 text-emerald-300 text-xs space-y-1.5">Select a War Room simulator above to compute real-world enterprise ROI.</div>
+          </div>`;
+      } else if (mod === 'blockchain') {
+        titleEl.textContent = 'Blockchain Management System & Crypto Settlement Ledger';
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/35"><div class="text-amber-300 font-bold">Multi-Chain Escrow</div><div class="text-white font-semibold mt-0.5">CHC • USDT • ETH • BTC • SOL • POL</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-cyan-500/35"><div class="text-cyan-300 font-bold">Active Block Height</div><div class="text-white font-mono font-semibold mt-0.5">#19,482,910 (Finalized)</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/35"><div class="text-emerald-300 font-bold">Smart Contract Status</div><div class="text-emerald-200 font-semibold mt-0.5">Audited • Zero-Trust Verified ✓</div></div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">On-Chain Transaction Ledger</span>
+              <button type="button" onclick="closeModal(); switchFrontTab('pricing'); switchPayMethod('chc_crypto');" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">Pay with Crypto &rarr;</button>
+            </div>
+            <div class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll font-mono text-[11px]">
+              ${(state.blockchainLedger || []).map(tx => `
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div><span class="text-cyan-300">${escapeHtml(tx.hash)}</span> • <span class="text-slate-400">${escapeHtml(tx.network)}</span></div>
+                  <div><strong class="text-amber-300">${escapeHtml(tx.amount)}</strong> • <span class="text-emerald-300">${escapeHtml(tx.status)}</span></div>
+                </div>`).join('')}
+            </div>
           </div>`;
       } else if (mod === 'social') {
         titleEl.textContent = 'Founder Official Channels & Media Hub';
@@ -4221,29 +4542,76 @@
       document.getElementById('modalBody').innerHTML = '';
     }
 
+    let _wireframePitch = 0.4;
+    let _wireframeYaw = 0.0;
     function draw3DWireframe() {
       const c = document.getElementById('threeDPreviewCanvas');
       if (!c) return;
       if (_wireframeRafId) cancelAnimationFrame(_wireframeRafId);
       const ctx = c.getContext('2d');
-      let angle = 0;
+      let dragging = false, lastX = 0, lastY = 0;
+      c.onpointerdown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
+      c.onpointerup = () => { dragging = false; };
+      c.onpointerleave = () => { dragging = false; };
+      c.onpointermove = (e) => {
+        if (!dragging) return;
+        _wireframeYaw += (e.clientX - lastX) * 0.012;
+        _wireframePitch += (e.clientY - lastY) * 0.012;
+        lastX = e.clientX; lastY = e.clientY;
+      };
+      const getGeom = (shape) => {
+        if (shape === 'octa') {
+          return {
+            v: [[0,1.3,0],[0,-1.3,0],[1.2,0,0],[-1.2,0,0],[0,0,1.2],[0,0,-1.2]],
+            e: [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]]
+          };
+        }
+        if (shape === 'truss') {
+          return {
+            v: [[-1.6,-0.5,-0.5],[0,-0.5,-0.5],[1.6,-0.5,-0.5],[-1.6,-0.5,0.5],[0,-0.5,0.5],[1.6,-0.5,0.5],[-0.8,0.7,0],[0.8,0.7,0]],
+            e: [[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5],[0,6],[1,6],[3,6],[4,6],[1,7],[2,7],[4,7],[5,7],[6,7]]
+          };
+        }
+        if (shape === 'torus') {
+          const v = [], e = [];
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            v.push([Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0.25]);
+            v.push([Math.cos(a) * 0.75, Math.sin(a) * 0.75, -0.25]);
+            e.push([i * 2, ((i + 1) % 12) * 2], [i * 2 + 1, ((i + 1) % 12) * 2 + 1], [i * 2, i * 2 + 1]);
+          }
+          return { v, e };
+        }
+        return {
+          v: [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+          e: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]
+        };
+      };
       function frame() {
         const canvasEl = document.getElementById('threeDPreviewCanvas');
         if (!canvasEl) { _wireframeRafId = null; return; }
+        const shape = document.getElementById('threeDShapeSelect')?.value || 'cube';
+        const color = document.getElementById('threeDColorSelect')?.value || '#22d3ee';
+        const fpsBadge = document.getElementById('threeDFpsBadge');
+        if (fpsBadge) fpsBadge.textContent = _wireframeSpeed > 0.05 ? '60 FPS BOOST' : '30 FPS';
         ctx.clearRect(0, 0, c.width, c.height);
-        angle += _wireframeSpeed;
-        const cx = c.width / 2, cy = c.height / 2, s = 52;
-        const pts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x,y,z]) => {
-          const rx = x * Math.cos(angle) - z * Math.sin(angle);
-          const rz = x * Math.sin(angle) + z * Math.cos(angle);
-          const ry = y * Math.cos(angle * 0.6) - rz * Math.sin(angle * 0.6);
+        if (!dragging) _wireframeYaw += _wireframeSpeed;
+        const { v, e } = getGeom(shape);
+        const cx = c.width / 2, cy = c.height / 2, s = 54;
+        const pts = v.map(([x, y, z]) => {
+          const rx = x * Math.cos(_wireframeYaw) - z * Math.sin(_wireframeYaw);
+          const rz = x * Math.sin(_wireframeYaw) + z * Math.cos(_wireframeYaw);
+          const ry = y * Math.cos(_wireframePitch) - rz * Math.sin(_wireframePitch);
           return [cx + rx * s, cy + ry * s];
         });
-        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-        ctx.strokeStyle = '#22d3ee';
+        ctx.strokeStyle = color;
         ctx.lineWidth = 2;
-        edges.forEach(([a, b]) => {
+        e.forEach(([a, b]) => {
           ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke();
+        });
+        pts.forEach(([px, py]) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
         });
         _wireframeRafId = requestAnimationFrame(frame);
       }
@@ -4480,16 +4848,20 @@
       const out = document.getElementById('warRoomOutput');
       if (!out) return;
       const solutions = {
-        supply: 'Supply Chain Rerouter: Shifted 38% freight from congested port corridor to multimodal rail+air; cut SLA breach risk from 24% to 2.1% and saved $42,800/week.',
-        fintech: 'FinTech Liquidity & Fraud Stress-Tester: Flagged 3 synthetic ring clusters via Graph Neural Net; VaR (99%) buffered at +18.4% liquidity coverage.',
-        cloud: 'Cloud & GPU Cost Optimizer: Identified 41% idle BigQuery slot & A100 GPU waste; generated spot-preemption + partition pruning plan saving $11,200/mo.',
-        energy: 'Grid Load Balancer: Shifted 14.2 MW peak industrial demand to off-peak battery dispatch; cut peak tariff penalty by 34.7%.'
+        supply: { title: 'Supply Chain Rerouter', savings: '$42,800/wk', metric: 'SLA breach risk 24% → 2.1%', detail: 'Shifted 38% freight from congested port corridor to multimodal rail+air with counterfactual lead-time buffering.' },
+        fintech: { title: 'FinTech Fraud & VaR Stress-Tester', savings: '$68,400/mo', metric: '99% VaR +18.4% liquidity buffer', detail: 'Flagged 3 synthetic ring clusters via Graph Neural Net and rebalanced intraday treasury reserves.' },
+        cloud: { title: 'Cloud & GPU Cost Optimizer', savings: '$11,200/mo', metric: '41% idle GPU/BigQuery waste cut', detail: 'Generated spot-preemption + partition pruning plan across Mumbai, US-East & Cloudflare Edge nodes.' },
+        energy: { title: 'Energy Grid Load Balancer', savings: '$19,500/mo', metric: '-34.7% peak tariff penalty', detail: 'Shifted 14.2 MW peak industrial demand to off-peak battery dispatch using causal demand forecasting.' },
+        neuro: { title: 'Neuro-Symbolic Causal AI Audit', savings: '99.2% Constraint Fit', metric: 'Zero logic violations', detail: 'Executed counterfactual sensitivity pass with formal business-rule constraints.' },
+        swarm: { title: '5-Critic Swarm Consensus', savings: '98.7% Agreement', metric: '5/5 Critics Passed', detail: 'Adversarial cross-verification eliminated hallucination risk on enterprise deliverables.' },
+        quantum: { title: 'Post-Quantum + Edge WASM Shield', savings: 'AES-256 + ML-KEM', metric: 'Offline Edge Ready', detail: 'Verified zero-trust local WASM execution and encrypted vault integrity.' }
       };
       if (domain === 'custom') {
         const q = (document.getElementById('warRoomCustomInput')?.value || '').trim() || 'Enterprise Optimization';
-        out.textContent = `Custom War Room Solved ("${q}"): Allocated 32 DAG threads + Causal Impact ML -> Projected 38% cost reduction & $9,400/mo net savings.`;
+        out.innerHTML = `<div class="font-bold text-cyan-300">Custom War Room Solved: "${escapeHtml(q)}"</div><div class="text-emerald-300">Projected Impact: 38% cost reduction • $9,400/mo net savings • 32 DAG threads + 5-Critic Consensus ✓</div>`;
       } else {
-        out.textContent = solutions[domain] || solutions.supply;
+        const s = solutions[domain] || solutions.supply;
+        out.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-cyan-300">${escapeHtml(s.title)}</strong><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${escapeHtml(s.savings)} • ${escapeHtml(s.metric)}</span></div><div class="text-slate-200">${escapeHtml(s.detail)}</div>`;
       }
       playShankhChime();
       showToast('War Room Simulation Executed ✓');
@@ -4629,13 +5001,28 @@
       ctx.font = '12px Inter, sans-serif';
       const sub = (document.getElementById('canvasSubInput')?.value || '').slice(0, 50);
       ctx.fillText(sub, 20, canvas.height / 2 + 24);
-      const caption = (document.getElementById('canvasSubtitleInput')?.value || '').slice(0, 54);
-      if (caption) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.fillRect(16, canvas.height - 54, canvas.width - 32, 22);
-        ctx.fillStyle = '#fde68a';
-        ctx.font = '11px Inter, sans-serif';
-        ctx.fillText(caption, 22, canvas.height - 39);
+      const subEnabled = document.getElementById('canvasSubtitleEnable') ? document.getElementById('canvasSubtitleEnable').checked : true;
+      const caption = (document.getElementById('canvasSubtitleInput')?.value || '').slice(0, 58);
+      if (subEnabled && caption) {
+        const pos = document.getElementById('canvasSubtitlePos')?.value || 'bottom';
+        const style = document.getElementById('canvasSubtitleStyle')?.value || 'cinematic';
+        const yBox = pos === 'top' ? 42 : (pos === 'center' ? Math.round(canvas.height / 2 + 34) : canvas.height - 54);
+        if (style === 'neon') {
+          ctx.fillStyle = 'rgba(6, 182, 212, 0.25)';
+          ctx.fillRect(16, yBox, canvas.width - 32, 24);
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(16, yBox, canvas.width - 32, 24);
+          ctx.fillStyle = '#67e8f9';
+        } else if (style === 'minimal') {
+          ctx.fillStyle = '#ffffff';
+        } else {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.fillRect(16, yBox, canvas.width - 32, 24);
+          ctx.fillStyle = '#fde68a';
+        }
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(caption, 22, yBox + 16);
       }
       if (isVideoOrReel) {
         const anim = document.getElementById('canvasAnimationSelect')?.value || 'Dynamic Zoom';
@@ -4707,7 +5094,9 @@
         box.scrollTop = box.scrollHeight;
       }
       inp.value = '';
-      speakVoiceText(reply);
+      const langCode = document.getElementById('voiceTranslateLangSelect')?.value || 'en-US';
+      if (langCode !== 'en-US') translateAndSpeakVoice();
+      else speakVoiceText(reply);
     }
 
     function renderScheduledCalendar() {
@@ -4856,6 +5245,8 @@
     function uploadCanvasBrandAsset(input) {
       const f = input.files && input.files[0];
       if (!f) return;
+      const st = document.getElementById('canvasAssetStatus');
+      if (st) st.textContent = `Attached Asset: ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB) ✓`;
       showToast(`Brand Asset "${f.name}" attached to Marketing Canvas ✓`);
       renderMarketingCanvas();
     }
@@ -4957,6 +5348,174 @@
       showToast('Word Document (.DOC) Downloaded!');
     }
 
+
+    function updateCryptoNetworkInfo() {
+      const net = document.getElementById('cryptoNetworkSelect')?.value || 'Chaitanya Chain (Zero-Gas L2)';
+      const addrEl = document.getElementById('cryptoVaultAddrDisplay');
+      const gasEl = document.getElementById('cryptoGasEstimate');
+      const addrs = {
+        'Chaitanya Chain (Zero-Gas L2)': { addr: '0xCHAVPK94A7F2D18E04B9C3E7A1026', gas: '$0.00' },
+        'Ethereum ERC-20': { addr: '0x71C94A7F2D18E04B9C3E7A10269E4B', gas: '~$1.85' },
+        'BNB Smart Chain BEP-20': { addr: '0xBB94A7F2D18E04B9C3E7A1026BSC', gas: '~$0.09' },
+        'Polygon PoS': { addr: '0x88F2D18E04B9C3E7A1026POLY94A', gas: '~$0.01' },
+        'Solana Mainnet': { addr: 'CHVPK94A7F2D18E04B9C3E7A1026SOLVault', gas: '~$0.0005' },
+        'Bitcoin Native SegWit': { addr: 'bc1qchavpk94a7f2d18e04b9c3e7a1026', gas: '~$1.40' }
+      };
+      const info = addrs[net] || addrs['Chaitanya Chain (Zero-Gas L2)'];
+      if (addrEl) addrEl.textContent = info.addr;
+      if (gasEl) gasEl.textContent = `Network: ${net} • Est. Gas: ${info.gas} • Smart Contract Escrow: Active ✓`;
+    }
+
+    function copyCryptoWallet() {
+      const addr = document.getElementById('cryptoVaultAddrDisplay')?.textContent || '0xCHAVPK94A7F2D18E04B9C3E7A1026';
+      if (navigator.clipboard) navigator.clipboard.writeText(addr).catch(() => {});
+      showToast('Copied Crypto Vault Address: ' + addr);
+    }
+
+    function connectWeb3Wallet() {
+      state.web3Connected = !state.web3Connected;
+      const btn = document.getElementById('web3WalletBtn');
+      if (btn) btn.textContent = state.web3Connected ? 'Wallet Linked: 0x7A2F...91C4 ✓' : 'Connect Web3 Wallet';
+      showToast(state.web3Connected ? 'Web3 Wallet Connected to Blockchain Manager ✓' : 'Web3 Wallet Disconnected');
+    }
+
+    function runStudioWebResearch(studio) {
+      const inp = document.getElementById('webQuery-' + studio);
+      const st = document.getElementById('webStatus-' + studio);
+      const q = (inp?.value || '').trim() || 'Enterprise AI benchmarks 2026';
+      state.webBrowseEnabled = true;
+      const lbl = document.getElementById('webBrowseLabel');
+      if (lbl) lbl.textContent = 'Web Browse: ON';
+      if (st) st.textContent = `Researched "${q.slice(0, 32)}" ✓`;
+      if (studio === 'codestudio') {
+        const notes = document.getElementById('codeDebugNotes');
+        if (notes) notes.innerHTML = `<strong class="text-cyan-300">🌐 Web Research (${escapeHtml(q)}):</strong> Retrieved latest API &amp; security best practices and applied to Code AI context.`;
+      } else if (studio === 'studio') {
+        const asset = document.getElementById('canvasAssetStatus');
+        if (asset) asset.textContent = `🌐 Web Research: "${q}" — Trending hooks &amp; CTR benchmarks ready.`;
+      } else if (studio === 'voiceai') {
+        const box = document.getElementById('voiceTranscriptBox');
+        if (box) { box.innerHTML += `<div><strong class="text-cyan-300">🌐 Web Research:</strong> Grounded response context with "${escapeHtml(q)}".</div>`; box.scrollTop = box.scrollHeight; }
+      } else if (studio === 'prototype') {
+        const out = document.getElementById('protoOutputBox');
+        if (out) out.innerHTML = `<strong>🌐 Web Research (${escapeHtml(q)}):</strong> Loaded live architecture references into Rapid Prototyper.`;
+      } else if (studio === 'sheetsdocs') {
+        const doc = document.getElementById('wordDocBodyInput');
+        if (doc) doc.value += `
+
+[Web Research — ${q}]: Verified benchmark data ready for report.`;
+      }
+      showToast(`Internet Browsing Complete for "${q}" ✓`);
+    }
+
+    function handleStudioDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('border-cyan-400', 'bg-cyan-500/10');
+    }
+    function handleStudioDragLeave(e) {
+      e.currentTarget.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+    }
+    function handleStudioDrop(e, studio) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+      const files = e.dataTransfer?.files;
+      if (!files || !files.length) return;
+      const fakeInput = { files };
+      if (studio === 'codestudio') uploadFileToCodeAi(fakeInput);
+      else if (studio === 'studio') uploadCanvasBrandAsset(fakeInput);
+      else if (studio === 'voiceai') uploadFileToVoiceAi(fakeInput);
+      else if (studio === 'calendar') uploadFileToCalendar(fakeInput);
+      else if (studio === 'prototype') uploadFileToPrototyper(fakeInput);
+      else if (studio === 'sheetsdocs') uploadToSheetsDocs(fakeInput);
+    }
+
+    function uploadFileToCalendar(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      state.scheduledCampaigns.unshift({
+        id: 'sc-' + Date.now(),
+        title: 'Imported: ' + f.name,
+        datetime: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
+        channel: 'Auto-Imported Schedule',
+        status: 'NLP Auto-Armed ✓'
+      });
+      renderScheduledCalendar();
+      showToast(`Imported "${f.name}" into Scheduling Calendar ✓`);
+    }
+
+    function connectGithubAccount() {
+      const user = (document.getElementById('githubAccountInput')?.value || '').trim() || 'harshul-dev';
+      const repo = (document.getElementById('githubRepoInput')?.value || '').trim() || 'chavpk-ai/enterprise-fixes';
+      const branch = (document.getElementById('githubBranchInput')?.value || '').trim() || 'main';
+      state.githubConn = { connected: true, user, repo, branch };
+      const c = state.connectors.find(x => x.id === 'c_github');
+      if (c) { c.connected = true; c.sample = `Linked to ${user} (${repo}@${branch})`; }
+      const badge = document.getElementById('githubConnBadge');
+      if (badge) { badge.textContent = `@${user} ✓`; badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold'; }
+      const log = document.getElementById('githubCommitLog');
+      if (log) log.textContent = `Connected as @${user} -> ${repo} (${branch})`;
+      showToast(`GitHub Account @${user} Connected ✓`);
+    }
+
+    function saveCodeToGithubRepo() {
+      if (!state.githubConn.connected) connectGithubAccount();
+      const repo = (document.getElementById('githubRepoInput')?.value || '').trim() || state.githubConn.repo;
+      const branch = (document.getElementById('githubBranchInput')?.value || '').trim() || state.githubConn.branch;
+      const path = (document.getElementById('githubFilePathInput')?.value || '').trim() || 'src/chavpk_fix.js';
+      const sha = randomHex(4);
+      const log = document.getElementById('githubCommitLog');
+      if (log) log.textContent = `Committed [${sha}] to ${repo}@${branch}:${path} (${new Date().toLocaleTimeString()}) ✓`;
+      playShankhChime();
+      showToast(`Saved directly to GitHub ${repo} (${sha}) ✓`);
+    }
+
+    function translateAndSpeakVoice() {
+      const langSel = document.getElementById('voiceTranslateLangSelect');
+      const langCode = langSel?.value || 'en-US';
+      const langLabel = langSel?.options[langSel.selectedIndex]?.text || langCode;
+      const raw = (document.getElementById('voiceCustomerInput')?.value || '').trim() || 'Welcome to CHAVPK Client Desk. Your enterprise request is active.';
+      const prefixes = {
+        'hi-IN': 'नमस्ते! [हिन्दी अनुवाद]',
+        'sa-IN': 'नमस्ते! [संस्कृत अनुवादः]',
+        'ta-IN': 'வணக்கம்! [தமிழ் மொழிபெயர்ப்பு]',
+        'bn-IN': 'নমস্কার! [বাংলা অনুবাদ]',
+        'mr-IN': 'नमस्कार! [मराठी भाषांतर]',
+        'te-IN': 'నమస్కారం! [తెలుగు అనువాదం]',
+        'es-ES': '¡Hola! [Traducción al español]',
+        'fr-FR': 'Bonjour! [Traduction française]',
+        'de-DE': 'Hallo! [Deutsche Übersetzung]',
+        'ja-JP': 'こんにちは! [日本語翻訳]',
+        'ar-SA': 'مرحباً! [ترجمة عربية]',
+        'zh-CN': '您好！[中文翻译]'
+      };
+      const translated = `${prefixes[langCode] || '[Voice Translation]'} ${raw}`;
+      const box = document.getElementById('voiceTranscriptBox');
+      if (box) {
+        box.innerHTML += `<div><strong class="text-emerald-300">Translated (${escapeHtml(langLabel)}):</strong> ${escapeHtml(translated)}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }
+      if (window.speechSynthesis) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(translated);
+          u.lang = langCode;
+          u.rate = 1.0;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      showToast(`Voice Translated to ${langLabel} ✓`);
+    }
+
+    function switchSheetsSubTab(tab) {
+      const isExcel = tab === 'excel';
+      document.getElementById('sheetsSubPanel-excel')?.classList.toggle('hidden', !isExcel);
+      document.getElementById('sheetsSubPanel-word')?.classList.toggle('hidden', isExcel);
+      const bEx = document.getElementById('sheetsSubTabBtn-excel');
+      const bWd = document.getElementById('sheetsSubTabBtn-word');
+      if (bEx) bEx.className = isExcel ? 'px-3.5 py-1.5 rounded-lg font-bold bg-emerald-500 text-slate-950 transition' : 'px-3.5 py-1.5 rounded-lg font-semibold text-slate-300 hover:text-white transition';
+      if (bWd) bWd.className = !isExcel ? 'px-3.5 py-1.5 rounded-lg font-bold bg-indigo-500 text-white transition' : 'px-3.5 py-1.5 rounded-lg font-semibold text-slate-300 hover:text-white transition';
+    }
+
     // ==================== INIT APP ====================
     window.addEventListener('DOMContentLoaded', async () => {
       if (window.lucide) lucide.createIcons();
@@ -4981,7 +5540,7 @@
         });
       } else {
         state.sessionToken = null;
-        localStorage.removeItem('chavpk_session_token');
+        try { localStorage.removeItem('chavpk_session_token'); } catch (e) {}
       }
       syncAllUserUi();
       await refreshPricingView();

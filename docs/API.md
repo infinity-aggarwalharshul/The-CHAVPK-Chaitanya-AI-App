@@ -1,500 +1,161 @@
-# The CHAVPK — Full API Documentation
+# The CHAVPK — API Reference
 
-**Base URL (server mode):** `http://127.0.0.1:8000`  
+**Base URL:** `http://127.0.0.1:8000`
 **Content-Type:** `application/json`  
-**Authentication:** `Authorization: Bearer <session_token>` (where required)
+**Session authentication:** `Authorization: Bearer <session_token>`
 
----
+The server implements the versioned `/api/v1/*` routes below. Some operations are demo implementations, not production payment, email, or LLM services. Optional authentication on several legacy routes does not make their data access safe for a public deployment; see the access notes below.
 
-## Table of Contents
+## Endpoints
 
-1. [Health Check](#1-health-check)
-2. [Register](#2-register)
-3. [Login](#3-login)
-4. [Logout](#4-logout)
-5. [Current User (Me)](#5-current-user-me)
-6. [Verify Email (Send OTP)](#6-verify-email-send-otp)
-7. [Validate OTP](#7-validate-otp)
-8. [Submit Payment](#8-submit-payment)
-9. [Execute Task](#9-execute-task)
-10. [Vault Operations](#10-vault-operations)
-11. [Contact / Support Ticket](#11-contact--support-ticket)
-12. [Database Stats (Founder Only)](#12-database-stats-founder-only)
+| Method | Path | Authentication | Behavior |
+|---|---|---|---|
+| `GET` | `/api/v1/health` | None | Health and database counts |
+| `POST` | `/api/v1/auth/register` | None | Create a user and session |
+| `POST` | `/api/v1/auth/login` | None | Login or guest session |
+| `POST` | `/api/v1/auth/logout` | Optional | Delete the supplied session |
+| `GET` | `/api/v1/auth/me` | Required | Read current user |
+| `POST` | `/api/v1/auth/verify-email` | None | Demo-only email verification flag |
+| `POST` | `/api/v1/auth/otp` | None | Generate and return a demo OTP |
+| `POST` | `/api/v1/payments/submit` | Optional | Record payment reference and grant plan |
+| `GET` | `/api/v1/payments/history` | Optional | Read payment history |
+| `POST` | `/api/v1/tasks/execute` | Optional | Record a simulated task execution |
+| `GET` | `/api/v1/tasks/history` | Optional | Read task history |
+| `GET` | `/api/v1/vault/list` | Optional | Read vault metadata |
+| `POST` | `/api/v1/vault/upload` | Optional | Record vault metadata (not file bytes) |
+| `DELETE` | `/api/v1/vault/{id}` | Optional | Delete vault metadata |
+| `POST` | `/api/v1/contact` | None | Submit a support message |
+| `GET` | `/api/v1/db/stats` | None | Read aggregate counts and recent users |
+| `POST` | `/api/v1/enterprise/vectors/upsert` | Required | Add or replace account-scoped text |
+| `POST` | `/api/v1/enterprise/vectors/search` | Required | Search account-scoped text |
+| `POST` | `/api/v1/enterprise/vectors/delete` | Required | Delete account-scoped text |
 
----
+Protected calls accept a bearer token in the `Authorization` header. The server also accepts `X-Session-Token`.
 
-## 1. Health Check
+## Authentication
 
-**`GET /api/health`**
+### Register
 
-Returns server status and SQLite database statistics.
+`POST /api/v1/auth/register`
 
-**Response:**
+Required fields: `full_name`, `username`, `email`, `password`, and `department`. Optional profile fields include `address`, `city`, `state_pin`, `mobile`, `id_proof`, `bank_account`, `bank_name`, and `ifsc`. Passwords must be at least 8 characters. On success, the response includes `ok`, a session `token`, and a sanitized `user`.
+
+### Login
+
+`POST /api/v1/auth/login`
+
 ```json
 {
-  "status": "ok",
-  "version": "4.9.0",
-  "db": {
-    "users": 2,
-    "sessions": 1,
-    "payments": 0,
-    "tasks": 0
-  },
-  "uptime_seconds": 42.5
+  "login_type": "company",
+  "identifier": "aarav.sharma",
+  "password": "example",
+  "passkey": "PK-904128"
 }
 ```
 
----
+Supported `login_type` values are `company` (default), `virtual_id`, `founder`, and `guest`. Company login accepts username, email, or virtual ID and requires a password plus either a passkey or a valid OTP. Virtual ID login uses the passkey. Founder login requires a password and a passkey or OTP. Guest login returns a guest profile without a persistent token.
 
-## 2. Register
+### OTP and email verification (demo only)
 
-**`POST /api/register`**
+- `POST /api/v1/auth/otp` with `{"identifier":"user@example.com"}` generates an OTP and returns it as `demo_otp`; it is not emailed.
+- `POST /api/v1/auth/verify-email` with `{"email":"user@example.com"}` marks that email verified; it does not send or validate an email challenge.
 
-Create a new user account.
+These are demonstration flows and are not suitable for real identity verification.
 
-**Request Body:**
-```json
-{
-  "username": "john.doe",
-  "email": "john@example.com",
-  "password": "SecurePass@123",
-  "full_name": "John Doe"
-}
-```
+## Payments and tasks (demo behavior)
 
-**Success (201):**
-```json
-{
-  "success": true,
-  "message": "Account created successfully",
-  "user": {
-    "id": "uuid-here",
-    "username": "john.doe",
-    "email": "john@example.com",
-    "full_name": "John Doe",
-    "virtual_id": "john@chavpk.ai",
-    "company_id": "PK-123456",
-    "role": "member",
-    "plan": "freemium",
-    "task_quota": 3
-  }
-}
-```
+### Submit payment
 
-**Error (409 — duplicate):**
-```json
-{
-  "error": "Username or email already exists"
-}
-```
+`POST /api/v1/payments/submit`
 
-**Validation Rules:**
-- `username`: 3–50 chars, alphanumeric + underscore/dot
-- `password`: min 8 chars, must contain uppercase, lowercase, digit
-- `email`: valid email format
-
----
-
-## 3. Login
-
-**`POST /api/login`**
-
-Login with one of 4 modes.
-
-**Request Body:**
-```json
-{
-  "login_type": "virtual_id",
-  "identifier": "john@chavpk.ai",
-  "password": "SecurePass@123"
-}
-```
-
-**`login_type` options:**
-
-| Type | `identifier` field |
-|------|-------------------|
-| `virtual_id` | Email (e.g. `john@chavpk.ai`) |
-| `company_id` | Company ID (e.g. `PK-123456`) |
-| `founder` | Username (`harshul.founder`) |
-| `guest` | Any string (creates temp session) |
-
-**Success (200):**
-```json
-{
-  "success": true,
-  "token": "uuid-session-token",
-  "user": {
-    "id": "uuid",
-    "username": "john.doe",
-    "full_name": "John Doe",
-    "role": "member",
-    "plan": "freemium",
-    "task_quota": 3,
-    "task_quota_used": 0,
-    "company_id": "PK-123456",
-    "virtual_id": "john@chavpk.ai"
-  }
-}
-```
-
-**Error (401):**
-```json
-{
-  "error": "Invalid credentials"
-}
-```
-
----
-
-## 4. Logout
-
-**`POST /api/logout`**  
-**Auth Required:** Yes
-
-**Request Body:** `{}` (empty)
-
-**Success (200):**
-```json
-{
-  "success": true,
-  "message": "Logged out successfully"
-}
-```
-
----
-
-## 5. Current User (Me)
-
-**`GET /api/me`**  
-**Auth Required:** Yes
-
-**Success (200):**
-```json
-{
-  "id": "uuid",
-  "username": "john.doe",
-  "email": "john@example.com",
-  "full_name": "John Doe",
-  "role": "member",
-  "plan": "freemium",
-  "task_quota": 3,
-  "task_quota_used": 1,
-  "company_id": "PK-123456",
-  "virtual_id": "john@chavpk.ai",
-  "created_at": "2026-11-26T08:00:00Z"
-}
-```
-
-**Error (401):**
-```json
-{
-  "error": "Invalid or expired session token"
-}
-```
-
----
-
-## 6. Verify Email (Send OTP)
-
-**`POST /api/verify-email`**  
-**Auth Required:** Yes
-
-Sends a 6-digit OTP to the user's email.
-
-**Request Body:** `{}` (uses token to identify user)
-
-**Success (200):**
-```json
-{
-  "success": true,
-  "message": "OTP sent to john@example.com",
-  "otp_expires_in": 600
-}
-```
-
-> **Note:** In the current implementation, the OTP is returned in the response for demo purposes. In production, it would be sent via email only.
-
----
-
-## 7. Validate OTP
-
-**`POST /api/otp`**
-
-Validate a one-time password.
-
-**Request Body:**
-```json
-{
-  "email": "john@example.com",
-  "otp": "482917"
-}
-```
-
-**Success (200):**
-```json
-{
-  "success": true,
-  "message": "OTP verified successfully",
-  "token": "new-session-token-if-applicable"
-}
-```
-
-**Error (400 — expired/invalid):**
-```json
-{
-  "error": "OTP is invalid or has expired"
-}
-```
-
----
-
-## 8. Submit Payment
-
-**`POST /api/payments/submit`**  
-**Auth Required:** Yes
-
-Record a UPI or CHC payment for plan activation.
-
-**Request Body:**
 ```json
 {
   "plan": "task_pass",
-  "method": "upi",
-  "utr": "UTR123456789012",
-  "amount_inr": 499,
-  "amount_usd": 6
+  "method": "upi_qr",
+  "utr_or_hash": "REFERENCE12345"
 }
 ```
 
-| Field | Values |
-|-------|--------|
-| `plan` | `task_pass`, `pro` |
-| `method` | `upi`, `chc` |
-| `utr` | Transaction reference (12–20 chars) |
-| `amount_inr` | Integer (499 for Task Pass, 2499 for Pro) |
-| `amount_usd` | Integer (6 or 29) |
+The demo API accepts the legacy plan keys `task_pass` and `pro`, and payment methods `upi_qr` and `chc_crypto`. It checks the reference format and duplicate references, then stores the record with status `Demo - Unverified`. It does not confirm a transfer or grant paid plan credits. The legacy `pro` amount is retained for API compatibility only; the browser no longer offers it as a purchasable plan. **Do not use this endpoint for real payments or entitlements.**
 
-**Success (200):**
-```json
-{
-  "success": true,
-  "message": "Payment recorded. Plan activated: Task Pass",
-  "receipt_id": "RCP-20261126-001",
-  "plan": "task_pass",
-  "task_credits_added": 10,
-  "new_quota": 13,
-  "timestamp": "2026-11-26T08:30:00Z"
-}
-```
+### Execute task
 
-**Error (409 — duplicate UTR):**
-```json
-{
-  "error": "Duplicate UTR: this transaction has already been processed"
-}
-```
+`POST /api/v1/tasks/execute`
 
----
+Accepts `title` (required), `bounty_id`, `tier`, `model`, `reward_usd`, and `summary`. It records the task and applies the demo quota/credit rules. It does not call an LLM or return a generated deliverable; task output in the browser is simulated.
 
-## 9. Execute Task
+## Enterprise Problem-Solving Studio
 
-**`POST /api/tasks/execute`**  
-**Auth Required:** Yes
+The browser loads `problem_solver.js` in static and server modes. It builds deterministic decision-support plans from the supplied problem, desired outcome, impact, urgency, feasibility, deadline, and constraints. The output includes a weighted priority score, mode-specific workstreams, 30/60/90-day decision gates, risks, mitigations, and measurement suggestions.
 
-Submit an AI task for processing.
+Light, Standard, and Heavy modes generate 3, 6, or 9 workstreams and set a 3, 10, or 25 active-case limit for the browser-local case board. Plans can be exported as JSON. Case content stays in the current browser profile; it is not sent to the server or shared with a team. The score is not an AI-generated answer, financial forecast, or autonomous action. The case board is not a contracted enterprise workspace.
 
-**Request Body:**
-```json
-{
-  "title": "Build a REST API in Python",
-  "description": "Create a simple REST API with SQLite backend",
-  "task_type": "custom",
-  "priority": "normal"
-}
-```
+Proposed sales-assisted monthly packages shown in the UI are $1,000, $2,500, and $5,000+; they are not available through checkout. Billing, subscription management, team workspaces, and service-level agreements are not implemented.
 
-| `task_type` | Description |
-|-------------|-------------|
-| `custom` | Custom client deliverable |
-| `bounty` | Pro bounty ($1K–$5K, Pro plan only) |
-| `analysis` | Data analysis task |
-| `code` | Code generation task |
+## Vault and administrative routes
 
-**Success (200):**
-```json
-{
-  "success": true,
-  "task_id": "TASK-20261126-042",
-  "status": "completed",
-  "result": "LangGraph Pipeline Result: ...",
-  "quota_remaining": 2,
-  "processing_time_ms": 1240
-}
-```
+Vault upload accepts metadata fields `file_name`, `file_type`, `orig_mb`, and `comp_mb`; it does not upload or persist file contents.
 
-**Error (403 — quota exceeded):**
-```json
-{
-  "error": "Freemium task quota exceeded. Upgrade to Task Pass (₹499) for +10 credits.",
-  "quota_used": 3,
-  "quota_limit": 3,
-  "upgrade_url": "/api/payments/submit"
-}
-```
+The payment history, task history, vault list/upload/delete, and database statistics routes currently do not enforce user or founder authorization. Unauthenticated history calls may return global records. These routes must not be exposed to untrusted users in a production deployment without access-control changes. The contact route accepts `name`, `email`, and `message`.
 
----
+## Enterprise vector search (optional)
 
-## 10. Vault Operations
+Vector operations require a valid authenticated user session, Qdrant, and an embeddings endpoint that follows the OpenAI embeddings request/response format. The server creates the Qdrant collection on first use if it does not exist. Text is sent to the configured embedding service and stored in the configured Qdrant collection as overlapping chunks. Tenant IDs are stable random per-account IDs stored in the `vector_tenants` table; this is account isolation, not shared organization workspaces.
 
-**Auth Required:** Yes (Pro plan for uploads)
+Configure:
 
-### List Vault Files
+| Variable | Default | Description |
+|---|---|---|
+| `CHAVPK_QDRANT_URL` | unset | Qdrant base URL; required to enable vectors |
+| `CHAVPK_QDRANT_API_KEY` | unset | Qdrant API key, if required |
+| `CHAVPK_QDRANT_COLLECTION` | `chavpk-enterprise` | Collection name |
+| `CHAVPK_EMBEDDING_API_URL` | `https://api.openai.com/v1/embeddings` | OpenAI-compatible embeddings endpoint |
+| `CHAVPK_EMBEDDING_API_KEY` | unset | Embedding provider credential |
+| `CHAVPK_EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model |
+| `CHAVPK_VECTOR_SIZE` | `1536` | Model output dimension and Qdrant vector size |
+| `CHAVPK_EMBEDDING_DIMENSIONS` | unset | Optional embedding API dimensions parameter; must match vector size |
 
-**`GET /api/vault/list`**
+### Upsert
 
-**Response:**
-```json
-{
-  "files": [
-    {
-      "id": "FILE-001",
-      "name": "report.pdf",
-      "type": "application/pdf",
-      "size": 204800,
-      "uploaded_at": "2026-11-26T08:00:00Z"
-    }
-  ],
-  "count": 1,
-  "storage_used_bytes": 204800
-}
-```
-
-### Upload File
-
-**`POST /api/vault/upload`**
-
-**Request Body:**
-```json
-{
-  "filename": "report.pdf",
-  "content_type": "application/pdf",
-  "size": 204800,
-  "data_base64": "JVBERi0xLjQg..."
-}
-```
-
-**Success (201):**
-```json
-{
-  "success": true,
-  "file_id": "FILE-002",
-  "message": "File uploaded to vault"
-}
-```
-
-### Delete File
-
-**`DELETE /api/vault/delete`**
-
-**Request Body:**
-```json
-{
-  "file_id": "FILE-001"
-}
-```
-
-**Success (200):**
-```json
-{
-  "success": true,
-  "message": "File deleted from vault"
-}
-```
-
----
-
-## 11. Contact / Support Ticket
-
-**`POST /api/contact`**  
-**Auth:** Optional
-
-**Request Body:**
-```json
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "subject": "Payment not activated",
-  "message": "I paid ₹499 via UPI but my Task Pass is not active yet.",
-  "category": "payment"
-}
-```
-
-**Success (200):**
-```json
-{
-  "success": true,
-  "ticket_id": "TKT-20261126-007",
-  "message": "Support ticket submitted. Response within 24 hours.",
-  "estimated_response": "2026-11-27T08:30:00Z"
-}
-```
-
----
-
-## 12. Database Stats (Founder Only)
-
-**`GET /api/db/stats`**  
-**Auth Required:** Yes (Founder role only)
-
-**Success (200):**
-```json
-{
-  "tables": {
-    "users": { "count": 15, "latest": "2026-11-26T08:00:00Z" },
-    "sessions": { "count": 3, "active": 2 },
-    "payments": { "count": 8, "total_inr": 4985 },
-    "tasks": { "count": 42, "completed": 40, "failed": 2 },
-    "vault": { "count": 7, "total_bytes": 1048576 },
-    "contacts": { "count": 2, "unresolved": 1 },
-    "otps": { "count": 5, "expired": 3 }
-  },
-  "server_uptime_seconds": 3600,
-  "db_size_bytes": 81920
-}
-```
-
-**Error (403 — not founder):**
-```json
-{
-  "error": "Founder authentication required"
-}
-```
-
----
-
-## Error Response Format
-
-All errors follow this format:
+`POST /api/v1/enterprise/vectors/upsert`
 
 ```json
 {
-  "error": "Human-readable error message",
-  "code": "ERROR_CODE",
-  "details": {}
+  "document_id": "employee-handbook",
+  "title": "Employee Handbook",
+  "text": "The text to index...",
+  "metadata": {"department": "people", "source": "handbook.pdf"}
 }
 ```
 
-## HTTP Status Codes
+`document_id` is required (maximum 256 characters) and stable per account. Upserting it replaces that account's previous chunks. `text` is required (maximum 50,000 characters), `title` is optional (maximum 300 characters), and `metadata` is an optional JSON object (maximum 8 KiB).
 
-| Code | Meaning |
-|------|---------|
-| 200 | Success |
-| 201 | Created |
-| 400 | Bad Request (validation error) |
-| 401 | Unauthorized (no/invalid token) |
-| 403 | Forbidden (insufficient permissions) |
-| 404 | Not Found |
-| 409 | Conflict (duplicate record) |
-| 429 | Too Many Requests |
-| 500 | Internal Server Error |
+Success response: `{"ok":true,"document_id":"employee-handbook"}`.
+
+### Search
+
+`POST /api/v1/enterprise/vectors/search`
+
+```json
+{"query": "What is the annual leave policy?", "limit": 5}
+```
+
+`query` is required (maximum 50,000 characters); `limit` is an integer from 1 to 20 (default `5`). Results include matching text chunks, document metadata, chunk index, and similarity score. Only the authenticated account's points are returned. This retrieval API is not connected to the simulated task-generation pipeline.
+
+### Delete
+
+`POST /api/v1/enterprise/vectors/delete`
+
+```json
+{"document_id": "employee-handbook"}
+```
+
+Deletes all chunks for this document belonging to the authenticated account.
+
+When vector integration is not configured, vector endpoints return `503`. Upstream errors return `502`; malformed requests return `400`; missing or expired sessions return `401`. Error responses use `{"ok":false,"error":"..."}`.
+
+## Operational notes
+
+- The backend uses SQLite and Python's standard library; Qdrant and embedding provider services are external optional integrations.
+- Configure all provider credentials in the deployment secret manager. Use HTTPS for hosted services.
+- The default development server is not production hardened. In particular, legacy routes listed above expose global history/statistics and demo payment/email behavior.

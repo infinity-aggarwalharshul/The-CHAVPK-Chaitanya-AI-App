@@ -13,18 +13,22 @@ import argparse
 import hashlib
 import hmac
 import json
+import math
 import mimetypes
 import os
 import re
 import secrets
 import sqlite3
 import threading
+import uuid
 from datetime import datetime, timedelta, timezone
+from urllib.error import HTTPError, URLError
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
+from urllib.request import Request, urlopen
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DB_PATH = Path(os.environ.get("CHAVPK_DB_PATH", str(BASE_DIR / "chavpk_auth.db")))
@@ -32,6 +36,12 @@ DB_LOCK = threading.Lock()
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 UPI_ID = "aggarwalharshul49-1@okhdfcbank"
+VECTOR_NAMESPACE = uuid.UUID("c1c81bcc-4262-4e16-a4cc-b75df748f51a")
+VECTOR_REQUEST_TIMEOUT_SECONDS = 20
+MAX_VECTOR_DOCUMENT_CHARS = 50_000
+MAX_VECTOR_METADATA_BYTES = 8_192
+VECTOR_CHUNK_CHARS = 6_000
+VECTOR_CHUNK_OVERLAP_CHARS = 400
 
 
 def utc_now_iso() -> str:
@@ -147,7 +157,7 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                     amount_inr REAL NOT NULL,
                     amount_usd REAL NOT NULL,
                     upi_id TEXT NOT NULL DEFAULT 'aggarwalharshul49-1@okhdfcbank',
-                    status TEXT NOT NULL DEFAULT 'Verified',
+                    status TEXT NOT NULL DEFAULT 'Demo - Unverified',
                     created_at TEXT NOT NULL
                 );
 
@@ -181,6 +191,11 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                     email TEXT NOT NULL,
                     message TEXT NOT NULL,
                     created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS vector_tenants (
+                    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                    tenant_id TEXT NOT NULL UNIQUE
                 );
                 """
             )
@@ -356,6 +371,168 @@ def consume_valid_otp(conn: sqlite3.Connection, identifier: str, otp_code: str) 
     return True
 
 
+class VectorServiceError(Exception):
+    """A configuration or upstream error while using the vector service."""
+
+
+class VectorConfigurationError(VectorServiceError):
+    """The enterprise vector service is not configured correctly."""
+
+
+def _vector_config() -> tuple[str, str, str, str, str, int, str | None]:
+    qdrant_url = os.environ.get("CHAVPK_QDRANT_URL", "").strip().rstrip("/")
+    embedding_url = os.environ.get(
+        "CHAVPK_EMBEDDING_API_URL",
+        "https://api.openai.com/v1/embeddings",
+    ).strip()
+    collection = os.environ.get("CHAVPK_QDRANT_COLLECTION", "chavpk-enterprise").strip()
+    model = os.environ.get("CHAVPK_EMBEDDING_MODEL", "text-embedding-3-small").strip()
+    qdrant_api_key = os.environ.get("CHAVPK_QDRANT_API_KEY", "").strip()
+    embedding_api_key = os.environ.get("CHAVPK_EMBEDDING_API_KEY", "").strip()
+    try:
+        vector_size = int(os.environ.get("CHAVPK_VECTOR_SIZE", "1536"))
+    except ValueError as exc:
+        raise VectorConfigurationError("CHAVPK_VECTOR_SIZE must be a positive integer.") from exc
+
+    qdrant_parsed = urlparse(qdrant_url)
+    embedding_parsed = urlparse(embedding_url)
+    if qdrant_parsed.scheme not in ("http", "https") or not qdrant_parsed.netloc:
+        raise VectorConfigurationError("Enterprise vector search is not configured: set CHAVPK_QDRANT_URL.")
+    if embedding_parsed.scheme not in ("http", "https") or not embedding_parsed.netloc:
+        raise VectorConfigurationError("CHAVPK_EMBEDDING_API_URL must be an HTTP(S) URL.")
+    if not collection or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", collection):
+        raise VectorConfigurationError("CHAVPK_QDRANT_COLLECTION must be a valid collection name.")
+    if not model or vector_size <= 0:
+        raise VectorConfigurationError("Embedding model and vector size must be configured.")
+    dimensions = os.environ.get("CHAVPK_EMBEDDING_DIMENSIONS", "").strip()
+    if dimensions:
+        try:
+            if int(dimensions) != vector_size:
+                raise VectorConfigurationError("CHAVPK_EMBEDDING_DIMENSIONS must match CHAVPK_VECTOR_SIZE.")
+        except ValueError as exc:
+            raise VectorConfigurationError("CHAVPK_EMBEDDING_DIMENSIONS must be a positive integer.") from exc
+        if int(dimensions) <= 0:
+            raise VectorConfigurationError("CHAVPK_EMBEDDING_DIMENSIONS must be a positive integer.")
+
+    return qdrant_url, embedding_url, collection, model, qdrant_api_key, vector_size, embedding_api_key
+
+
+def _vector_http_json(
+    method: str,
+    url: str,
+    payload: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+    allow_not_found: bool = False,
+) -> dict[str, Any] | None:
+    request_headers = {"Accept": "application/json"}
+    body = None
+    if payload is not None:
+        request_headers["Content-Type"] = "application/json"
+        body = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    if headers:
+        request_headers.update(headers)
+    request = Request(url, data=body, headers=request_headers, method=method)
+    try:
+        with urlopen(request, timeout=VECTOR_REQUEST_TIMEOUT_SECONDS) as response:
+            decoded = json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        exc.close()
+        if allow_not_found and exc.code == HTTPStatus.NOT_FOUND:
+            return None
+        raise VectorServiceError(f"Vector service returned HTTP {exc.code}.") from exc
+    except (URLError, TimeoutError) as exc:
+        raise VectorServiceError("Could not connect to the configured vector service.") from exc
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise VectorServiceError("Vector service returned an invalid JSON response.") from exc
+    if not isinstance(decoded, dict):
+        raise VectorServiceError("Vector service returned an unexpected response.")
+    return decoded
+
+
+def _chunk_vector_text(text: str) -> list[str]:
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = min(start + VECTOR_CHUNK_CHARS, len(text))
+        if end < len(text):
+            boundary = text.rfind(" ", start + VECTOR_CHUNK_CHARS // 2, end)
+            if boundary > start:
+                end = boundary
+        chunks.append(text[start:end])
+        if end == len(text):
+            break
+        start = max(start + 1, end - VECTOR_CHUNK_OVERLAP_CHARS)
+    return chunks
+
+
+def _get_embeddings(texts: list[str], config: tuple[str, str, str, str, str, int, str | None]) -> list[list[float]]:
+    _, embedding_url, _, model, _, vector_size, embedding_api_key = config
+    payload: dict[str, Any] = {"model": model, "input": texts}
+    dimensions = os.environ.get("CHAVPK_EMBEDDING_DIMENSIONS", "").strip()
+    if dimensions:
+        payload["dimensions"] = int(dimensions)
+    headers = {"Authorization": f"Bearer {embedding_api_key}"} if embedding_api_key else {}
+    response = _vector_http_json("POST", embedding_url, payload, headers)
+    if not response or not isinstance(response.get("data"), list):
+        raise VectorServiceError("Embedding service returned invalid vectors.")
+    try:
+        data = response["data"]
+        if not all(isinstance(item, dict) and isinstance(item.get("embedding"), list) for item in data):
+            raise VectorServiceError("Embedding service returned invalid vectors.")
+        indexed_vectors = [
+            (int(item.get("index", index)), [float(value) for value in item["embedding"]])
+            for index, item in enumerate(data)
+        ]
+        indexed_vectors.sort(key=lambda item: item[0])
+        if [index for index, _ in indexed_vectors] != list(range(len(texts))):
+            raise VectorServiceError("Embedding service returned incomplete or duplicate vectors.")
+        vectors = [vector for _, vector in indexed_vectors]
+    except VectorServiceError:
+        raise
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise VectorServiceError("Embedding service returned invalid vectors.") from exc
+    if len(vectors) != len(texts) or any(
+        len(vector) != vector_size or not all(math.isfinite(value) for value in vector)
+        for vector in vectors
+    ):
+        raise VectorServiceError("Embedding service vector size does not match CHAVPK_VECTOR_SIZE.")
+    return vectors
+
+
+def _qdrant_request(
+    config: tuple[str, str, str, str, str, int, str | None],
+    method: str,
+    path: str,
+    payload: dict[str, Any] | None = None,
+    allow_not_found: bool = False,
+) -> dict[str, Any] | None:
+    qdrant_url, _, collection, _, qdrant_api_key, _, _ = config
+    headers = {"api-key": qdrant_api_key} if qdrant_api_key else {}
+    url = f"{qdrant_url}/collections/{quote(collection, safe='')}{path}"
+    return _vector_http_json(method, url, payload, headers, allow_not_found)
+
+
+def _ensure_qdrant_collection(config: tuple[str, str, str, str, str, int, str | None]) -> None:
+    collection = _qdrant_request(config, "GET", "", allow_not_found=True)
+    if collection is None:
+        try:
+            _qdrant_request(
+                config,
+                "PUT",
+                "",
+                {"vectors": {"size": config[5], "distance": "Cosine"}},
+            )
+        except VectorServiceError as exc:
+            if str(exc) != "Vector service returned HTTP 409.":
+                raise
+            if _qdrant_request(config, "GET", "", allow_not_found=True) is None:
+                raise
+
+
+def _vector_point_id(tenant_id: str, document_id: str) -> str:
+    return str(uuid.uuid5(VECTOR_NAMESPACE, f"{tenant_id}:{document_id}"))
+
+
 class ChavpkHandler(BaseHTTPRequestHandler):
     server_version = "CHAVPK-Server/4.9"
     db_path: Path = DEFAULT_DB_PATH
@@ -394,6 +571,53 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             return auth[7:].strip()
         tok = self.headers.get("X-Session-Token", "").strip()
         return tok or None
+
+    def _authenticated_tenant_id(self) -> str | None:
+        token = self._extract_token()
+        if not token:
+            return None
+        with DB_LOCK:
+            conn = get_connection(self.db_path)
+            try:
+                user = get_session_user(conn, token)
+                if not user:
+                    return None
+                tenant = conn.execute(
+                    "SELECT tenant_id FROM vector_tenants WHERE user_id = ?",
+                    (user["id"],),
+                ).fetchone()
+                if tenant:
+                    return str(tenant["tenant_id"])
+                tenant_id = str(uuid.uuid4())
+                conn.execute(
+                    "INSERT INTO vector_tenants (user_id, tenant_id) VALUES (?, ?)",
+                    (user["id"], tenant_id),
+                )
+                conn.commit()
+                return tenant_id
+            finally:
+                conn.close()
+
+    def _vector_document_id(self, data: dict[str, Any]) -> str | None:
+        document_id = data.get("document_id", "")
+        if not isinstance(document_id, str):
+            self._send_json(
+                HTTPStatus.BAD_REQUEST,
+                {"ok": False, "error": "document_id is required and must be a string."},
+            )
+            return None
+        document_id = document_id.strip()
+        if not document_id or len(document_id) > 256:
+            self._send_json(
+                HTTPStatus.BAD_REQUEST,
+                {"ok": False, "error": "document_id is required and must be at most 256 characters."},
+            )
+            return None
+        return document_id
+
+    def _vector_error(self, exc: VectorServiceError) -> None:
+        status = HTTPStatus.SERVICE_UNAVAILABLE if isinstance(exc, VectorConfigurationError) else HTTPStatus.BAD_GATEWAY
+        self._send_json(status, {"ok": False, "error": str(exc)})
 
     def do_OPTIONS(self) -> None:
         self.send_response(HTTPStatus.NO_CONTENT)
@@ -816,7 +1040,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                 try:
                     dup = conn.execute("SELECT 1 FROM payments WHERE utr_or_hash = ?", (utr_or_hash,)).fetchone()
                     if dup:
-                        self._send_json(HTTPStatus.CONFLICT, {"ok": False, "error": "This UTR / Transaction Hash has already been verified."})
+                        self._send_json(HTTPStatus.CONFLICT, {"ok": False, "error": "This UTR / Transaction Hash has already been recorded."})
                         return
 
                     user = get_session_user(conn, token)
@@ -829,7 +1053,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         INSERT INTO payments (
                             user_id, payer_label, tx_ref, utr_or_hash, method, plan,
                             amount_inr, amount_usd, upi_id, status, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Verified', ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Demo - Unverified', ?)
                         """,
                         (
                             user_id,
@@ -845,21 +1069,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         ),
                     )
 
-                    updated_user = None
-                    if user_id:
-                        if plan == "pro":
-                            conn.execute(
-                                "UPDATE users SET plan = 'pro', task_pass_credits = task_pass_credits + 50 WHERE id = ?",
-                                (user_id,),
-                            )
-                        elif plan == "task_pass":
-                            conn.execute(
-                                "UPDATE users SET plan = CASE WHEN plan = 'pro' THEN 'pro' ELSE 'task_pass' END, task_pass_credits = task_pass_credits + 10 WHERE id = ?",
-                                (user_id,),
-                            )
-                        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-                        if row:
-                            updated_user = sanitize_user(row)
+                    updated_user = sanitize_user(user) if user else None
 
                     conn.commit()
                     receipt = {
@@ -871,7 +1081,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         "amount_usd": pricing[plan]["usd"],
                         "upi_id": UPI_ID,
                         "payer_label": payer_label,
-                        "status": "Verified",
+                        "status": "Demo - Unverified",
                         "created_at": now,
                     }
                     self._send_json(HTTPStatus.CREATED, {"ok": True, "receipt": receipt, "user": updated_user})
@@ -890,6 +1100,9 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             if not title:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Task title is required."})
                 return
+            if tier not in ("freemium", "pro"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "tier must be freemium or pro."})
+                return
 
             token = self._extract_token()
             now = utc_now_iso()
@@ -903,15 +1116,15 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         if tier == "pro" and plan != "pro":
                             if plan == "task_pass" and user["task_pass_credits"] > 0:
                                 conn.execute(
-                                    "UPDATE users SET task_pass_credits = task_pass_credits - 1, wallet_usd = wallet_usd + ? WHERE id = ?",
-                                    (reward_usd, user["id"]),
+                                    "UPDATE users SET task_pass_credits = task_pass_credits - 1 WHERE id = ?",
+                                    (user["id"],),
                                 )
                             else:
                                 self._send_json(
                                     HTTPStatus.PAYMENT_REQUIRED,
                                     {
                                         "ok": False,
-                                        "error": "Enterprise Pro Task Mode requires Chaitanya Pro or Client Task Pass. Please scan the UPI QR code in Plans & Pay.",
+                                        "error": "Pro task preview requires an existing Pro plan or demo task credits.",
                                     },
                                 )
                                 return
@@ -921,7 +1134,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                                     HTTPStatus.PAYMENT_REQUIRED,
                                     {
                                         "ok": False,
-                                        "error": "Free task quota reached (3/3). Upgrade via UPI QR or Task Pass to continue.",
+                                        "error": "Free task-preview quota reached (3/3). Demo checkout does not grant paid access.",
                                     },
                                 )
                                 return
@@ -935,12 +1148,6 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                                     "UPDATE users SET task_pass_credits = task_pass_credits - 1 WHERE id = ?",
                                     (user["id"],),
                                 )
-                        else:
-                            conn.execute(
-                                "UPDATE users SET wallet_usd = wallet_usd + ? WHERE id = ?",
-                                (reward_usd, user["id"]),
-                            )
-
                     conn.execute(
                         """
                         INSERT INTO task_executions (user_id, bounty_id, title, tier, model, reward_usd, summary, created_at)
@@ -955,6 +1162,162 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     self._send_json(HTTPStatus.CREATED, {"ok": True, "user": updated_user})
                 finally:
                     conn.close()
+            return
+
+        if path in (
+            "/api/v1/enterprise/vectors/upsert",
+            "/api/v1/enterprise/vectors/search",
+            "/api/v1/enterprise/vectors/delete",
+        ):
+            tenant_id = self._authenticated_tenant_id()
+            if tenant_id is None:
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "Valid authentication is required."})
+                return
+
+            try:
+                if path == "/api/v1/enterprise/vectors/upsert":
+                    document_id = self._vector_document_id(data)
+                    text_value = data.get("text", "")
+                    title_value = data.get("title", "")
+                    metadata = data.get("metadata", {})
+                    if document_id is None:
+                        return
+                    if not isinstance(text_value, str) or not text_value.strip() or len(text_value) > MAX_VECTOR_DOCUMENT_CHARS:
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"ok": False, "error": f"text is required and must be at most {MAX_VECTOR_DOCUMENT_CHARS} characters."},
+                        )
+                        return
+                    if not isinstance(title_value, str):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "title must be a string."})
+                        return
+                    text = text_value.strip()
+                    title = title_value.strip()
+                    if len(title) > 300 or not isinstance(metadata, dict):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "title must be at most 300 characters and metadata must be an object."})
+                        return
+                    try:
+                        metadata_size = len(json.dumps(metadata, ensure_ascii=False, allow_nan=False).encode("utf-8"))
+                    except (TypeError, ValueError):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "metadata must contain valid JSON values."})
+                        return
+                    if metadata_size > MAX_VECTOR_METADATA_BYTES:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "metadata must be at most 8192 bytes."})
+                        return
+                    config = _vector_config()
+                    _ensure_qdrant_collection(config)
+                    chunks = _chunk_vector_text(text)
+                    vectors = _get_embeddings(chunks, config)
+                    version_id = str(uuid.uuid4())
+                    _qdrant_request(
+                        config,
+                        "PUT",
+                        "/points?wait=true",
+                        {
+                            "points": [
+                                {
+                                    "id": _vector_point_id(tenant_id, f"{document_id}:{version_id}:{index}"),
+                                    "vector": vector,
+                                    "payload": {
+                                        "tenant_id": tenant_id,
+                                        "document_id": document_id,
+                                        "version_id": version_id,
+                                        "chunk_index": index,
+                                        "title": title,
+                                        "text": chunk,
+                                        "metadata": metadata,
+                                    },
+                                }
+                                for index, (chunk, vector) in enumerate(zip(chunks, vectors))
+                            ]
+                        },
+                    )
+                    _qdrant_request(
+                        config,
+                        "POST",
+                        "/points/delete?wait=true",
+                        {
+                            "filter": {
+                                "must": [
+                                    {"key": "tenant_id", "match": {"value": tenant_id}},
+                                    {"key": "document_id", "match": {"value": document_id}},
+                                ],
+                                "must_not": [{"key": "version_id", "match": {"value": version_id}}],
+                            }
+                        },
+                    )
+                    self._send_json(HTTPStatus.OK, {"ok": True, "document_id": document_id})
+                    return
+
+                if path == "/api/v1/enterprise/vectors/search":
+                    query_value = data.get("query", "")
+                    limit = data.get("limit", 5)
+                    if not isinstance(query_value, str) or not query_value.strip() or len(query_value) > MAX_VECTOR_DOCUMENT_CHARS:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "query is required and must be at most 50000 characters."})
+                        return
+                    query = query_value.strip()
+                    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "limit must be an integer from 1 to 20."})
+                        return
+                    config = _vector_config()
+                    _ensure_qdrant_collection(config)
+                    matches = _qdrant_request(
+                        config,
+                        "POST",
+                        "/points/search",
+                        {
+                            "vector": _get_embeddings([query], config)[0],
+                            "limit": limit,
+                            "with_payload": True,
+                            "filter": {"must": [{"key": "tenant_id", "match": {"value": tenant_id}}]},
+                        },
+                    )
+                    results = []
+                    raw_results = (matches or {}).get("result")
+                    if not isinstance(raw_results, list):
+                        raise VectorServiceError("Vector database returned invalid search results.")
+                    for point in raw_results:
+                        if not isinstance(point, dict) or not isinstance(point.get("payload"), dict):
+                            raise VectorServiceError("Vector database returned invalid search results.")
+                        payload = point["payload"]
+                        if payload.get("tenant_id") != tenant_id:
+                            continue
+                        results.append(
+                            {
+                                "document_id": payload.get("document_id"),
+                                "title": payload.get("title", ""),
+                                "text": payload.get("text", ""),
+                                "metadata": payload.get("metadata", {}),
+                                "chunk_index": payload.get("chunk_index", 0),
+                                "score": point.get("score"),
+                            }
+                        )
+                    self._send_json(HTTPStatus.OK, {"ok": True, "results": results})
+                    return
+
+                document_id = self._vector_document_id(data)
+                if document_id is None:
+                    return
+                config = _vector_config()
+                _ensure_qdrant_collection(config)
+                _qdrant_request(
+                    config,
+                    "POST",
+                    "/points/delete?wait=true",
+                    {
+                        "filter": {
+                            "must": [
+                                {"key": "tenant_id", "match": {"value": tenant_id}},
+                                {"key": "document_id", "match": {"value": document_id}},
+                            ]
+                        }
+                    },
+                )
+                self._send_json(HTTPStatus.OK, {"ok": True, "document_id": document_id})
+            except VectorServiceError as exc:
+                self._vector_error(exc)
+            except (TypeError, ValueError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": f"Invalid vector request: {exc}"})
             return
 
         if path == "/api/v1/vault/upload":

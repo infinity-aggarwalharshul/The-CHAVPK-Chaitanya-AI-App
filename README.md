@@ -34,7 +34,7 @@
 - [Authentication System](#authentication-system)
 - [Demo Accounts](#demo-accounts)
 - [Tech Stack](#tech-stack)
-- [LangGraph AI Agent](#langgraph-ai-agent)
+- [Simulated Task Pipeline](#simulated-task-pipeline)
 - [Multi-Language Support](#multi-language-support)
 - [Deployment](#deployment)
 - [Environment Variables](#environment-variables)
@@ -45,52 +45,73 @@
 
 ## About The Project
 
-**The CHAVPK — The ChitraHarsha Chaitanya** is a full-stack, offline-first, agentic AI web application ecosystem. The name is rooted in Indian Sanskrit heritage:
+**The CHAVPK — The ChitraHarsha Chaitanya** is an offline-first application prototype with a simulated task pipeline, local decision-support tools, and an optional SQLite API. The name is rooted in Indian Sanskrit heritage:
 
 - 🎨 **Chitra** — Vision, creative intelligence
 - 🌟 **Harsha** — Joyful innovation, boundless energy  
 - ✨ **Chaitanya** — Unified consciousness, awakened intelligence
 
-The platform combines a **LangGraph 5-node multi-agent AI system**, **virtual client globe**, **live FX currency gateway**, **CHC cryptocurrency**, **UPI QR checkout**, **Freemium Task Mode**, and a **SQLite3 auth database** with IndexedDB fallback — all running from a single Python file and one HTML file, with zero external Python dependencies.
+The single-page app includes simulated task previews, sample globe content, an FX display, a demo payment-reference form, and an explainable browser-local problem planner. The optional Python/SQLite API supports authentication and selected application data; these features are a prototype, not a production AI task service or enterprise subscription platform.
 
 ---
 
 ## Features
 
-### 🤖 LangGraph Multi-Agent AI
-- 5-node animated pipeline: Planner → Researcher → Coder → Critic → Publisher
-- Context-aware responses to task queries, UPI payments, SQL, currencies, and founder info
-- Real-time streaming simulation with node highlighting
+### 🤖 Simulated Task Preview
+- The interface displays a staged task pipeline; it does not run a LangGraph agent or generate AI deliverables
+- Task records and quotas are demo behavior, not proof of completed work or paid access
 
 ### 🌐 Virtual Client Globe (D3.js)
 - Interactive 3D SVG globe with touch/click client nodes
-- 150+ virtual client profiles across 6 continents
-- Pro bounty leads ($1K–$5K), recruiter contacts, hackathon listings
+- Sample client/profile content for demonstration; listings are not verified client leads or outreach
 
 ### 💱 Live FX Currency Gateway
 - Real-time mid-market rates: USD, EUR, GBP, SGD, AUD, AED, JPY
-- CHC Cryptocurrency (1 CHC = $12.50 USD)
+- CHC is an illustrative in-app unit, not a verified or redeemable cryptocurrency
 - INR treasury view gated behind Founder authentication
 - Cross-currency converter with live historical sparklines
 
 ### 🎯 Freemium Task Mode Engine
 | Tier | Tasks | Features |
 |------|-------|----------|
-| **Starter Freemium** | 3 free AI tasks | Custom Task Sandbox, LangGraph access |
-| **Task Pass** ₹499 ($6) | +10 Pro credits | Custom deliverables, priority processing |
-| **Chaitanya Pro** ₹2,499 ($29/mo) | Unlimited | Pro bounties $1K–$5K, INR gateway, vault |
+| **Starter Freemium** | 3 demo task records | Custom Task Sandbox, simulated pipeline |
+| **Task Pass demo** ₹499 ($6) | Reference flow only | Does not verify payment or grant paid credits |
 
-### 💳 UPI QR Checkout
-- Actual UPI QR code (IAH — Infinity Aggarwal Harshul)
-- UPI deep link: `upi://pay?pa=aggarwalharshul49-1@okhdfcbank`
-- UTR duplicate guard, receipt generation, payment history
-- CHC Crypto alternative payment
+### 🧭 Enterprise Problem-Solving Studio
+- Evidence-led intake for the problem, desired outcome, impact, urgency, feasibility, deadline, and constraints
+- Explainable weighted priority score, 3/6/9 action workstreams, 30/60/90-day decision gates, risk mitigations, and success metrics
+- Light, Standard, and Heavy modes support a browser-local case board of up to 3, 10, or 25 active cases
+- Export plans as JSON; case data stays in the current browser profile and is not shared with a team or backed up to the server
+- This is deterministic decision support, not an AI model, financial forecast, or autonomous execution system
+
+### Enterprise pilot pricing (proposed; sales-assisted)
+| Package | Proposed price | Planning scope |
+|---------|----------------|----------------|
+| Enterprise Light Pilot | $1,000/month | Light mode; up to 3 active local cases |
+| Enterprise Scale | $2,500/month | Standard mode; up to 10 active local cases |
+| Enterprise Portfolio | $5,000+/month | Heavy mode; up to 25 active local cases; custom scope |
+
+These are proposed prices, not active subscriptions. The project is pre-registration and has no billing provider, shared enterprise workspace, or contracted service levels. Contact the founder to discuss scope; confirm legal terms, deliverables, support, and payment verification before any purchase.
+
+### 💳 Demo Payment Reference Form
+- The UI displays a UPI QR code and destination; the app does not verify transfers or issue paid entitlements
+- Do not use the demo form for real purchases
+- Demo reference records and history; the app does not verify bank or crypto transfers and does not activate paid entitlements
+- CHC Crypto alternative reference field (no blockchain verification)
 
 ### 🔐 Dual Auth Database
-- **Primary**: Python SQLite3 server with PBKDF2-HMAC-SHA256 (310,000 iterations)
+- **Primary**: Python SQLite3 server with PBKDF2-HMAC-SHA256 (100,000 iterations)
 - **Fallback**: Browser IndexedDB with WebCrypto SHA-256
-- Session tokens (UUID4), OTP single-use system
+- URL-safe random session tokens, single-use OTP challenges
 - 4 login modes: Company ID, Virtual ID, Founder, Guest
+
+### 🏢 Enterprise Knowledge Search (Optional)
+- Qdrant-backed vector storage with an OpenAI-compatible embeddings API
+- Authenticated, chunked document upsert, semantic search, and deletion endpoints
+- Results and writes are isolated to the authenticated account
+- Disabled until vector-service environment variables are configured
+- Document text is sent to the configured embedding service and stored in the configured Qdrant instance
+- This API is separate from the simulated task pipeline; it does not claim generated answers are grounded in retrieved documents
 
 ### 📱 Multimodal Capabilities
 - 📷 Camera (getUserMedia) — capture & upload
@@ -98,11 +119,11 @@ The platform combines a **LangGraph 5-node multi-agent AI system**, **virtual cl
 - 📍 GPS (Geolocation API) — location context
 - 📁 File upload (drag & drop, type-gated vault)
 
-### 🌍 10-Language i18n
-Full UI translations: English · Hindi · Sanskrit · Tamil · Spanish · French · German · Japanese · Arabic · Chinese
+### 🌍 10-Language UI Options
+Selected labels and messaging are translated into English · Hindi · Sanskrit · Tamil · Spanish · French · German · Japanese · Arabic · Chinese
 
 ### 📝 Content & Blogs
-- 6 AI-generated engineering blog posts
+- 6 sample engineering blog posts
 - Virtual Interview Timer with prep prompts
 - Placement portal, social media links
 - Contact ticket system with DB logging
@@ -115,8 +136,8 @@ Full UI translations: English · Hindi · Sanskrit · Tamil · Spanish · French
 ┌─────────────────────────────────────────────────────────────────┐
 │                     index.html (Single Page App)                │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐          │
-│  │ LangGraph│ │ FX Globe │ │Plans/QR  │ │  About   │  ... 8   │
-│  │  AI Tab  │ │   Tab    │ │   Tab    │ │   Tab    │   tabs   │
+│  │  Task   │ │ FX Globe │ │Plans/Pay │ │  About   │  ... 8   │
+│  │ Preview │ │   Tab    │ │   Tab    │ │   Tab    │   tabs   │
 │  └────┬─────┘ └────┬─────┘ └────┬─────┘ └──────────┘          │
 │       │             │             │                              │
 │  ┌────▼─────────────▼─────────────▼──────────────────────────┐  │
@@ -131,26 +152,28 @@ Full UI translations: English · Hindi · Sanskrit · Tamil · Spanish · French
   ┌──────────────▼───────────────────────────────┐
   │            server.py (Python stdlib only)     │
   │  ┌─────────────────────────────────────────┐  │
-  │  │        SQLite3 Database (8 tables)       │  │
-  │  │  users · sessions · otps · payments      │  │
-  │  │  tasks · vault · contacts · quotas       │  │
+  │  │        SQLite3 Database (9 tables)       │  │
+  │  │ users · sessions · OTP/email verification │  │
+  │  │ payments · tasks · vault · contacts       │  │
+  │  │ vector_tenants (optional vector isolation)│  │
   │  └─────────────────────────────────────────┘  │
   │  11 REST endpoints (health, auth, tasks…)      │
   └───────────────────────────────────────────────┘
 ```
 
-### Database Schema (8 Tables)
+### Database Schema (9 Tables)
 
 | Table | Purpose |
 |-------|---------|
-| `users` | Accounts with PBKDF2-SHA256 hashed passwords, roles, quota |
-| `sessions` | Active session tokens (UUID4) with expiry |
-| `otps` | Single-use one-time passwords for 2FA |
+| `users` | Accounts with PBKDF2-SHA256 hashed passwords, roles, and task quotas |
+| `sessions` | Active URL-safe random session tokens with expiry |
+| `otp_challenges` | Single-use one-time passwords |
+| `email_verifications` | Email verification state |
 | `payments` | UPI/CHC transaction records with UTR duplicate guard |
-| `tasks` | AI task submissions with status and results |
-| `vault` | File metadata (name, type, size, path) |
-| `contacts` | Support tickets submitted by users |
-| `task_quotas` | Per-user freemium task count tracking |
+| `task_executions` | Task execution records |
+| `cloud_vault` | Uploaded file metadata |
+| `contact_messages` | Support tickets submitted by users |
+| `vector_tenants` | Stable per-account Qdrant tenant isolation IDs |
 
 ---
 
@@ -196,18 +219,19 @@ Base URL: `http://127.0.0.1:8000`
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `GET` | `/api/health` | None | Server health + DB stats |
-| `POST` | `/api/register` | None | Register new user |
-| `POST` | `/api/login` | None | Login (4 modes) |
-| `POST` | `/api/logout` | Token | Invalidate session |
-| `GET` | `/api/me` | Token | Current user profile |
-| `POST` | `/api/verify-email` | Token | Send email OTP |
-| `POST` | `/api/otp` | None | Validate OTP |
-| `POST` | `/api/payments/submit` | Token | Submit UPI/CHC payment |
-| `POST` | `/api/tasks/execute` | Token | Execute AI task |
-| `GET/POST/DELETE` | `/api/vault/*` | Token | File vault operations |
-| `POST` | `/api/contact` | Optional | Submit support ticket |
-| `GET` | `/api/db/stats` | Founder | Full database statistics |
+| `GET` | `/api/v1/health` | None | Server health + DB counts |
+| `POST` | `/api/v1/auth/register` | None | Register new user |
+| `POST` | `/api/v1/auth/login` | None | Login (company, virtual ID, founder, guest) |
+| `POST` | `/api/v1/auth/logout` | Token | Invalidate session |
+| `GET` | `/api/v1/auth/me` | Token | Current user profile |
+| `POST` | `/api/v1/auth/verify-email` | None | Mark email verified (demo flow) |
+| `POST` | `/api/v1/auth/otp` | None | Generate demo OTP |
+| `POST` | `/api/v1/payments/submit` | Optional | Record UPI/CHC payment reference |
+| `POST` | `/api/v1/tasks/execute` | Optional | Record a simulated task execution |
+| `GET/POST/DELETE` | `/api/v1/vault/*` | Optional | Vault metadata operations |
+| `POST` | `/api/v1/contact` | None | Submit support ticket |
+| `GET` | `/api/v1/db/stats` | None | Database counts and recent users |
+| `POST` | `/api/v1/enterprise/vectors/{upsert,search,delete}` | Token | Qdrant-backed account-scoped retrieval |
 
 See [docs/API.md](docs/API.md) for full request/response examples.
 
@@ -217,30 +241,32 @@ See [docs/API.md](docs/API.md) for full request/response examples.
 
 ```
 Starter Freemium (Free)
-├── 3 AI client tasks (LangGraph processed)
+├── 3 simulated task records
 ├── Custom Task Sandbox
 ├── Globe browsing (read-only)
 └── Basic chat + mic + camera
 
-Task Pass ₹499 / $6 (One-time)
-├── +10 Pro task credits
-├── Custom deliverable pipeline
-├── Priority processing
-└── Receipt + history
+Task Pass ₹499 / $6 (demo reference only)
+└── No payment verification or paid entitlement
 
-Chaitanya Pro ₹2,499 / $29 per month
-├── Unlimited tasks
-├── Pro bounties ($1K–$5K)
-├── Founder INR Gateway
-├── Vault access
-└── Full API access
+Enterprise Light Pilot — proposed $1,000/month
+├── Explainable problem triage and action plans
+└── Up to 3 active cases in the current browser
+
+Enterprise Scale — proposed $2,500/month
+└── Standard-mode plan generation; up to 10 active local cases
+
+Enterprise Portfolio — proposed $5,000+/month
+└── Heavy-mode plan generation; up to 25 active local cases
 ```
+
+Enterprise plans are sales-assisted proposals, not checkout products. Shared workspaces, billing, team access control, and service levels are not implemented.
 
 ---
 
 ## Payment & UPI QR
 
-Payments go directly to the founder's verified UPI:
+The embedded demo QR references the following UPI destination; the app does not verify payment or issue an entitlement:
 
 | Field | Value |
 |-------|-------|
@@ -248,12 +274,12 @@ Payments go directly to the founder's verified UPI:
 | **Payee Name** | Harshul Aggarwal (IAH) |
 | **QR Code** | Embedded in app (Plans & Pay tab) |
 
-**UPI Deep Link:**
+**UPI Deep Link (demo destination):**
 ```
 upi://pay?pa=aggarwalharshul49-1@okhdfcbank&pn=Harshul%20Aggarwal%20(IAH)&cu=INR
 ```
 
-**After payment:** Enter your UTR (transaction reference) in the app. The server validates it, checks for duplicates, and activates your plan instantly.
+**Demo behavior:** The server checks reference format and uniqueness and records it as `Demo - Unverified`. It does not verify the payment with a bank or blockchain provider and does not grant paid entitlements. Do not use this flow for real transactions.
 
 ---
 
@@ -261,11 +287,11 @@ upi://pay?pa=aggarwalharshul49-1@okhdfcbank&pn=Harshul%20Aggarwal%20(IAH)&cu=INR
 
 ### PBKDF2-SHA256 (Server Mode)
 ```
-Password → PBKDF2-HMAC-SHA256 (310,000 iterations, 32-byte salt) → stored hash
+Password → PBKDF2-HMAC-SHA256 (100,000 iterations, 16-byte salt) → stored hash
 ```
-- Session tokens: UUID4, stored in `sessions` table
+- Session tokens: cryptographically random URL-safe tokens, stored in `sessions`
 - OTP: 6-digit, single-use, 10-minute expiry
-- Founder gating: special `role='founder'` column check
+- Founder role checks are performed for founder-only UI sections; not all API endpoints enforce the role server-side
 
 ### IndexedDB Fallback (Offline / file://)
 - WebCrypto SHA-256 password hashing
@@ -312,16 +338,18 @@ Password → PBKDF2-HMAC-SHA256 (310,000 iterations, 32-byte salt) → stored ha
 | Python 3.11+ | HTTP server (stdlib `http.server`) |
 | SQLite3 | Auth database (stdlib `sqlite3`) |
 | PBKDF2-HMAC-SHA256 | Password hashing (stdlib `hashlib`) |
-| UUID4 | Session tokens (stdlib `uuid`) |
+| `secrets.token_urlsafe` | Session tokens |
 | JSON | API communication (stdlib `json`) |
 
 **Zero external Python dependencies** — runs with any Python 3.11+ installation.
 
+Enterprise vector search uses external Qdrant and embedding services over HTTPS; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for configuration. Core server and browser features continue to run without these integrations.
+
 ---
 
-## LangGraph AI Agent
+## Simulated Task Pipeline
 
-The app simulates a 5-node LangGraph pipeline:
+The app animates a five-stage task preview. It does not run LangGraph, call an LLM, or generate verified deliverables:
 
 ```
 Input Query
@@ -335,7 +363,7 @@ Input Query
                                                                Deliverable Output
 ```
 
-**Context-aware routing** handles:
+The preview UI routes demo interactions to:
 - 💰 Payment / UPI queries → payment flow
 - 🌐 Currency / FX queries → live rate fetcher
 - 🤖 Task / coding queries → task executor
@@ -403,6 +431,14 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for detailed deployment guides.
 | `HOST` | `127.0.0.1` | Server bind host |
 | `PORT` | `8000` | Server listen port |
 | `CHAVPK_DB_PATH` | `./chavpk_auth.db` | SQLite database file path |
+| `CHAVPK_QDRANT_URL` | (unset) | Qdrant base URL; enables enterprise vector endpoints |
+| `CHAVPK_QDRANT_API_KEY` | (unset) | Qdrant API key, when required |
+| `CHAVPK_QDRANT_COLLECTION` | `chavpk-enterprise` | Qdrant collection name |
+| `CHAVPK_EMBEDDING_API_URL` | OpenAI embeddings URL | OpenAI-compatible embeddings endpoint |
+| `CHAVPK_EMBEDDING_API_KEY` | (unset) | Embeddings provider API key |
+| `CHAVPK_EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model name |
+| `CHAVPK_VECTOR_SIZE` | `1536` | Embedding and collection vector dimension |
+| `CHAVPK_EMBEDDING_DIMENSIONS` | (unset) | Optional output dimension sent to compatible embedding APIs |
 
 ---
 

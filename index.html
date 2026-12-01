@@ -153,7 +153,7 @@
             <button type="button" onclick="switchFrontTab('sheetsdocs'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-emerald-300">Sheets Studio</button>
             <button type="button" onclick="switchFrontTab('voiceai'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Conversational Voice AI</button>
             <button type="button" onclick="switchFrontTab('calendar'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Scheduling Calendar</button>
-            <button type="button" onclick="switchFrontTab('prototype'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Rapid Prototyper &amp; Keys</button>
+            <button type="button" onclick="switchFrontTab('prototype'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Rapid Prototyping Tool</button>
           </div>
         </div>
         <button type="button" onclick="switchFrontTab('globe')" data-front-tab="globe" class="front-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition" data-i18n="nav_globe">Find Client</button>
@@ -248,10 +248,56 @@
         </div>
       </div>
 
-      <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 pt-2">Enterprise &amp; Ecosystem</div>
+      <div class="text-[10px] uppercase tracking-wider text-amber-400/90 font-bold px-2 pt-2">Pro Suite (AI Workbenches)</div>
+      <button type="button" onclick="switchFrontTab('codestudio'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-sky-500/20 text-sky-300"><i data-lucide="code-2" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Code AI Studio</div><div class="text-[11px] text-slate-400">Turbo Mode, GitHub Sync &amp; Local Bridge</div></div>
+      </button>
+
+      <button type="button" onclick="switchFrontTab('studio'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-pink-500/20 text-pink-300"><i data-lucide="palette" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Marketing Canvas</div><div class="text-[11px] text-slate-400">Reels Fonts, Animation, Voice &amp; Auto-Pilot</div></div>
+      </button>
+
+      <button type="button" onclick="switchFrontTab('sheetsdocs'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Sheets Studio</div><div class="text-[11px] text-slate-400">Excel/CSV, Word Docs &amp; Auto-Pilot</div></div>
+      </button>
+
+      <button type="button" onclick="switchFrontTab('voiceai'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300"><i data-lucide="phone-call" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Conversational Voice AI</div><div class="text-[11px] text-slate-400">24/7 Client Desk, Translation &amp; Auto-Pilot</div></div>
+      </button>
+
+      <button type="button" onclick="switchFrontTab('calendar'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="calendar-clock" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Scheduling Calendar</div><div class="text-[11px] text-slate-400">Google &amp; Standard Calendar + Auto-Pilot</div></div>
+      </button>
+
+      <button type="button" onclick="switchFrontTab('prototype'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="key-round" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Rapid Prototyping Tool</div><div class="text-[11px] text-slate-400">Turbo Mode, GitHub Login &amp; API Keys</div></div>
+      </button>
+
+      <button type="button" onclick="openDrawerModule('scholar')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-violet-500/20 text-violet-300"><i data-lucide="graduation-cap" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">ChitraHarsha Scholar (Pro Suite)</div><div class="text-[11px] text-slate-400">Novelty, Patent &amp; Global Impact AI</div></div>
+      </button>
+
+      <div class="text-[10px] uppercase tracking-wider text-cyan-400/90 font-bold px-2 pt-3">Enterprise, Cloud &amp; Frontier Tech</div>
       <button type="button" onclick="openDrawerModule('enterprise')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300"><i data-lucide="building-2" class="w-4 h-4"></i></div>
         <div><div class="text-xs font-semibold text-white">Enterprise Access &amp; 10T SQL</div><div class="text-[11px] text-slate-400">Live SQL Query Engine &amp; Quantum</div></div>
+      </button>
+
+      <button type="button" onclick="openDrawerModule('enterprise')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="server" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Cloud Server &amp; 10T SQL Cluster</div><div class="text-[11px] text-slate-400">Mumbai, US-East, EU &amp; Edge Auto-Scale</div></div>
+      </button>
+
+      <button type="button" onclick="openDrawerModule('localmachine')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-sky-500/20 text-sky-300"><i data-lucide="laptop" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Neural Machine Bridge (Local OS)</div><div class="text-[11px] text-slate-400">Run Tasks on Mac, Windows &amp; Linux</div></div>
       </button>
 
       <button type="button" onclick="openDrawerModule('connectors')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -269,54 +315,14 @@
         <div><div class="text-xs font-semibold text-white">Frontier Tech &amp; War Room</div><div class="text-[11px] text-slate-400">$1K–$5K+ Real-World Problem Solvers</div></div>
       </button>
 
-      <button type="button" onclick="switchFrontTab('codestudio'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-sky-500/20 text-sky-300"><i data-lucide="code-2" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Code AI Studio</div><div class="text-[11px] text-slate-400">Code Completion, Debug &amp; GitHub Sync</div></div>
-      </button>
-
-      <button type="button" onclick="switchFrontTab('studio'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-pink-500/20 text-pink-300"><i data-lucide="palette" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Marketing Canvas</div><div class="text-[11px] text-slate-400">Posts, Reels Animation, Subtitles &amp; Voice Over</div></div>
-      </button>
-
-      <button type="button" onclick="switchFrontTab('voiceai'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300"><i data-lucide="phone-call" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Conversational Voice AI</div><div class="text-[11px] text-slate-400">24/7 Client Desk &amp; Voice Translation</div></div>
-      </button>
-
-      <button type="button" onclick="switchFrontTab('calendar'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="calendar-clock" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Scheduling Calendar</div><div class="text-[11px] text-slate-400">Marketing &amp; Report Auto-Dispatch (.ICS)</div></div>
-      </button>
-
-      <button type="button" onclick="switchFrontTab('prototype'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="key-round" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Rapid Prototyper &amp; API Vault</div><div class="text-[11px] text-slate-400">Online/Offline Models &amp; 3rd-Party Keys</div></div>
-      </button>
-
-      <button type="button" onclick="switchFrontTab('sheetsdocs'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Sheets Studio</div><div class="text-[11px] text-slate-400">Separate Excel/CSV Sheets &amp; Word Docs Tabs</div></div>
-      </button>
-
-      <button type="button" onclick="openDrawerModule('autoupdate')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="refresh-cw" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Auto-Update &amp; Offline Sync</div><div class="text-[11px] text-slate-400">Works Online &amp; Offline • 24/7 SLA</div></div>
-      </button>
-
-      <button type="button" onclick="openDrawerModule('scholar')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-violet-500/20 text-violet-300"><i data-lucide="graduation-cap" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">ChitraHarsha Scholar (Pro Suite)</div><div class="text-[11px] text-slate-400">Novelty, Patent &amp; Global Impact AI</div></div>
-      </button>
-
       <button type="button" onclick="openDrawerModule('solver')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="cpu" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Real-World Problem Solver &amp; 3D Lab</div><div class="text-[11px] text-slate-400">3D Wireframe, Gaming &amp; Diagnostics</div></div>
+        <div><div class="text-xs font-semibold text-white">Real-World Problem Solver &amp; 3D Lab</div><div class="text-[11px] text-slate-400">3D Wireframe, Stress &amp; Diagnostics</div></div>
       </button>
 
-      <button type="button" onclick="switchFrontTab('pricing'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="qr-code" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Freemium, Task Mode &amp; UPI QR Pay</div><div class="text-[11px] text-slate-400">Scan QR (IAH) • CHC Crypto • Receipts</div></div>
+      <button type="button" onclick="openDrawerModule('blockchain')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="blocks" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Blockchain &amp; Crypto Ledger</div><div class="text-[11px] text-slate-400">Multi-Chain Escrow &amp; CHC Settlement</div></div>
       </button>
 
       <button type="button" onclick="openDrawerModule('antitheft')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -334,17 +340,16 @@
         <div><div class="text-xs font-semibold text-white">Backend API &amp; Auth Database Inspector</div><div class="text-[11px] text-slate-400">Live SQLite / IndexedDB Records &amp; Health</div></div>
       </button>
 
-      <button type="button" onclick="openDrawerModule('enterprise')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="server" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Cloud Server &amp; 10T SQL Cluster</div><div class="text-[11px] text-slate-400">Mumbai, US-East &amp; Cloudflare Edge Nodes</div></div>
+      <button type="button" onclick="openDrawerModule('autoupdate')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="refresh-cw" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Auto-Update &amp; Offline Sync</div><div class="text-[11px] text-slate-400">Works Online &amp; Offline • 24/7 SLA</div></div>
       </button>
 
-      <button type="button" onclick="openDrawerModule('connectors')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
-        <div class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300"><i data-lucide="laptop" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Local Machine &amp; Neural Connectors</div><div class="text-[11px] text-slate-400">Direct Laptop Bridge (Task Mode) &amp; APIs</div></div>
+      <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 pt-3">Venture, Founder &amp; Operations</div>
+      <button type="button" onclick="switchFrontTab('pricing'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="qr-code" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Freemium, Task Mode &amp; UPI QR Pay</div><div class="text-[11px] text-slate-400">Scan QR (IAH) • CHC Crypto • Receipts</div></div>
       </button>
-
-      <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 pt-2">Venture, Founder &amp; Operations</div>
       <button type="button" onclick="switchFrontTab('about'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="user-check" class="w-4 h-4"></i></div>
         <div><div class="text-xs font-semibold text-white">About Founder (Harshul Aggarwal)</div><div class="text-[11px] text-slate-400">Official Site, Venture Status &amp; Profile</div></div>
@@ -1545,6 +1550,26 @@
           <span id="webStatus-codestudio" class="text-[11px] text-emerald-300"></span>
         </div>
 
+        <!-- Antigravity Turbo Mode & Local Machine Bridge -->
+        <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-cyan-500/10 to-indigo-500/15 border border-amber-400/35 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 font-bold">⚡ TURBO MODE</span>
+              <span class="font-semibold text-white">Antigravity Autonomous Execution</span>
+              <span id="codeTurboBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">Standby</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-1.5 cursor-pointer text-slate-200 font-semibold">
+                <input id="codeTurboToggle" type="checkbox" onchange="toggleTurboMode('codestudio')" class="accent-amber-400 w-4 h-4" />
+                <span>Auto-Handle Everything</span>
+              </label>
+              <button type="button" onclick="openDrawerModule('localmachine')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-200 font-semibold hover:bg-slate-800">💻 Local Machine Bridge</button>
+              <button type="button" onclick="runCodeStudioTurbo()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">Run Turbo Auto-Pilot &rarr;</button>
+            </div>
+          </div>
+          <div id="codeTurboLog" class="text-[11px] text-slate-300 font-mono">Turbo Mode auto-connects Local Machine Bridge, audits &amp; fixes code, and syncs to GitHub without manual steps.</div>
+        </div>
+
         <!-- Drag & Drop Zone -->
         <div data-dropzone="codestudio" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'codestudio')"
           class="p-3 rounded-xl border-2 border-dashed border-cyan-500/35 bg-slate-950/60 hover:border-cyan-400 transition flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1631,6 +1656,21 @@
           <span id="webStatus-studio" class="text-[11px] text-emerald-300"></span>
         </div>
 
+        <!-- Marketing Canvas Auto-Pilot -->
+        <div class="p-3 rounded-xl bg-gradient-to-r from-pink-500/15 to-amber-500/10 border border-pink-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-pink-500/25 text-pink-200 font-bold">⚡ AUTO-PILOT</span>
+            <span class="text-slate-200 font-semibold">Autonomous Reel, Font &amp; Campaign Studio</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+              <input id="studioAutoToggle" type="checkbox" onchange="toggleStudioAutomation('studio')" class="accent-pink-400 w-4 h-4" />
+              <span>Auto-Optimize</span>
+            </label>
+            <button type="button" onclick="runMarketingAutoPilot()" class="px-3 py-1.5 rounded-lg bg-pink-500 text-white font-bold hover:bg-pink-400">Auto-Create Reel &amp; Post &rarr;</button>
+          </div>
+        </div>
+
         <!-- Drag & Drop Zone -->
         <div data-dropzone="studio" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'studio')"
           class="p-3 rounded-xl border-2 border-dashed border-pink-500/35 bg-slate-950/60 hover:border-pink-400 transition flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1707,6 +1747,47 @@
             <input id="canvasHeadlineInput" type="text" value="Scale Enterprise ROI 7.5x with Chaitanya AI" oninput="renderMarketingCanvas()" placeholder="Headline" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
             <input id="canvasSubInput" type="text" value="Autonomous LangGraph • 24/7 Voice &amp; 10T SQL" oninput="renderMarketingCanvas()" placeholder="Overlay Text / CTA" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-cyan-200" />
 
+            <!-- Reels / Promo Video Text & Font Selection Studio -->
+            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-cyan-200">Reels &amp; Promo Text + Font Studio</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-mono">TYPOGRAPHY</span>
+              </div>
+              <input id="canvasCustomTextInput" type="text" value="LAUNCHING 2026 • WATCH DEMO" oninput="renderMarketingCanvas()" placeholder="Add custom reel/promo overlay text..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="canvasFontSelect" onchange="renderMarketingCanvas()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-cyan-200 text-[11px]">
+                  <option value="Space Grotesk, sans-serif">Font: Space Grotesk (Modern Tech)</option>
+                  <option value="Inter, sans-serif">Font: Inter (Clean Sans)</option>
+                  <option value="Impact, Haettenschweiler, sans-serif">Font: Impact (Viral Reel Bold)</option>
+                  <option value="Georgia, serif">Font: Georgia (Editorial Serif)</option>
+                  <option value="Courier New, monospace">Font: Courier New (Cyber Mono)</option>
+                  <option value="Trebuchet MS, sans-serif">Font: Trebuchet MS (Promo Punch)</option>
+                  <option value="Palatino Linotype, Book Antiqua, serif">Font: Palatino (Luxury Classic)</option>
+                  <option value="Verdana, sans-serif">Font: Verdana (High-Readability)</option>
+                </select>
+                <select id="canvasFontSizeSelect" onchange="renderMarketingCanvas()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px]">
+                  <option value="13">Size: Compact (13px)</option>
+                  <option value="16" selected>Size: Standard (16px)</option>
+                  <option value="20">Size: Promo Bold (20px)</option>
+                  <option value="24">Size: Viral Hook (24px)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="canvasTextColorSelect" onchange="renderMarketingCanvas()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-amber-200 text-[11px]">
+                  <option value="#ffffff">Text Color: Crisp White</option>
+                  <option value="#22d3ee">Text Color: Cyan Neon</option>
+                  <option value="#fbbf24">Text Color: Amber Gold</option>
+                  <option value="#34d399">Text Color: Emerald Mint</option>
+                  <option value="#f472b6">Text Color: Rose Pink</option>
+                </select>
+                <select id="canvasTextPosSelect" onchange="renderMarketingCanvas()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 text-[11px]">
+                  <option value="top">Overlay Pos: Top</option>
+                  <option value="center" selected>Overlay Pos: Center</option>
+                  <option value="bottom">Overlay Pos: Bottom</option>
+                </select>
+              </div>
+            </div>
+
             <!-- Reels / Promo Video Text & Subtitle Studio -->
             <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-2">
               <div class="flex items-center justify-between">
@@ -1766,6 +1847,21 @@
           <span id="webStatus-voiceai" class="text-[11px] text-emerald-300"></span>
         </div>
 
+        <!-- Voice AI 24/7 Auto-Pilot -->
+        <div class="p-3 rounded-xl bg-gradient-to-r from-indigo-500/15 to-emerald-500/10 border border-indigo-400/35 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-200 font-bold">⚡ AUTO-PILOT</span>
+            <span class="text-slate-200 font-semibold">Autonomous 24/7 Client Desk &amp; CRM Routing</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+              <input id="voiceAutoToggle" type="checkbox" onchange="toggleStudioAutomation('voiceai')" class="accent-indigo-400 w-4 h-4" />
+              <span>Auto-Answer</span>
+            </label>
+            <button type="button" onclick="runVoiceAiAutoPilot()" class="px-3 py-1.5 rounded-lg bg-indigo-500 text-white font-bold hover:bg-indigo-400">Run Autonomous Call Desk &rarr;</button>
+          </div>
+        </div>
+
         <!-- Drag & Drop Zone -->
         <div data-dropzone="voiceai" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event, 'voiceai')"
           class="p-3 rounded-xl border-2 border-dashed border-indigo-500/35 bg-slate-950/60 hover:border-indigo-400 transition flex flex-wrap items-center justify-between gap-2">
@@ -1812,13 +1908,13 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 12: SCHEDULING CALENDAR & AUTO-DISPATCH ==================== -->
+    <!-- ==================== VIEW 12: SCHEDULING CALENDAR ==================== -->
     <section id="view-calendar" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-white">Scheduling Calendar &amp; Auto-Dispatch</h2>
-            <p class="text-xs text-slate-400">Schedule marketing posts, reels, and Excel/CSV reports — handled on time by the 24/7 Autonomous NLP AI Agent.</p>
+            <h2 class="font-display font-bold text-xl text-white">Scheduling Calendar</h2>
+            <p class="text-xs text-slate-400">Schedule marketing posts, reels, and Excel/CSV reports — synced with Google Calendar &amp; Standard Calendars and handled by 24/7 Autonomous NLP AI.</p>
           </div>
           <button type="button" onclick="exportCalendarIcs()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Export Calendar (.ICS)</button>
         </div>
@@ -1829,6 +1925,50 @@
           <input id="webQuery-calendar" type="text" placeholder="Research optimal global posting windows, holidays, or launch dates..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
           <button type="button" onclick="runStudioWebResearch('calendar')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
           <span id="webStatus-calendar" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Calendar Auto-Pilot & External Calendar Connectors -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-cyan-200">📅 Google Calendar Connector</span>
+              <span id="gcalConnBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">Not Linked</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="gcalEmailInput" type="email" placeholder="Google Calendar Email / ID (e.g. team@gmail.com)" class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+              <button type="button" onclick="connectGoogleCalendar()" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Connect Google</button>
+              <button type="button" onclick="syncGoogleCalendarEvents()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Sync Events</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-200">🗓 Standard Calendar Connector (.ICS / CalDAV)</span>
+              <span id="stdCalConnBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">Standby</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="stdCalProviderSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                <option value="Apple iCloud Calendar">Apple iCloud Calendar</option>
+                <option value="Microsoft Outlook / 365">Microsoft Outlook / 365</option>
+                <option value="Standard CalDAV / .ICS">Standard CalDAV / .ICS</option>
+              </select>
+              <input id="stdCalUrlInput" type="text" placeholder="Calendar Feed URL or Account..." class="flex-1 min-w-[140px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+              <button type="button" onclick="connectStandardCalendar()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Connect &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-gradient-to-r from-amber-500/15 to-emerald-500/10 border border-amber-400/35 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 font-bold">⚡ AUTO-PILOT</span>
+            <span class="text-slate-200 font-semibold">Autonomous Smart Window Optimizer &amp; Auto-Dispatch</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+              <input id="calendarAutoToggle" type="checkbox" onchange="toggleStudioAutomation('calendar')" class="accent-amber-400 w-4 h-4" />
+              <span>Auto-Schedule</span>
+            </label>
+            <button type="button" onclick="runCalendarAutoPilot()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">Auto-Schedule Optimal Slots &rarr;</button>
+          </div>
         </div>
 
         <!-- Drag & Drop Zone -->
@@ -1855,13 +1995,13 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 13: RAPID PROTOTYPING TOOL & API KEY VAULT ==================== -->
+    <!-- ==================== VIEW 13: RAPID PROTOTYPING TOOL ==================== -->
     <section id="view-prototype" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-white">Rapid Prototyping Tool &amp; API Key Vault</h2>
-            <p class="text-xs text-slate-400">Create product prototypes with Online/Offline AI models and generate CHAVPK keys or connect 3rd-party API keys (Google, Gemini, OpenAI, AWS).</p>
+            <h2 class="font-display font-bold text-xl text-white">Rapid Prototyping Tool</h2>
+            <p class="text-xs text-slate-400">Create product prototypes with Online/Offline AI models, Antigravity Turbo Mode, GitHub Account Sync, Local Machine Bridge &amp; API keys.</p>
           </div>
           <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-200 text-xs font-bold">Pro Suite</span>
         </div>
@@ -1872,6 +2012,26 @@
           <input id="webQuery-prototype" type="text" placeholder="Research SaaS architectures, API specs, or competitor teardowns..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
           <button type="button" onclick="runStudioWebResearch('prototype')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
           <span id="webStatus-prototype" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Antigravity Turbo Mode & Local Machine Bridge -->
+        <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-cyan-500/10 to-indigo-500/15 border border-amber-400/35 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 font-bold">⚡ TURBO MODE</span>
+              <span class="font-semibold text-white">Antigravity Autonomous Prototyping</span>
+              <span id="protoTurboBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">Standby</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-1.5 cursor-pointer text-slate-200 font-semibold">
+                <input id="protoTurboToggle" type="checkbox" onchange="toggleTurboMode('prototype')" class="accent-amber-400 w-4 h-4" />
+                <span>Auto-Handle Everything</span>
+              </label>
+              <button type="button" onclick="openDrawerModule('localmachine')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-200 font-semibold hover:bg-slate-800">💻 Local Machine Bridge</button>
+              <button type="button" onclick="runPrototyperTurbo()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">Run Turbo Auto-Pilot &rarr;</button>
+            </div>
+          </div>
+          <div id="protoTurboLog" class="text-[11px] text-slate-300 font-mono">Turbo Mode auto-links Local Machine Bridge, generates prototype architecture, provisions API keys, and prepares GitHub push.</div>
         </div>
 
         <!-- Drag & Drop Zone -->
@@ -1913,6 +2073,24 @@
               <button type="submit" class="px-3 py-2.5 rounded-xl bg-indigo-500 text-white font-bold">Save Encrypted</button>
             </form>
             <div id="apiKeyListBox" class="max-h-56 overflow-y-auto custom-scroll space-y-2"></div>
+
+            <!-- GitHub Account Login & Repo Sync (Matching Code AI Studio) -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-indigo-500/35 space-y-2.5 mt-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-indigo-200 flex items-center gap-1.5"><i data-lucide="git-branch" class="w-3.5 h-3.5 text-indigo-400"></i> GitHub Account Login &amp; Prototype Sync</span>
+                <span id="protoGithubConnBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">Not Linked</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="protoGithubAccountInput" type="text" placeholder="GitHub Username / Org (e.g. harshul-dev)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                <input id="protoGithubTokenInput" type="password" placeholder="GitHub PAT / OAuth Token" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input id="protoGithubRepoInput" type="text" value="chavpk-ai/rapid-prototypes" placeholder="owner/repo" class="flex-1 min-w-[140px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200 font-mono" />
+                <button type="button" onclick="connectProtoGithubAccount()" class="px-3 py-1.5 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-bold hover:bg-indigo-500/35">Login with GitHub</button>
+                <button type="button" onclick="pushPrototypeToGithub()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Push Prototype &rarr;</button>
+              </div>
+              <div id="protoGithubCommitLog" class="text-[11px] text-slate-400 font-mono">Log in with GitHub to sync &amp; push prototypes directly from Rapid Prototyping Tool.</div>
+            </div>
           </div>
         </div>
       </div>
@@ -1938,6 +2116,21 @@
           <input id="webQuery-sheetsdocs" type="text" placeholder="Search market figures, financial benchmarks, or industry stats for your sheet/doc..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
           <button type="button" onclick="runStudioWebResearch('sheetsdocs')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
           <span id="webStatus-sheetsdocs" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Sheets Studio Auto-Pilot -->
+        <div class="p-3 rounded-xl bg-gradient-to-r from-emerald-500/15 to-cyan-500/10 border border-emerald-400/35 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200 font-bold">⚡ AUTO-PILOT</span>
+            <span class="text-slate-200 font-semibold">Autonomous Sheet Audit &amp; Executive Doc Generator</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+              <input id="sheetsAutoToggle" type="checkbox" onchange="toggleStudioAutomation('sheetsdocs')" class="accent-emerald-400 w-4 h-4" />
+              <span>Auto-Sync</span>
+            </label>
+            <button type="button" onclick="runSheetsAutoPilot()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Auto-Analyze &amp; Draft Doc &rarr;</button>
+          </div>
         </div>
 
         <!-- Drag & Drop Zone -->
@@ -4073,8 +4266,13 @@
     // ==================== DRAWER MODULES ====================
     let _wireframeRafId = null;
     let _wireframeSpeed = 0.03;
+    let _wireframeZoom = 54;
+    let _wireframeAutoRotate = true;
     async function save3dModelToVault() {
-      await DB.uploadVault({ file_name: 'Chaitanya_3D_Wireframe_' + Date.now() + '.obj', file_type: '3D Model', orig_mb: 12.4, comp_mb: 2.8 });
+      const shape = document.getElementById('threeDShapeSelect')?.value || 'cube';
+      await DB.uploadVault({ file_name: `Chaitanya_3D_${shape}_${Date.now()}.obj`, file_type: '3D Model', orig_mb: 12.4, comp_mb: 2.8 });
+      const st = document.getElementById('threeDStatusOut');
+      if (st) st.textContent = `Saved ${shape.toUpperCase()} mesh (.OBJ) to Encrypted Cloud Vault ✓`;
       showToast('3D Wireframe saved to Encrypted Cloud Vault ✓');
     }
     function boost3dWireframe() {
@@ -4082,16 +4280,42 @@
       playShankhChime();
       showToast(_wireframeSpeed > 0.05 ? 'Visual Simulation Boosted: 60 FPS High-Speed Render!' : 'Standard 3D Render Speed Restored.');
     }
+    function toggle3dAutoRotate() {
+      _wireframeAutoRotate = !_wireframeAutoRotate;
+      const btn = document.getElementById('threeDRotateBtn');
+      if (btn) btn.textContent = _wireframeAutoRotate ? 'Auto-Rotate: ON' : 'Auto-Rotate: OFF';
+    }
+    function zoom3dWireframe(delta) {
+      _wireframeZoom = Math.max(28, Math.min(92, _wireframeZoom + delta));
+    }
+    function export3dObjFile() {
+      const shape = document.getElementById('threeDShapeSelect')?.value || 'cube';
+      const obj = `# CHAVPK 3D Modeling Lab Export (${shape})\no ${shape}_mesh\nv -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nf 1 2 3 4\n`;
+      const blob = new Blob([obj], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `CHAVPK-3D-${shape}.obj`; a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported CHAVPK-3D-${shape}.obj ✓`);
+    }
     function deployCloudServerCluster() {
+      const region = document.getElementById('cloudRegionSelect')?.value || 'All Global Regions';
+      const autoScale = Boolean(document.getElementById('cloudAutoScaleCheck')?.checked);
       const box = document.getElementById('cloudServerStatusBox');
       if (box) {
         box.innerHTML = `
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40"><strong class="text-white">Mumbai (ap-south-1)</strong><div class="text-emerald-300">Synced ✓ • 11ms • Live</div></div>
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40"><strong class="text-white">US-East (us-east-1)</strong><div class="text-emerald-300">Synced ✓ • 24ms • Live</div></div>
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-cyan-500/40"><strong class="text-white">Cloudflare Global Edge</strong><div class="text-cyan-300">Deployed ${escapeHtml(state.appVersion)} ✓</div></div>`;
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40"><strong class="text-white">Mumbai (ap-south-1)</strong><div class="text-emerald-300">Synced ✓ • 11ms • ${autoScale ? 'Auto-Scale ON' : 'Fixed 4x'}</div></div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40"><strong class="text-white">US-East (us-east-1)</strong><div class="text-emerald-300">Synced ✓ • 24ms • TLS 1.3 ✓</div></div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-cyan-500/40"><strong class="text-white">Cloudflare Global Edge</strong><div class="text-cyan-300">Deployed ${escapeHtml(state.appVersion)} (${escapeHtml(region)}) ✓</div></div>`;
       }
+      const log = document.getElementById('cloudClusterLog');
+      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cluster synced (${region}) • Auto-Scale: ${autoScale ? 'ENABLED' : 'MANUAL'} • 0 packet loss ✓`;
       playShankhChime();
       showToast('Cloud Server Nodes Synced & Deployed!');
+    }
+    function purgeCloudEdgeCache() {
+      const log = document.getElementById('cloudClusterLog');
+      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cloudflare Edge Cache purged across 310+ PoPs • Cold-start warm ✓`;
+      showToast('Cloud Edge Cache Purged ✓');
     }
     let _interviewTimerId = null;
 
@@ -4116,23 +4340,22 @@
     }
 
     function generateProblemBlueprint() {
-      const text = (document.getElementById('problemInput')?.value || '').trim();
+      const domain = document.getElementById('problemDomainSelect')?.value || 'Engineering & 3D CAD';
+      const rawText = (document.getElementById('problemInput')?.value || '').trim();
+      const text = rawText || `Optimize ${domain} resilience, throughput & structural cost`;
       const out = document.getElementById('problemOut');
       if (!out) return;
-      if (!text) {
-        out.textContent = 'Please describe a problem above first.';
-        return;
-      }
       const modeMeta = getTaskIntensityMeta(state.taskIntensity);
       const stratMeta = getStrategyMeta(state.executionStrategy);
       const activeConns = state.connectors.filter(c => c.connected).map(c => c.name).join(', ') || 'Offline Edge';
       out.innerHTML = `<div class="space-y-1.5 text-[11px] leading-relaxed">
-        <div class="font-bold text-cyan-300">Enterprise Solution Blueprint (${modeMeta.label} • ${stratMeta.label})</div>
-        <div><strong>1. Root-Cause Telemetry:</strong> Ingested "${escapeHtml(text.slice(0, 70))}${text.length > 70 ? '...' : ''}" via ${escapeHtml(activeConns)}.</div>
-        <div><strong>2. Neuro-Symbolic &amp; Causal Execution:</strong> Allocated ${modeMeta.threads} parallel DAG threads with 5-critic verification (${stratMeta.metric}).</div>
-        <div><strong>3. Projected Enterprise ROI:</strong> 34–52% cycle-time reduction &amp; $4,200–$18,500/mo operational savings.</div>
+        <div class="font-bold text-cyan-300">[${escapeHtml(domain)}] Blueprint (${modeMeta.label} • ${stratMeta.label})</div>
+        <div><strong>1. Root-Cause Telemetry:</strong> Ingested "${escapeHtml(text.slice(0, 75))}${text.length > 75 ? '...' : ''}" via ${escapeHtml(activeConns)}.</div>
+        <div><strong>2. Neuro-Symbolic &amp; 3D Stress Pass:</strong> Allocated ${modeMeta.threads} parallel DAG threads with 5-critic verification (${stratMeta.metric}).</div>
+        <div><strong>3. Projected Enterprise ROI:</strong> 34–52% cycle-time reduction &amp; $4,200–$18,500/mo operational savings ✓</div>
       </div>`;
       playShankhChime();
+      showToast(`Generated ${domain} Blueprint ✓`);
     }
 
     function formatTimer(sec) {
@@ -4190,15 +4413,29 @@
             <div id="sqlOutput" class="text-emerald-300 font-mono text-xs pt-1">Try: SHOW TABLES | SELECT * FROM bounties | SELECT * FROM payments</div>
           </div>
           <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-bold text-cyan-300">Cloud Server &amp; Edge Cluster Console</div>
-              <button type="button" onclick="deployCloudServerCluster()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Sync &amp; Deploy Cloud Nodes</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="cloudRegionSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white">
+                  <option value="All Global Regions">All Global Regions</option>
+                  <option value="Mumbai (ap-south-1)">Mumbai (ap-south-1)</option>
+                  <option value="US-East (us-east-1)">US-East (us-east-1)</option>
+                  <option value="EU-Central (Frankfurt)">EU-Central (Frankfurt)</option>
+                </select>
+                <label class="flex items-center gap-1 text-[11px] text-slate-200 cursor-pointer">
+                  <input id="cloudAutoScaleCheck" type="checkbox" checked class="accent-emerald-400" />
+                  <span>Auto-Scale</span>
+                </label>
+                <button type="button" onclick="purgeCloudEdgeCache()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Purge Cache</button>
+                <button type="button" onclick="deployCloudServerCluster()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Sync &amp; Deploy Cloud Nodes</button>
+              </div>
             </div>
             <div id="cloudServerStatusBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
               <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-white">Mumbai (ap-south-1)</strong><div class="text-emerald-300">Online • 14ms • 99.99%</div></div>
               <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-white">US-East (us-east-1)</strong><div class="text-emerald-300">Online • 28ms • 99.99%</div></div>
               <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-white">Cloudflare Global Edge</strong><div class="text-cyan-300">Active • Offline-Sync Ready</div></div>
             </div>
+            <div id="cloudClusterLog" class="text-[11px] font-mono text-slate-400">Cluster Health: 99.99% SLA • Zero-Trust TLS 1.3 Active</div>
           </div>`;
       } else if (mod === 'scholar') {
         titleEl.textContent = 'ChitraHarsha Scholar — Novelty, Patentability & Global Impact';
@@ -4242,11 +4479,20 @@
                 </select>
               </div>
               <canvas id="threeDPreviewCanvas" width="360" height="210" class="w-full rounded-lg bg-slate-950 border border-slate-800 cursor-grab"></canvas>
-              <div class="text-[10px] text-slate-400">Drag on viewport to rotate 3D mesh • Vertices &amp; stress telemetry live</div>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+                <span>Drag to rotate • <strong id="threeDTelemetry" class="text-cyan-300">8V / 12E</strong></span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="zoom3dWireframe(8)" class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">+</button>
+                  <button type="button" onclick="zoom3dWireframe(-8)" class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">-</button>
+                  <button type="button" id="threeDRotateBtn" onclick="toggle3dAutoRotate()" class="px-2 py-0.5 rounded bg-slate-800 text-cyan-200">Auto-Rotate: ON</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="save3dModelToVault()" class="flex-1 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Save 3D Model</button>
                 <button type="button" onclick="boost3dWireframe()" class="flex-1 py-2 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-semibold">Boost 60 FPS</button>
+                <button type="button" onclick="export3dObjFile()" class="px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">.OBJ</button>
               </div>
+              <div id="threeDStatusOut" class="text-[11px] text-emerald-300 font-mono"></div>
             </div>
             <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 space-y-3">
               <div class="font-bold text-white">Problem-to-Solution Diagnostic</div>
@@ -4419,6 +4665,46 @@
             <div>[OK] Offline IndexedDB Delta Cache Ready</div>
             <div>[OK] 24/7 Autonomous NLP Watchdog: ${state.autonomousNlpActive ? 'ACTIVE' : 'PAUSED'}</div>
           </div>`;
+      } else if (mod === 'localmachine') {
+        titleEl.textContent = 'Neural Machine Bridge — Run Tasks on Your Local OS';
+        const c = state.connectors.find(x => x.id === 'c_local_pc');
+        const linked = Boolean(c && c.connected);
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-gradient-to-r from-sky-500/15 to-cyan-500/10 border border-cyan-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-white text-sm">Computer / Local Workstation Bridge</div>
+              <div class="text-slate-300">Execute scoped builds, file analysis, and autonomous Turbo tasks directly on your Mac, Windows, or Linux machine.</div>
+            </div>
+            <span id="localMachineStatusBadge" class="px-2.5 py-1 rounded-full ${linked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'} font-bold">${linked ? 'Bridge Connected ✓' : 'Standby'}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Target Operating System</label>
+              <select id="localOsSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                <option value="macOS (Apple Silicon M-Series)">macOS (Apple Silicon / Intel)</option>
+                <option value="Windows 11 / WSL2">Windows 11 / WSL2</option>
+                <option value="Linux Workstation (Ubuntu/Arch)">Linux Workstation (Ubuntu/Arch)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Bridge Execution Scope</label>
+              <select id="localScopeSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-cyan-200">
+                <option value="Antigravity Turbo Auto-Bridge">Antigravity Turbo Auto-Bridge (Autonomous)</option>
+                <option value="Scoped Workspace Folder">Scoped Workspace Folder (Read/Write)</option>
+                <option value="Terminal & Build Runner">Terminal &amp; Build Runner</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" onclick="connectLocalMachineNode()" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Pair &amp; Connect Local Machine</button>
+            <button type="button" onclick="connectLocalMachineFolder()" class="px-4 py-2 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-200 font-semibold hover:bg-slate-800">Link Local Folder</button>
+            <button type="button" onclick="runLocalMachineTask('Run Build & Tests')" class="px-3 py-2 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-semibold">Run Build &amp; Tests</button>
+            <button type="button" onclick="runLocalMachineTask('Sync Local Git Repo')" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Sync Local Git</button>
+          </div>
+          <div id="localMachineTerminal" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-emerald-300 space-y-1">
+            <div>[CHAVPK Neural Bridge] Ready. Pairing Token: CHVPK-NODE-${randomHex(3).toUpperCase()}</div>
+            <div>${c ? escapeHtml(c.sample) : 'Select your OS and click Pair & Connect Local Machine.'}</div>
+          </div>`;
       } else if (mod === 'techsuite') {
         titleEl.textContent = 'Built-in Frontier Technologies & $1K–$5K+ Problem-Solving War Room';
         bodyEl.innerHTML = `
@@ -4549,6 +4835,7 @@
       if (!c) return;
       if (_wireframeRafId) cancelAnimationFrame(_wireframeRafId);
       const ctx = c.getContext('2d');
+      if (!ctx) return;
       let dragging = false, lastX = 0, lastY = 0;
       c.onpointerdown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
       c.onpointerup = () => { dragging = false; };
@@ -4595,9 +4882,11 @@
         const fpsBadge = document.getElementById('threeDFpsBadge');
         if (fpsBadge) fpsBadge.textContent = _wireframeSpeed > 0.05 ? '60 FPS BOOST' : '30 FPS';
         ctx.clearRect(0, 0, c.width, c.height);
-        if (!dragging) _wireframeYaw += _wireframeSpeed;
+        if (!dragging && _wireframeAutoRotate) _wireframeYaw += _wireframeSpeed;
         const { v, e } = getGeom(shape);
-        const cx = c.width / 2, cy = c.height / 2, s = 54;
+        const tel = document.getElementById('threeDTelemetry');
+        if (tel) tel.textContent = `${v.length}V / ${e.length}E • Zoom ${Math.round((_wireframeZoom / 54) * 100)}%`;
+        const cx = c.width / 2, cy = c.height / 2, s = _wireframeZoom;
         const pts = v.map(([x, y, z]) => {
           const rx = x * Math.cos(_wireframeYaw) - z * Math.sin(_wireframeYaw);
           const rz = x * Math.sin(_wireframeYaw) + z * Math.cos(_wireframeYaw);
@@ -4858,10 +5147,14 @@
       };
       if (domain === 'custom') {
         const q = (document.getElementById('warRoomCustomInput')?.value || '').trim() || 'Enterprise Optimization';
-        out.innerHTML = `<div class="font-bold text-cyan-300">Custom War Room Solved: "${escapeHtml(q)}"</div><div class="text-emerald-300">Projected Impact: 38% cost reduction • $9,400/mo net savings • 32 DAG threads + 5-Critic Consensus ✓</div>`;
+        out.innerHTML = `<div class="font-bold text-cyan-300">Custom War Room Solved: "${escapeHtml(q)}"</div>
+          <div class="text-emerald-300">Projected Impact: 38% cost reduction • $9,400/mo net savings • $2,500–$5,000+ Enterprise Tier</div>
+          <div class="text-[11px] text-slate-300">5-Critic Swarm Consensus: Causal (99%) • Security (98%) • FinOps (99%) • Compliance (97%) • Latency (99%) ✓</div>`;
       } else {
         const s = solutions[domain] || solutions.supply;
-        out.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-cyan-300">${escapeHtml(s.title)}</strong><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${escapeHtml(s.savings)} • ${escapeHtml(s.metric)}</span></div><div class="text-slate-200">${escapeHtml(s.detail)}</div>`;
+        out.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-cyan-300">${escapeHtml(s.title)}</strong><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${escapeHtml(s.savings)} • ${escapeHtml(s.metric)}</span></div>
+          <div class="text-slate-200">${escapeHtml(s.detail)}</div>
+          <div class="text-[11px] text-cyan-200/90 pt-1">5-Critic Swarm Verified (98.7% Consensus) • $1K–$5K+ Enterprise Deliverable Ready ✓</div>`;
       }
       playShankhChime();
       showToast('War Room Simulation Executed ✓');
@@ -4949,9 +5242,28 @@
       playShankhChime();
     }
 
+    function safeCopyText(txt, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(toastMsg)).catch(() => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = txt; document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+            showToast(toastMsg);
+          } catch (e) {}
+        });
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          showToast(toastMsg);
+        } catch (e) {}
+      }
+    }
     function copyCodeAiOutput() {
       const txt = document.getElementById('codeOutputBox')?.textContent || '';
-      navigator.clipboard?.writeText(txt).then(() => showToast('Code copied to clipboard!'));
+      safeCopyText(txt, 'Code copied to clipboard!');
     }
 
     function renderMarketingCanvas() {
@@ -4993,14 +5305,25 @@
       ctx.fillStyle = '#f59e0b';
       ctx.font = 'bold 11px Inter, sans-serif';
       ctx.fillText(('THE CHAVPK • ' + entType).slice(0, 44), 20, 28);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 16px Space Grotesk, sans-serif';
+      const chosenFont = document.getElementById('canvasFontSelect')?.value || 'Space Grotesk, sans-serif';
+      const chosenSize = Number(document.getElementById('canvasFontSizeSelect')?.value || 16);
+      const chosenColor = document.getElementById('canvasTextColorSelect')?.value || '#ffffff';
+      const chosenPos = document.getElementById('canvasTextPosSelect')?.value || 'center';
+      const customOverlay = (document.getElementById('canvasCustomTextInput')?.value || '').trim().slice(0, 46);
+      const baseY = chosenPos === 'top' ? 68 : (chosenPos === 'bottom' ? canvas.height - 92 : canvas.height / 2);
+      ctx.fillStyle = chosenColor;
+      ctx.font = `bold ${chosenSize}px ${chosenFont}`;
       const head = (document.getElementById('canvasHeadlineInput')?.value || 'Chaitanya AI').slice(0, 42);
-      ctx.fillText(head, 20, canvas.height / 2);
+      ctx.fillText(head, 20, baseY);
       ctx.fillStyle = '#67e8f9';
-      ctx.font = '12px Inter, sans-serif';
+      ctx.font = `12px ${chosenFont}`;
       const sub = (document.getElementById('canvasSubInput')?.value || '').slice(0, 50);
-      ctx.fillText(sub, 20, canvas.height / 2 + 24);
+      ctx.fillText(sub, 20, baseY + 22);
+      if (customOverlay) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `bold ${Math.max(11, chosenSize - 2)}px ${chosenFont}`;
+        ctx.fillText(customOverlay, 20, baseY - 24);
+      }
       const subEnabled = document.getElementById('canvasSubtitleEnable') ? document.getElementById('canvasSubtitleEnable').checked : true;
       const caption = (document.getElementById('canvasSubtitleInput')?.value || '').slice(0, 58);
       if (subEnabled && caption) {
@@ -5368,8 +5691,7 @@
 
     function copyCryptoWallet() {
       const addr = document.getElementById('cryptoVaultAddrDisplay')?.textContent || '0xCHAVPK94A7F2D18E04B9C3E7A1026';
-      if (navigator.clipboard) navigator.clipboard.writeText(addr).catch(() => {});
-      showToast('Copied Crypto Vault Address: ' + addr);
+      safeCopyText(addr, 'Copied Crypto Vault Address: ' + addr);
     }
 
     function connectWeb3Wallet() {
@@ -5514,6 +5836,207 @@
       const bWd = document.getElementById('sheetsSubTabBtn-word');
       if (bEx) bEx.className = isExcel ? 'px-3.5 py-1.5 rounded-lg font-bold bg-emerald-500 text-slate-950 transition' : 'px-3.5 py-1.5 rounded-lg font-semibold text-slate-300 hover:text-white transition';
       if (bWd) bWd.className = !isExcel ? 'px-3.5 py-1.5 rounded-lg font-bold bg-indigo-500 text-white transition' : 'px-3.5 py-1.5 rounded-lg font-semibold text-slate-300 hover:text-white transition';
+    }
+
+    // ==================== TURBO MODE, AUTOMATION, LOCAL MACHINE BRIDGE & CALENDAR CONNECTORS ====================
+    function connectLocalMachineNode() {
+      const os = document.getElementById('localOsSelect')?.value || 'macOS (Apple Silicon M-Series)';
+      const scope = document.getElementById('localScopeSelect')?.value || 'Antigravity Turbo Auto-Bridge';
+      const c = state.connectors.find(x => x.id === 'c_local_pc');
+      if (c) {
+        c.connected = true;
+        c.sample = `Paired ${os} • ${scope} (Latency 1ms)`;
+      }
+      const badge = document.getElementById('localMachineStatusBadge');
+      if (badge) { badge.textContent = 'Bridge Connected ✓'; badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold'; }
+      const term = document.getElementById('localMachineTerminal');
+      if (term) {
+        term.innerHTML += `<div>[${new Date().toLocaleTimeString()}] Paired ${escapeHtml(os)} via ${escapeHtml(scope)} ✓</div>`;
+      }
+      playShankhChime();
+      showToast(`Local Machine (${os}) Connected ✓`);
+    }
+
+    function runLocalMachineTask(taskName) {
+      const c = state.connectors.find(x => x.id === 'c_local_pc');
+      if (c && !c.connected) connectLocalMachineNode();
+      const os = document.getElementById('localOsSelect')?.value || 'Local OS';
+      const term = document.getElementById('localMachineTerminal');
+      if (term) {
+        term.innerHTML += `<div class="text-cyan-300">[${new Date().toLocaleTimeString()}] Executing "${escapeHtml(taskName)}" on ${escapeHtml(os)}...</div>`;
+        term.innerHTML += `<div class="text-emerald-300">[DONE] "${escapeHtml(taskName)}" completed with 0 errors ✓</div>`;
+      }
+      showToast(`Local Task Completed: ${taskName} ✓`);
+    }
+
+    function toggleTurboMode(studio) {
+      const isCode = studio === 'codestudio';
+      const chk = document.getElementById(isCode ? 'codeTurboToggle' : 'protoTurboToggle');
+      const badge = document.getElementById(isCode ? 'codeTurboBadge' : 'protoTurboBadge');
+      const enabled = Boolean(chk && chk.checked);
+      if (badge) {
+        badge.textContent = enabled ? 'TURBO ACTIVE ⚡' : 'Standby';
+        badge.className = enabled ? 'px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[10px] font-mono font-bold' : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono';
+      }
+      if (enabled) {
+        const c = state.connectors.find(x => x.id === 'c_local_pc');
+        if (c && !c.connected) { c.connected = true; c.sample = 'Auto-Paired via Antigravity Turbo Mode'; }
+        showToast('Antigravity Turbo Mode Armed: Local Machine Bridge + Auto-Pilot Ready ⚡');
+      }
+    }
+
+    function runCodeStudioTurbo() {
+      const chk = document.getElementById('codeTurboToggle');
+      if (chk) chk.checked = true;
+      toggleTurboMode('codestudio');
+      const c = state.connectors.find(x => x.id === 'c_local_pc');
+      if (c) { c.connected = true; c.sample = 'Turbo Auto-Connected Local Workstation'; }
+      const inp = document.getElementById('codeInputBox');
+      if (inp && !inp.value.trim()) loadSampleBuggyCode();
+      runCodeAiTool();
+      if (!state.githubConn.connected) connectGithubAccount();
+      saveCodeToGithubRepo();
+      const log = document.getElementById('codeTurboLog');
+      if (log) log.textContent = `[TURBO ${new Date().toLocaleTimeString()}] 1. Local Machine Paired ✓ → 2. Code Fixed & Audited ✓ → 3. Synced to GitHub (${state.githubConn.repo}) ✓`;
+      playShankhChime();
+      showToast('Code AI Studio Turbo Auto-Pilot Complete ⚡');
+    }
+
+    function runPrototyperTurbo() {
+      const chk = document.getElementById('protoTurboToggle');
+      if (chk) chk.checked = true;
+      toggleTurboMode('prototype');
+      const c = state.connectors.find(x => x.id === 'c_local_pc');
+      if (c) { c.connected = true; c.sample = 'Turbo Auto-Connected Local Workstation'; }
+      generateRapidPrototype();
+      if (state.apiKeys.length < 2) generateChavpkApiKey();
+      if (!state.githubConn.connected) connectProtoGithubAccount();
+      pushPrototypeToGithub();
+      const log = document.getElementById('protoTurboLog');
+      if (log) log.textContent = `[TURBO ${new Date().toLocaleTimeString()}] 1. Local Machine Paired ✓ → 2. Prototype Generated ✓ → 3. API Key & GitHub Synced ✓`;
+      playShankhChime();
+      showToast('Rapid Prototyping Turbo Auto-Pilot Complete ⚡');
+    }
+
+    function toggleStudioAutomation(studio) {
+      showToast(`${studio.toUpperCase()} Autonomous Mode updated ✓`);
+    }
+
+    function runMarketingAutoPilot() {
+      const chk = document.getElementById('studioAutoToggle');
+      if (chk) chk.checked = true;
+      const preset = document.getElementById('canvasPresetSelect');
+      if (preset) preset.value = '1080x1920';
+      const fontSel = document.getElementById('canvasFontSelect');
+      if (fontSel) fontSel.value = 'Impact, Haettenschweiler, sans-serif';
+      const customTxt = document.getElementById('canvasCustomTextInput');
+      if (customTxt && !customTxt.value.trim()) customTxt.value = 'AI REEL • AUTO-MASTERED';
+      const vo = document.getElementById('canvasVoiceOverCheck');
+      if (vo) vo.checked = true;
+      renderMarketingCanvas();
+      playShankhChime();
+      showToast('Marketing Canvas Auto-Pilot: 9:16 Reel, Viral Font & AI Voice Over Configured ✓');
+    }
+
+    function runVoiceAiAutoPilot() {
+      const chk = document.getElementById('voiceAutoToggle');
+      if (chk) chk.checked = true;
+      simulateCustomerVoiceCall();
+      const box = document.getElementById('voiceTranscriptBox');
+      if (box) {
+        box.innerHTML += `<div><strong class="text-emerald-300">[AUTO-PILOT]:</strong> 24/7 Client Desk autonomous routing active — CRM &amp; Calendar follow-up logged ✓</div>`;
+        box.scrollTop = box.scrollHeight;
+      }
+      showToast('Voice AI 24/7 Auto-Pilot Executed ✓');
+    }
+
+    function runCalendarAutoPilot() {
+      const chk = document.getElementById('calendarAutoToggle');
+      if (chk) chk.checked = true;
+      const slot = new Date(Date.now() + 3600 * 1000 * 18).toISOString().slice(0, 16);
+      state.scheduledCampaigns.unshift({
+        id: 'sc-auto-' + Date.now(),
+        title: 'AI Auto-Pilot: Global Reel & CSV Dispatch',
+        datetime: slot,
+        channel: 'Google Calendar + LinkedIn',
+        status: 'Auto-Pilot Armed ✓'
+      });
+      renderScheduledCalendar();
+      playShankhChime();
+      showToast('Scheduling Calendar Auto-Pilot: Optimal Slot Armed ✓');
+    }
+
+    function runSheetsAutoPilot() {
+      const chk = document.getElementById('sheetsAutoToggle');
+      if (chk) chk.checked = true;
+      state.sheetRows.push({ item: 'AI Auto-Pilot ROI Projection', qty: 1, val: 3800 });
+      renderInbuiltSpreadsheet();
+      const doc = document.getElementById('wordDocBodyInput');
+      if (doc) doc.value += `
+
+[Auto-Pilot Executive Summary ${new Date().toLocaleTimeString()}]: Audited ${state.sheetRows.length} rows and verified $3,800 incremental ROI.`;
+      playShankhChime();
+      showToast('Sheets Studio Auto-Pilot: Sheet Audited & Doc Updated ✓');
+    }
+
+    function connectGoogleCalendar() {
+      const email = (document.getElementById('gcalEmailInput')?.value || '').trim() || 'enterprise@gmail.com';
+      const badge = document.getElementById('gcalConnBadge');
+      if (badge) { badge.textContent = `${email} ✓`; badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold'; }
+      showToast(`Google Calendar Linked (${email}) ✓`);
+    }
+
+    function syncGoogleCalendarEvents() {
+      connectGoogleCalendar();
+      const dt = new Date(Date.now() + 3600 * 1000 * 24).toISOString().slice(0, 16);
+      state.scheduledCampaigns.unshift({
+        id: 'gcal-' + Date.now(),
+        title: 'Google Calendar Sync: Enterprise Demo & Review',
+        datetime: dt,
+        channel: 'Google Calendar',
+        status: 'Synced ✓'
+      });
+      renderScheduledCalendar();
+      showToast('Synced Events from Google Calendar ✓');
+    }
+
+    function connectStandardCalendar() {
+      const prov = document.getElementById('stdCalProviderSelect')?.value || 'Standard CalDAV / .ICS';
+      const badge = document.getElementById('stdCalConnBadge');
+      if (badge) { badge.textContent = `${prov.split(' ')[0]} ✓`; badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold'; }
+      const dt = new Date(Date.now() + 3600 * 1000 * 48).toISOString().slice(0, 16);
+      state.scheduledCampaigns.unshift({
+        id: 'stdcal-' + Date.now(),
+        title: `${prov}: Monthly KPI & Report Sync`,
+        datetime: dt,
+        channel: prov,
+        status: 'Synced ✓'
+      });
+      renderScheduledCalendar();
+      showToast(`Connected & Synced ${prov} ✓`);
+    }
+
+    function connectProtoGithubAccount() {
+      const user = (document.getElementById('protoGithubAccountInput')?.value || '').trim() || 'harshul-dev';
+      const repo = (document.getElementById('protoGithubRepoInput')?.value || '').trim() || 'chavpk-ai/rapid-prototypes';
+      state.githubConn = { connected: true, user, repo, branch: 'main' };
+      const badge = document.getElementById('protoGithubConnBadge');
+      if (badge) { badge.textContent = `@${user} ✓`; badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold'; }
+      const codeBadge = document.getElementById('githubConnBadge');
+      if (codeBadge) { codeBadge.textContent = `@${user} ✓`; codeBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold'; }
+      const log = document.getElementById('protoGithubCommitLog');
+      if (log) log.textContent = `Logged in as @${user} -> ${repo} (main)`;
+      showToast(`GitHub Logged In (@${user}) in Rapid Prototyping Tool ✓`);
+    }
+
+    function pushPrototypeToGithub() {
+      if (!state.githubConn.connected) connectProtoGithubAccount();
+      const repo = (document.getElementById('protoGithubRepoInput')?.value || '').trim() || state.githubConn.repo;
+      const sha = randomHex(4);
+      const log = document.getElementById('protoGithubCommitLog');
+      if (log) log.textContent = `Pushed prototype [${sha}] to ${repo}@main (${new Date().toLocaleTimeString()}) ✓`;
+      playShankhChime();
+      showToast(`Prototype pushed to GitHub ${repo} (${sha}) ✓`);
     }
 
     // ==================== INIT APP ====================

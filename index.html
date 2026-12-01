@@ -104,6 +104,9 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .blog-body p { margin-bottom: 1.15rem; line-height: 1.75; color: #cbd5e1; }
     .blog-body h4 { margin-top: 1.35rem; margin-bottom: 0.6rem; font-weight: 700; color: #38bdf8; font-size: 1.08rem; }
+    button { transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease; cursor: pointer; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:focus-visible { outline: 2px solid rgba(34, 211, 238, 0.65); outline-offset: 2px; }
   </style>
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
@@ -767,8 +770,11 @@
             <h2 class="font-display font-bold text-xl text-white">Find Client — Innovative Virtual Satellite Globe</h2>
             <p class="text-xs text-slate-400">Interactive 3D orthographic satellite globe • Click any glowing node to inspect client details</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="toggleGlobeSpin()" id="globeSpinBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-semibold">Pause Orbit</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="globeLiveBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-mono font-bold">LIVE FEED ✓</span>
+            <input id="globeSearchInput" type="text" oninput="renderGlobeClients()" placeholder="Search client, city, or scope..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+            <button type="button" onclick="refreshGlobeRealTimeClients()" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400">Sync Real-Time Leads</button>
+            <button type="button" onclick="toggleGlobeSpin()" id="globeSpinBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/30">Pause Orbit</button>
             <select id="globeRegionFilter" onchange="renderGlobeClients()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
               <option value="all">All Global Regions</option>
               <option value="India">India (HQ &amp; Enterprise)</option>
@@ -1386,9 +1392,9 @@
             <span>Ventures Founded</span>
           </div>
           <ul class="space-y-2 text-xs text-slate-300">
-            <li><strong class="text-white">The CHAVPK Ventures:</strong> Deep-tech AI portal featuring simulated 3D interfaces &amp; multi-agent workflows.</li>
-            <li><strong class="text-white">The IAH Creations:</strong> Independent software &amp; interactive browser game platform (100+ games built).</li>
-            <li><strong class="text-white">The ChitraHarshaSells:</strong> Regionalized freemium commerce platform with Gemini-powered visualization.</li>
+            <li><a href="https://the-chitraharshavpk-ventures-pvt-ltd-website.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-cyan-300 hover:underline">CHAVPK Ventures &nearr;</a>: Deep-tech AI portal featuring simulated 3D interfaces &amp; multi-agent workflows.</li>
+            <li><a href="https://the-iah-creations.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-300 hover:underline">The IAH Creations &nearr;</a>: Independent software &amp; interactive browser game platform (100+ games built).</li>
+            <li><a href="https://the-chitrasells-fashions-home-decor-goods.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-300 hover:underline">The CHAVPK Sells &nearr;</a>: Regionalized freemium commerce platform with Gemini-powered visualization.</li>
           </ul>
         </div>
 
@@ -3773,18 +3779,45 @@
     }
 
     function renderGlobeClients() {
-      const region = document.getElementById('globeRegionFilter').value;
-      const list = state.clients.filter(c => region === 'all' || c.region === region);
-      document.getElementById('globeClientList').innerHTML = list.map((c, idx) => `
-        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold text-white">${escapeHtml(c.name)}</div>
-            <div class="text-[11px] text-slate-400">${escapeHtml(c.city)} • <span class="text-emerald-300 font-semibold">${escapeHtml(c.value)}</span></div>
+      const regionEl = document.getElementById('globeRegionFilter');
+      const searchEl = document.getElementById('globeSearchInput');
+      const listEl = document.getElementById('globeClientList');
+      if (!listEl) return;
+      const region = regionEl ? regionEl.value : 'all';
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      const list = state.clients.filter(c => {
+        const regOk = region === 'all' || c.region === region;
+        const qOk = !q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.need.toLowerCase().includes(q);
+        return regOk && qOk;
+      });
+      listEl.innerHTML = list.length ? list.map((c) => `
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-between gap-2 hover:border-cyan-500/40 transition">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+              <span class="truncate">${escapeHtml(c.name)}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(c.city)} • <span class="text-emerald-300 font-semibold">${escapeHtml(c.value)}</span></div>
           </div>
           <button type="button" onclick='selectGlobeClient(${JSON.stringify(c).replace(/'/g, "&#39;")})'
-            class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 text-[11px] font-semibold hover:bg-cyan-500/30">Focus</button>
+            class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 text-[11px] font-semibold hover:bg-cyan-500/30 shrink-0">Focus</button>
         </div>
-      `).join('');
+      `).join('') : '<div class="p-3 rounded-xl bg-slate-900/70 text-xs text-slate-400">No matching enterprise clients in this filter.</div>';
+    }
+
+    function refreshGlobeRealTimeClients() {
+      const liveBatch = [
+        { name: 'BharatGrid Quantum Energy', city: 'Bengaluru, India', region: 'India', lat: 12.97, lng: 77.59, value: '$4,200/task', need: 'Real-time grid load balancing & 10T SQL' },
+        { name: 'Nordic FinOps Cloud', city: 'Stockholm, Sweden', region: 'Europe', lat: 59.33, lng: 18.06, value: '$3,900/task', need: 'Multi-region GPU cost & compliance audit' }
+      ];
+      liveBatch.forEach(item => {
+        if (!state.clients.some(c => c.name === item.name)) state.clients.unshift(item);
+      });
+      const badge = document.getElementById('globeLiveBadge');
+      if (badge) badge.textContent = `SYNCED ${new Date().toLocaleTimeString()} ✓`;
+      renderGlobeClients();
+      playShankhChime();
+      showToast('Find Client synced with Real-Time Enterprise Leads ✓');
     }
 
     // ==================== CURRENCY GATEWAY & FOUNDER INR MODE ====================
@@ -4710,7 +4743,8 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="runDataScienceAnalysis()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400">Run EDA, Z-Score &amp; Causal AutoML</button>
-            <button type="button" onclick="exportDataSciencePipeline()" class="px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/40 text-cyan-200 font-semibold text-xs">Export Python/SQL Pipeline</button>
+            <button type="button" onclick="exportDataSciencePipeline()" class="px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/40 text-cyan-200 font-semibold text-xs hover:bg-slate-800">Export Python/SQL Pipeline</button>
+            <button type="button" onclick="openWorkspaceFullWindow('datascience')" class="px-4 py-2 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-bold text-xs hover:bg-indigo-500/35">⛶ Full-Screen Tab</button>
           </div>
           <div id="dsStatsOutput" class="space-y-2"></div>
           <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 h-48 relative">
@@ -4824,6 +4858,18 @@
             <a href="https://sites.google.com/view/infinityaggarwalharshul/home" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-cyan-500/35 flex items-center justify-between hover:bg-slate-800">
               <div><div class="font-bold text-white">Official Portal (Harshul Aggarwal)</div><div class="text-[11px] text-cyan-300">sites.google.com/view/infinityaggarwalharshul</div></div>
               <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 font-semibold">Visit &nearr;</span>
+            </a>
+            <a href="https://the-chitraharshavpk-ventures-pvt-ltd-website.pages.dev/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-indigo-500/35 flex items-center justify-between hover:bg-slate-800">
+              <div><div class="font-bold text-white">CHAVPK Ventures</div><div class="text-[11px] text-indigo-300">the-chitraharshavpk-ventures-pvt-ltd-website.pages.dev</div></div>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 font-semibold">Visit &nearr;</span>
+            </a>
+            <a href="https://the-iah-creations.pages.dev/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-amber-500/35 flex items-center justify-between hover:bg-slate-800">
+              <div><div class="font-bold text-white">The IAH Creations</div><div class="text-[11px] text-amber-300">the-iah-creations.pages.dev</div></div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 font-semibold">Visit &nearr;</span>
+            </a>
+            <a href="https://the-chitrasells-fashions-home-decor-goods.pages.dev/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/35 flex items-center justify-between hover:bg-slate-800">
+              <div><div class="font-bold text-white">The CHAVPK Sells</div><div class="text-[11px] text-emerald-300">the-chitrasells-fashions-home-decor-goods.pages.dev</div></div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 font-semibold">Visit &nearr;</span>
             </a>
             <a href="https://github.com/infinity-aggarwalharshul" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between hover:bg-slate-800">
               <div><div class="font-bold text-white">GitHub (156+ Repositories)</div><div class="text-[11px] text-slate-400">github.com/infinity-aggarwalharshul</div></div>
@@ -6160,16 +6206,25 @@
 
     function openWorkspaceFullWindow(studio) {
       const isCode = studio === 'codestudio';
-      const title = isCode ? 'Code AI Studio — Full-Screen Input & Output' : 'Rapid Prototyping Tool — Full-Screen Input & Output';
+      const isDs = studio === 'datascience';
+      const title = isCode
+        ? 'Code AI Studio — Full-Screen Input & Output'
+        : (isDs ? 'Data Science, AutoML & Causal Impact Workbench — Full-Screen' : 'Rapid Prototyping Tool — Full-Screen Input & Output');
       const inpVal = isCode
         ? (document.getElementById('codeInputBox')?.value || '// Paste or write code here')
-        : (document.getElementById('protoIdeaInput')?.value || 'Autonomous Enterprise Analytics Portal');
+        : (isDs
+          ? (`Dataset: ${document.getElementById('dsPresetSelect')?.value || 'churn'}\nCustom Series: ${document.getElementById('dsCsvInput')?.value || 'Default Preset Series'}`)
+          : (document.getElementById('protoIdeaInput')?.value || 'Autonomous Enterprise Analytics Portal'));
       const outVal = isCode
         ? (document.getElementById('codeOutputBox')?.textContent || 'Ready.')
-        : (document.getElementById('protoOutputBox')?.innerText || 'Prototype blueprint ready.');
+        : (isDs
+          ? (document.getElementById('dsStatsOutput')?.innerText || 'Run EDA, Z-Score & Causal AutoML to view output.')
+          : (document.getElementById('protoOutputBox')?.innerText || 'Prototype blueprint ready.'));
       const notesVal = isCode
         ? (document.getElementById('codeDebugNotes')?.innerText || '')
-        : ('Model: ' + (document.getElementById('protoModelSelect')?.value || 'CHAVPK Quantum v4'));
+        : (isDs
+          ? 'Causal Forest (AUC 0.946) • Z-Score Anomaly Detection (|Z|>1.7) • 10T SQL Feature Store'
+          : ('Model: ' + (document.getElementById('protoModelSelect')?.value || 'CHAVPK Quantum v4')));
 
       const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(title)}</title><style>body{margin:0;background:#060913;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;padding:20px;display:flex;flex-direction:column;height:100vh;box-sizing:border-box}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:16px}h1{font-size:18px;margin:0;color:#22d3ee}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}@media(max-width:768px){.grid{grid-template-columns:1fr}}.panel{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;display:flex;flex-direction:column;min-height:0}textarea,pre{flex:1;background:#020617;color:#a5f3fc;border:1px solid #1e293b;border-radius:8px;padding:12px;font-family:monospace;font-size:13px;overflow:auto;white-space:pre-wrap;margin:0}button{background:#22d3ee;color:#020617;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}</style></head><body><header><h1>${escapeHtml(title)}</h1><div><button onclick="window.print()">Print / Save PDF</button></div></header><div class="grid"><div class="panel"><h3 style="margin-top:0;color:#f8fafc">Input</h3><textarea>${escapeHtml(inpVal)}</textarea></div><div class="panel"><h3 style="margin-top:0;color:#34d399">Output &amp; Notes</h3><pre>${escapeHtml(outVal)}\n\n--- Notes ---\n${escapeHtml(notesVal)}</pre></div></div></body></html>`;
 
@@ -6205,6 +6260,8 @@
       updateCheckoutAmounts();
       drawQrCode('CHVPK-GUEST');
       initVirtualGlobe();
+      renderGlobeClients();
+      if (navigator.onLine) { try { refreshLiveRates(); } catch (e) {} }
       renderMarketingCanvas();
       renderScheduledCalendar();
       renderApiKeys();

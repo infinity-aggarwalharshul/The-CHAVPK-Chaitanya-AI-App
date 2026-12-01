@@ -17,7 +17,7 @@
   <meta name="twitter:title" content="The CHAVPK — Chaitanya AI Enterprise Ecosystem" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17" crossorigin="anonymous" integrity=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
@@ -3082,76 +3082,77 @@
       }
     }
 
+    function syncAuthenticatedUserUi(u) {
+      state.userRole = u.role === 'founder' ? 'Founder / Owner' : u.full_name;
+      state.plan = u.plan || 'freemium';
+      state.paidPro = ['pro', 'ent_1000', 'ent_2500', 'ent_5000'].includes(state.plan);
+      state.freeTasksUsed = Number(u.free_tasks_used || 0);
+      state.freeTasksLimit = Number(u.free_tasks_limit || 3);
+      state.taskPassCredits = Number(u.task_pass_credits || 0);
+      state.walletUsd = Number(u.wallet_usd || 0);
+      state.ownerMode = u.role === 'founder';
+
+      document.getElementById('idCardName').textContent = u.full_name;
+      document.getElementById('idCardDept').textContent = u.department;
+      document.getElementById('idCardCode').textContent = u.virtual_id_code;
+      document.getElementById('idCardPasskey').textContent = u.passkey || 'Guest';
+      document.getElementById('idCardStatusBadge').textContent = u.role === 'guest' ? 'GUEST' : 'VERIFIED';
+      document.getElementById('idCardStatusBadge').className = u.role === 'guest'
+        ? 'px-2 py-0.5 rounded bg-slate-700/60 text-slate-300 text-[10px] font-bold'
+        : 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
+      drawQrCode(u.virtual_id_code + '|' + u.full_name);
+
+      const banner = document.getElementById('activeSessionBanner');
+      const meta = document.getElementById('activeSessionMeta');
+      const isRegistered = u.role !== 'guest';
+      banner.classList.toggle('hidden', !isRegistered);
+      document.getElementById('drawerLogoutBtn').classList.toggle('hidden', !isRegistered);
+      if (isRegistered) {
+        meta.textContent = `${u.full_name} (@${u.username}) • ${u.department} • Plan: ${state.plan.toUpperCase()}`;
+      }
+
+      const payerEl = document.getElementById('payPayerName');
+      if (payerEl && !payerEl.value && isRegistered) payerEl.value = u.full_name;
+    }
+
+    function syncGuestUserUi() {
+      state.userRole = 'Guest Mode';
+      state.ownerMode = false;
+      document.getElementById('activeSessionBanner').classList.add('hidden');
+      document.getElementById('drawerLogoutBtn').classList.add('hidden');
+      document.getElementById('idCardName').textContent = 'Guest User';
+      document.getElementById('idCardDept').textContent = 'Freemium Tier';
+      document.getElementById('idCardCode').textContent = 'CHVPK-GUEST';
+      document.getElementById('idCardPasskey').textContent = 'Register to Issue';
+      document.getElementById('idCardStatusBadge').textContent = 'GUEST';
+      drawQrCode('CHVPK-GUEST');
+    }
+
+    function getPlanDisplay() {
+      const planDisplay = {
+        ent_5000: ['Sovereign Apex ($5K+) ✓', 'Apex $5K+ ✓'],
+        ent_2500: ['Enterprise Scale ($2.5K) ✓', 'Scale $2.5K ✓'],
+        ent_1000: ['Enterprise Core ($1K) ✓', 'Core $1K ✓'],
+        pro: ['Chaitanya Pro ✓ Unlimited', 'Pro Active ✓']
+      };
+      if (planDisplay[state.plan]) return planDisplay[state.plan];
+      if (state.plan === 'task_pass') {
+        return [`Task Pass (${state.taskPassCredits} Credits)`, `Task Pass (${state.taskPassCredits})`];
+      }
+      const freeRem = Math.max(0, state.freeTasksLimit - state.freeTasksUsed);
+      return [`Freemium (${freeRem}/${state.freeTasksLimit} Free)`, 'Freemium'];
+    }
+
     function syncAllUserUi() {
       const u = state.currentUser;
-      if (u) {
-        state.userRole = u.role === 'founder' ? 'Founder / Owner' : u.full_name;
-        state.plan = u.plan || 'freemium';
-        state.paidPro = ['pro', 'ent_1000', 'ent_2500', 'ent_5000'].includes(state.plan);
-        state.freeTasksUsed = Number(u.free_tasks_used || 0);
-        state.freeTasksLimit = Number(u.free_tasks_limit || 3);
-        state.taskPassCredits = Number(u.task_pass_credits || 0);
-        state.walletUsd = Number(u.wallet_usd || 0);
-        state.ownerMode = u.role === 'founder';
-
-        document.getElementById('idCardName').textContent = u.full_name;
-        document.getElementById('idCardDept').textContent = u.department;
-        document.getElementById('idCardCode').textContent = u.virtual_id_code;
-        document.getElementById('idCardPasskey').textContent = u.passkey || 'Guest';
-        document.getElementById('idCardStatusBadge').textContent = u.role === 'guest' ? 'GUEST' : 'VERIFIED';
-        document.getElementById('idCardStatusBadge').className = u.role === 'guest'
-          ? 'px-2 py-0.5 rounded bg-slate-700/60 text-slate-300 text-[10px] font-bold'
-          : 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
-        drawQrCode(u.virtual_id_code + '|' + u.full_name);
-
-        const banner = document.getElementById('activeSessionBanner');
-        const meta = document.getElementById('activeSessionMeta');
-        if (u.role !== 'guest') {
-          banner.classList.remove('hidden');
-          meta.textContent = `${u.full_name} (@${u.username}) • ${u.department} • Plan: ${state.plan.toUpperCase()}`;
-          document.getElementById('drawerLogoutBtn').classList.remove('hidden');
-        } else {
-          banner.classList.add('hidden');
-          document.getElementById('drawerLogoutBtn').classList.add('hidden');
-        }
-        const payerEl = document.getElementById('payPayerName');
-        if (payerEl && !payerEl.value && u.role !== 'guest') payerEl.value = u.full_name;
-      } else {
-        state.userRole = 'Guest Mode';
-        state.ownerMode = false;
-        document.getElementById('activeSessionBanner').classList.add('hidden');
-        document.getElementById('drawerLogoutBtn').classList.add('hidden');
-        document.getElementById('idCardName').textContent = 'Guest User';
-        document.getElementById('idCardDept').textContent = 'Freemium Tier';
-        document.getElementById('idCardCode').textContent = 'CHVPK-GUEST';
-        document.getElementById('idCardPasskey').textContent = 'Register to Issue';
-        document.getElementById('idCardStatusBadge').textContent = 'GUEST';
-        drawQrCode('CHVPK-GUEST');
-      }
+      if (u) syncAuthenticatedUserUi(u);
+      else syncGuestUserUi();
 
       document.getElementById('drawerUserLabel').textContent = state.userRole;
       document.getElementById('agentWalletBadge').textContent = '$' + state.walletUsd.toLocaleString();
       document.getElementById('kpiWalletUsd').textContent = '$' + state.walletUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      const freeRem = Math.max(0, state.freeTasksLimit - state.freeTasksUsed);
-      let planBadgeText = `Freemium (${freeRem}/${state.freeTasksLimit} Free)`;
-      let headerText = 'Freemium';
-      if (state.plan === 'ent_5000') {
-        planBadgeText = 'Sovereign Apex ($5K+) ✓';
-        headerText = 'Apex $5K+ ✓';
-      } else if (state.plan === 'ent_2500') {
-        planBadgeText = 'Enterprise Scale ($2.5K) ✓';
-        headerText = 'Scale $2.5K ✓';
-      } else if (state.plan === 'ent_1000') {
-        planBadgeText = 'Enterprise Core ($1K) ✓';
-        headerText = 'Core $1K ✓';
-      } else if (state.plan === 'pro') {
-        planBadgeText = 'Chaitanya Pro ✓ Unlimited';
-        headerText = 'Pro Active ✓';
-      } else if (state.plan === 'task_pass') {
-        planBadgeText = `Task Pass (${state.taskPassCredits} Credits)`;
-        headerText = `Task Pass (${state.taskPassCredits})`;
-      }
+      const [planBadgeText, headerText] = getPlanDisplay();
       document.getElementById('taskPlanBadge').textContent = planBadgeText;
       document.getElementById('kpiPlanLabel').textContent = planBadgeText;
       document.getElementById('headerPlanText').textContent = headerText;

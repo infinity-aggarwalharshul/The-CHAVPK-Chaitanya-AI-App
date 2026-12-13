@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: chavpk-chaitanya-ai
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
+      - key: CHAVPK_FOUNDER_PASSWORD
+        sync: false

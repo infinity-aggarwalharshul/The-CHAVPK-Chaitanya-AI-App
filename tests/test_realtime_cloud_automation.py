@@ -1,0 +1,225 @@
+import http.client
+import json
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import server
+
+
+class RealtimeCloudAutomationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp_dir = tempfile.TemporaryDirectory()
+        cls.db_path = server.Path(cls.temp_dir.name) / "rt_test.db"
+        server.init_db(cls.db_path)
+        server.ChavpkHandler.db_path = cls.db_path
+        cls.httpd = server.ChavpkHTTPServer(("127.0.0.1", 0), server.ChavpkHandler)
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.port = cls.httpd.server_address[1]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.thread.join()
+        cls.temp_dir.cleanup()
+
+    def request_json(self, path, body=None, method="GET"):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port)
+        headers = {"Content-Type": "application/json"}
+        encoded = json.dumps(body) if body is not None else None
+        conn.request(method, path, encoded, headers)
+        resp = conn.getresponse()
+        raw = resp.read()
+        conn.close()
+        return resp.status, json.loads(raw)
+
+    def request_raw(self, path, method="GET"):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port)
+        conn.request(method, path)
+        resp = conn.getresponse()
+        raw = resp.read()
+        headers = dict(resp.getheaders())
+        conn.close()
+        return resp.status, headers, raw
+
+    def test_realtime_publish_snapshot_and_sse_stream(self):
+        status, snap = self.request_json("/api/v1/realtime/snapshot", method="GET")
+        self.assertEqual(status, 200)
+        self.assertTrue(snap["ok"])
+        self.assertGreaterEqual(len(snap["records"]), 3)
+
+        status, pub1 = self.request_json(
+            "/api/v1/realtime/publish",
+            {"collection": "telemetry", "record_key": "edge-sensor-1", "data": {"temp": 42, "ok": True}},
+            method="POST",
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(pub1["record"]["version"], 1)
+        seq1 = pub1["event"]["seq"]
+
+        status, pub2 = self.request_json(
+            "/api/v1/realtime/publish",
+            {"collection": "telemetry", "record_key": "edge-sensor-1", "data": {"temp": 45, "ok": True}},
+            method="POST",
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(pub2["record"]["version"], 2)
+
+        sse_status, sse_headers, sse_raw = self.request_raw(f"/api/v1/realtime/stream?once=1&since={seq1 - 1}")
+        self.assertEqual(sse_status, 200)
+        self.assertIn("text/event-stream", sse_headers.get("Content-Type", ""))
+        self.assertEqual(sse_headers.get("X-Accel-Buffering"), "no")
+        sse_text = sse_raw.decode("utf-8")
+        self.assertIn("event: sync", sse_text)
+        self.assertIn("edge-sensor-1", sse_text)
+
+        status, deleted = self.request_json(
+            "/api/v1/realtime/publish",
+            {"collection": "telemetry", "record_key": "edge-sensor-1", "action": "delete"},
+            method="POST",
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(deleted["action"], "delete")
+
+        status, bad = self.request_json(
+            "/api/v1/realtime/publish",
+            {"collection": "bad collection!", "record_key": "k", "data": {}},
+            method="POST",
+        )
+        self.assertEqual(status, 400)
+        self.assertFalse(bad["ok"])
+
+    def test_cloud_server_status_and_sync(self):
+        status, cloud = self.request_json("/api/v1/cloud/status", method="GET")
+        self.assertEqual(status, 200)
+        self.assertTrue(cloud["ok"])
+        self.assertTrue(cloud["cloud_ready"])
+        self.assertIn("WAL", cloud["db_engine"].upper())
+        self.assertTrue(cloud["automation"]["n8n_compatible"])
+        self.assertGreaterEqual(len(cloud["cloud_adapters"]), 5)
+
+        status, synced = self.request_json(
+            "/api/v1/cloud/sync",
+            {"region": "Mumbai (ap-south-1)", "auto_scale": True, "purge_cache": True},
+            method="POST",
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(synced["purge_cache"])
+        self.assertEqual(synced["synced_region"], "Mumbai (ap-south-1)")
+
+    def test_n8n_automation_workflows_webhooks_and_live_dispatch(self):
+        status, catalog_res = self.request_json("/api/v1/automation/workflows", method="GET")
+        self.assertEqual(status, 200)
+        self.assertTrue(catalog_res["n8n_compatible"])
+        tools = {t["id"]: t for t in catalog_res["catalog"]}
+        self.assertEqual(tools["n8n"]["url"], "https://n8n.io/")
+        self.assertIn("activepieces", tools)
+        self.assertIn("zapier", tools)
+        self.assertIn("make", tools)
+
+        # Test SSRF protection on metadata IP
+        status, bad_wh = self.request_json(
+            "/api/v1/automation/workflows",
+            {"name": "Bad Hook", "platform": "n8n", "webhook_url": "http://169.254.169.254/latest/meta-data"},
+            method="POST",
+        )
+        self.assertEqual(status, 400)
+        self.assertFalse(bad_wh["ok"])
+
+        # Start local receiver to test real outbound HTTP dispatch
+        received = []
+
+        class ReceiverHandler(BaseHTTPRequestHandler):
+            def log_message(self, format, *args):
+                pass
+
+            def do_POST(self):
+                ln = int(self.headers.get("Content-Length", "0") or "0")
+                received.append(json.loads(self.rfile.read(ln)))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"accepted":true}')
+
+        rx_server = ThreadingHTTPServer(("127.0.0.1", 0), ReceiverHandler)
+        rx_thread = threading.Thread(target=rx_server.serve_forever, daemon=True)
+        rx_thread.start()
+        rx_port = rx_server.server_address[1]
+        try:
+            status, created = self.request_json(
+                "/api/v1/automation/workflows",
+                {
+                    "name": "Live n8n Dispatch Test",
+                    "platform": "n8n",
+                    "pricing_tier": "free_oss",
+                    "trigger_type": "webhook",
+                    "webhook_url": f"http://127.0.0.1:{rx_port}/hook",
+                },
+                method="POST",
+            )
+            self.assertEqual(status, 201)
+            uid = created["workflow"]["workflow_uid"]
+            self.assertIn("nodes", created["workflow"]["definition"])
+
+            status, triggered = self.request_json(
+                "/api/v1/automation/trigger",
+                {"workflow_uid": uid, "dispatch_live": True, "payload": {"lead": "Acme"}},
+                method="POST",
+            )
+            self.assertEqual(status, 200)
+            self.assertTrue(triggered["ok"])
+            self.assertTrue(triggered["run"]["response"]["dispatched"])
+            self.assertEqual(len(received), 1)
+            self.assertEqual(received[0]["payload"]["lead"], "Acme")
+
+            status, inbound = self.request_json(
+                f"/api/v1/automation/webhook/{uid}",
+                {"external_source": "n8n.io", "status": "ok"},
+                method="POST",
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(inbound["run"]["trigger_source"], "inbound-webhook")
+
+            status, deleted = self.request_json(f"/api/v1/automation/workflows/{uid}", method="DELETE")
+            self.assertEqual(status, 200)
+            self.assertTrue(deleted["ok"])
+        finally:
+            rx_server.shutdown()
+            rx_server.server_close()
+            rx_thread.join()
+
+    def test_payment_tiers_and_static_security_hardening(self):
+        for plan, expected_usd in [("task_pass", 9.0), ("pro", 49.0), ("ent_1000", 1000.0), ("ent_2500", 2500.0), ("ent_5000", 5000.0)]:
+            status, res = self.request_json(
+                "/api/v1/payments/submit",
+                {"plan": plan, "method": "upi_qr", "utr_or_hash": f"UTR-{plan}-{server.uuid.uuid4().hex[:8]}"},
+                method="POST",
+            )
+            self.assertEqual(status, 201)
+            self.assertEqual(res["receipt"]["amount_usd"], expected_usd)
+
+        for blocked_path in ["/.git/HEAD", "/.vscode/settings.json", "/chavpk_auth.db"]:
+            st, _, _ = self.request_raw(blocked_path)
+            self.assertEqual(st, 404, f"Expected 404 for {blocked_path}")
+
+    def test_frontend_branding_esports_n8n_and_problem_solver(self):
+        st, _, raw = self.request_raw("/")
+        self.assertEqual(st, 200)
+        html = raw.decode("utf-8")
+        self.assertNotIn("antigravity", html.lower())
+        self.assertNotIn("anti-gravity", html.lower())
+        self.assertIn("ChitraFlow", html)
+        self.assertIn('<script src="problem_solver.js"></script>', html)
+        self.assertIn("https://n8n.io/", html)
+        self.assertIn("https://chavpk-esports-app.pages.dev/", html)
+        self.assertIn("https://the-iah-esports-app.pages.dev/", html)
+        self.assertIn("CHAVPK Esports", html)
+        self.assertIn("The IAH Esports", html)
+        self.assertIn("/api/v1/realtime/stream", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

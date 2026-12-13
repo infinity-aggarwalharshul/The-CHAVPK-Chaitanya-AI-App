@@ -35,7 +35,8 @@ Requirements: **Python 3.11+** only — no pip install needed.
 4. **Test your changes**:
    ```bash
    python -m py_compile server.py
-   # Verify index.html opens in browser and loads correctly
+   python -m unittest discover -s tests -v
+   node --test tests/problem_solver.test.cjs
    ```
 5. **Commit** with a clear message:
    ```

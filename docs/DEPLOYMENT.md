@@ -129,6 +129,10 @@ server {
 
     location / {
         proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -139,23 +143,34 @@ server {
 
 ---
 
-## Option 3: Cloud Platforms
+## Option 3: Cloud Platforms & Containers
+
+The repository includes `Dockerfile`, `Procfile`, and `render.yaml` ready for instant cloud server deployment (zero pip packages required). Notice `index.html` probes `/api/v1/health` on any HTTP/HTTPS domain, so cloud server deployments automatically unlock SQLite3 WAL + Real-Time SSE + n8n automation webhooks!
+
+### Docker (Any Cloud / VPS / Cloud Run / Fly.io)
+```bash
+docker build -t chavpk-chaitanya-ai .
+docker run -d -p 8000:8000 -v chavpk_data:/data \
+  -e CHAVPK_FOUNDER_PASSWORD=YourSecurePass2026 \
+  chavpk-chaitanya-ai
+```
 
 ### Railway (Recommended for quick cloud deployment)
 
 1. Create a new project on [Railway](https://railway.app)
-2. Connect your GitHub repo
+2. Connect your GitHub repo (`Procfile` runs `python server.py --host 0.0.0.0 --port $PORT`)
 3. Add environment variables:
    - `CHAVPK_FOUNDER_PASSWORD` = your secure password
-   - `PORT` = `8000` (Railway sets `$PORT` automatically — update server.py to read it)
-4. Railway will auto-detect Python and run `python server.py`
+   - `HOST` = `0.0.0.0` (Railway injects `$PORT` automatically, and `server.py` reads both `HOST` and `PORT`)
+4. Attach a persistent volume at `/data` and set `CHAVPK_DB_PATH=/data/chavpk_auth.db`
 
 ### Render
 
-1. New Web Service → Connect GitHub repo
+1. Connect your GitHub repo using the included `render.yaml` Blueprint (or create a Python Web Service manually)
 2. Build Command: (leave empty)
 3. Start Command: `python server.py --host 0.0.0.0 --port $PORT`
-4. Environment variables: `CHAVPK_FOUNDER_PASSWORD`
+4. Health Check Path: `/api/v1/health`
+5. Environment variables: `CHAVPK_FOUNDER_PASSWORD`, `HOST=0.0.0.0`
 
 ### PythonAnywhere
 

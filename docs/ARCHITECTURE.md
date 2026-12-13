@@ -16,42 +16,39 @@ The CHAVPK is a **single-page application (SPA)** that runs in two modes:
 │                          CLIENT (Browser)                                    │
 │                                                                              │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                        index.html (4.4 MB)                           │    │
+│  │                        index.html (4.8 MB)                           │    │
 │  │                        problem_solver.js                              │    │
 │  │                                                                      │    │
-│  │  ╔══════════╗ ╔══════════╗ ╔══════════╗ ╔══════════╗ ╔══════════╗  │    │
-│  │  ║   Home   ║ ║  Task   ║ ║ Find     ║ ║Currencies║ ║Plans/Pay ║  │    │
-│  │  ║   Tab    ║ ║ Preview ║ ║ Client   ║ ║   Tab    ║ ║   Tab    ║  │    │
-│  │  ╚══════════╝ ╚══════════╝ ╚══════════╝ ╚══════════╝ ╚══════════╝  │    │
-│  │  ╔══════════╗ ╔══════════╗ ╔══════════╗                             │    │
-│  │  ║  Blogs   ║ ║  About   ║ ║ Login/DB ║                             │    │
-│  │  ║   Tab    ║ ║   Tab    ║ ║   Tab    ║   8 total tabs              │    │
-│  │  ╚══════════╝ ╚══════════╝ ╚══════════╝                             │    │
+│  │  14 Interactive Front Views + Command Drawer Modules:                 │    │
+│  │  Home · LangGraph AI · Code AI Studio · Marketing Canvas · Sheets     │    │
+│  │  Voice AI · Calendar · Rapid Prototyper · Find Client · Currencies    │    │
+│  │  Plans & Pay · Blogs · About Founder (+ Esports) · Login / DB         │    │
 │  │                                                                      │    │
 │  │  ┌────────────────────────────────────────────────────────────────┐  │    │
-│  │  │               Dual DB Adapter (inline JS)                       │  │    │
+│  │  │               Dual DB + Real-Time Sync Adapter                  │  │    │
 │  │  │                                                                  │  │    │
-│  │  │  ┌──────────────────┐          ┌──────────────────────────────┐ │  │    │
-│  │  │  │  Server Adapter  │  ───►    │   IndexedDB Fallback Adapter │ │  │    │
-│  │  │  │  fetch() REST API│  (fail) ─►  WebCrypto SHA-256           │ │  │    │
-│  │  │  │  127.0.0.1:8000  │          │  Browser localStorage        │ │  │    │
-│  │  │  └──────────────────┘          └──────────────────────────────┘ │  │    │
+│  │  │  ┌──────────────────────┐      ┌──────────────────────────────┐ │  │    │
+│  │  │  │  Server Adapter      │ ───► │  IndexedDB v2 + Broadcast    │ │  │    │
+│  │  │  │  REST + EventSource  │(fail)│  WebCrypto SHA-256           │ │  │    │
+│  │  │  │  Any HTTP(S) Host    │      │  Offline Real-Time Sync      │ │  │    │
+│  │  │  └──────────────────────┘      └──────────────────────────────┘ │  │    │
 │  │  └────────────────────────────────────────────────────────────────┘  │    │
 │  │                                                                      │    │
-│  │  External APIs: open.er-api.com (FX rates, 1-hour cache)            │    │
+│  │  External APIs: open.er-api.com (FX rates) · n8n/Webhook Bridges    │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────────────────────────┘
-                              │ HTTP REST (JSON)
+                              │ HTTP REST + SSE (JSON / text/event-stream)
                               ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                       SERVER (Python 3.11+ stdlib only)                      │
 │                                                                              │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                     server.py (48 KB)                                │    │
+│  │                     server.py (ChavpkHTTPServer)                     │    │
 │  │                                                                      │    │
-│  │  http.server.BaseHTTPRequestHandler                                  │    │
-│  │  ├── CORS headers (permissive for dev)                               │    │
-│  │  ├── Static file serving (/, /index.html, /assets/*)                 │    │
+│  │  http.server.ThreadingHTTPServer (allow_reuse_address, daemon)       │    │
+│  │  ├── CORS headers & static file serving (dotfile/DB path hardened)   │    │
+│  │  ├── Real-Time Hub: In-process thread-safe SSE pub/sub broadcaster   │    │
+│  │  ├── Cloud & Automation API: /api/v1/cloud/*, /api/v1/automation/*   │    │
 │  │  └── Versioned /api/v1/* routing                                     │    │
 │  │                                                                      │    │
 │  │  Auth Engine                                                         │    │
@@ -62,10 +59,11 @@ The CHAVPK is a **single-page application (SPA)** that runs in two modes:
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                              │                                               │
 │  ┌───────────────────────────▼─────────────────────────────────────────┐    │
-│  │                   SQLite3 Database (chavpk_auth.db)                  │    │
+│  │                 SQLite3 WAL Database (chavpk_auth.db)                │    │
 │  │                                                                      │    │
 │  │  users · sessions · OTP/email verifications · payments · tasks      │    │
-│  │  vault · contacts · vector_tenants                                  │    │
+│  │  vault · contacts · vector_tenants · realtime_records               │    │
+│  │  realtime_events (CDC) · automation_workflows · automation_runs      │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -80,7 +78,12 @@ Server mode can connect to Qdrant and an OpenAI-compatible embeddings API when c
 
 This is per-account isolation, not shared organization-level access. Vector search is an API capability and is not currently connected to the simulated task-generation pipeline.
 
-The current SQLite schema is initialized in `server.py` and contains `users`, `sessions`, `otp_challenges`, `email_verifications`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, and `vector_tenants`. Task quota counters live on each user row; they are not stored in a separate quota table.
+The current SQLite schema is initialized in `server.py` and contains `users`, `sessions`, `otp_challenges`, `email_verifications`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, `vector_tenants`, `realtime_records`, `realtime_events`, `automation_workflows`, and `automation_runs`.
+
+### Real-Time Database & n8n Automation Architecture
+- **Change Data Capture (CDC) & SSE:** Mutations to `realtime_records`, `users`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, and `automation_*` append an immutable row to `realtime_events` (`seq`, `event_type`, `collection`, `record_key`, `payload_json`) and broadcast via `RealtimeHub` to active `/api/v1/realtime/stream` SSE connections.
+- **Offline Real-Time Sync:** When running statically without `server.py`, `DB` uses IndexedDB v2 object stores plus `BroadcastChannel('chavpk_realtime_db')` for live multi-tab synchronization.
+- **n8n.io Alignment:** `build_n8n_workflow_json` generates valid n8n workflow definitions (`n8n-nodes-base.webhook`, `n8n-nodes-base.set`, `n8n-nodes-base.httpRequest`), while `/api/v1/automation/webhook/{workflow_uid}` and `/api/v1/automation/trigger` bridge inbound/outbound webhooks for n8n, Activepieces, Windmill, Kestra, Node-RED, Make, Zapier, Pipedream, IFTTT, Power Automate, and Workato.
 
 ---
 
@@ -89,22 +92,21 @@ The current SQLite schema is initialized in `server.py` and contains `users`, `s
 The frontend uses a **unified DB interface** that transparently switches between two backends:
 
 ```javascript
-const db = {
-    // Primary: HTTP REST → server.py → SQLite3
-    async login(identifier, password, type) { ... },
-    async register(data) { ... },
-    async getUser(token) { ... },
-    async submitPayment(data, token) { ... },
-    // ... 8 more methods
+const DB = {
+    // Primary: HTTP REST + EventSource SSE → server.py → SQLite3 WAL
+    async login(payload) { ... },
+    async register(payload) { ... },
+    async publishRealtime(collection, record_key, data) { ... },
+    async saveWorkflow(payload) { ... },
+    // ... plus IndexedDB v2 + BroadcastChannel fallback
 };
 ```
 
 **Selection logic:**
-1. On page load, attempt `GET /api/v1/health`
-2. If response within 500ms → use **Server Adapter** (SQLite3)
-3. If timeout or network error → use **IndexedDB Adapter** (browser)
-4. Adapter selection is cached for session duration
-5. Can be manually toggled in Login tab
+1. On page load over HTTP/HTTPS (both `localhost` and Cloud Server hosts), attempt `GET /api/v1/health` with JSON content-type verification
+2. If valid JSON `ok: true` within 1400ms → use **Server Adapter** (SQLite3 WAL) + connect `EventSource('/api/v1/realtime/stream')`
+3. If timeout, 404, or `file://` → use **IndexedDB v2 Adapter** + `BroadcastChannel('chavpk_realtime_db')`
+4. Adapter selection is reflected live in the Login tab, Home KPIs, and Left Drawer status badge
 
 ---
 
@@ -210,21 +212,26 @@ index.html
 │   ├── #tab-globe — D3.js virtual globe, client cards, bounty listings
 │   ├── #tab-currency — FX rate table, converter, CHC tracker
 │   ├── #tab-pricing — Plans comparison, UPI QR, CHC payment, receipt
-│   ├── #tab-blogs — 6 blog cards with content modal
-│   ├── #tab-about — Founder profile, venture info, feature cards
-│   └── #tab-auth — Login/register forms, DB adapter toggle, stats
+│   ├── #tab-blogs (#view-blogs) — Technical articles modal
+│   ├── #tab-about (#view-about) — Founder profile, CHAVPK Esports & The IAH Esports buttons
+│   ├── #tab-auth (#view-auth) — Login/register forms, Virtual ID QR, DB status
+│   ├── #view-codestudio — Code AI Studio (ChitraFlow Turbo Mode + GitHub Sync)
+│   ├── #view-studio — Marketing Canvas & Reels Typography/Audio Studio
+│   ├── #view-voiceai — Conversational Voice AI (13-language Client Desk)
+│   ├── #view-calendar — Scheduling Calendar (.ICS + Google/Standard sync)
+│   ├── #view-prototype — Rapid Prototyping Tool (ChitraFlow Turbo + API Keys)
+│   └── #view-sheetsdocs — Sheets Studio (Excel/CSV Sheets & Word Docs)
 │
-└── <script> (inline)
-    ├── Constants (UPI_ID, FOUNDER_*, PLANS)
-    ├── State management (global `state` object)
-    ├── DB Adapter (server + IndexedDB implementations)
-    ├── Task-preview animation (animateLangGraph, processQuery)
+└── <script> (inline + problem_solver.js)
+    ├── Constants (UPI_ID, state)
+    ├── Dual DB + Real-Time Sync Adapter (Server SQLite WAL+SSE & IndexedDB v2)
+    ├── Drawer Modules: cloudserver, realtimedb, automation (n8n.io), solver (problem_solver.js), enterprise, scholar, connectors, datascience, techsuite, blockchain, antitheft, storage, backend, autoupdate, owner, placements, social
+    ├── Task-preview animation (animateLangGraph, synthesizeSmartAiReply)
     ├── Globe renderer (D3 geo, client node system)
-    ├── FX Gateway (fetchFxRates, renderCurrencyTable)
-    ├── Payment engine (renderQrSection, handlePaymentSubmit)
-    ├── Problem-solving plans (problem_solver.js, local browser case board)
-    ├── Task Mode (simulated task execution and demo quotas)
-    ├── i18n engine (applyLang, 10 language dictionaries)
+    ├── FX Gateway (refreshLiveRates, renderFxTable)
+    ├── Payment engine (updateCheckoutAmounts, submitClientPayment)
+    ├── Problem-solving plans (problem_solver.js integrated into Solver Lab)
+    ├── i18n engine (changeGlobalLanguage, 10 language dictionaries)
     ├── Audio synthesis (playShankhChime, Web Audio API)
-    └── Init (DOMContentLoaded, tab routing, event listeners)
+    └── Init (DOMContentLoaded, DB.init, DB.connectRealtimeStream, Chart.js)
 ```

@@ -26,6 +26,16 @@ The server implements the versioned `/api/v1/*` routes below. Some operations ar
 | `DELETE` | `/api/v1/vault/{id}` | Optional | Delete vault metadata |
 | `POST` | `/api/v1/contact` | None | Submit a support message |
 | `GET` | `/api/v1/db/stats` | None | Read aggregate counts and recent users |
+| `GET` | `/api/v1/realtime/stream` | None | Live SSE real-time DB stream (`text/event-stream`, `?since=`, `?once=1`) |
+| `GET` | `/api/v1/realtime/snapshot` | None | Snapshot of `realtime_records`, `realtime_events`, and collections |
+| `POST` | `/api/v1/realtime/publish` | Optional | Upsert or delete a real-time document and broadcast via SSE |
+| `GET` | `/api/v1/cloud/status` | None | Cloud Server runtime, SQLite WAL status, SSE subscribers, and adapters |
+| `POST` | `/api/v1/cloud/sync` | None | Sync cloud cluster nodes in `cloud_nodes` and broadcast CDC event |
+| `GET` | `/api/v1/automation/workflows` | None | List automation workflows, execution runs, and supported tool catalog |
+| `POST` | `/api/v1/automation/workflows` | None | Create or import an n8n-compatible JSON workflow |
+| `POST` | `/api/v1/automation/trigger` | None | Execute a workflow and optionally dispatch outbound webhook |
+| `POST` | `/api/v1/automation/webhook/{workflow_uid}` | None | Inbound webhook receiver for n8n, Activepieces, Make, Zapier, etc. |
+| `DELETE` | `/api/v1/automation/workflows/{workflow_uid}` | None | Delete an automation workflow |
 | `POST` | `/api/v1/enterprise/vectors/upsert` | Required | Add or replace account-scoped text |
 | `POST` | `/api/v1/enterprise/vectors/search` | Required | Search account-scoped text |
 | `POST` | `/api/v1/enterprise/vectors/delete` | Required | Delete account-scoped text |
@@ -76,7 +86,7 @@ These are demonstration flows and are not suitable for real identity verificatio
 }
 ```
 
-The demo API accepts the legacy plan keys `task_pass` and `pro`, and payment methods `upi_qr` and `chc_crypto`. It checks the reference format and duplicate references, then stores the record with status `Demo - Unverified`. It does not confirm a transfer or grant paid plan credits. The legacy `pro` amount is retained for API compatibility only; the browser no longer offers it as a purchasable plan. **Do not use this endpoint for real payments or entitlements.**
+The demo API accepts plan keys `task_pass` (₹799 / $9), `pro` (₹3,999 / $49), `ent_1000` ($1,000), `ent_2500` ($2,500), and `ent_5000` ($5,000), and payment methods `upi_qr` and `chc_crypto`. It checks the reference format and duplicate references, then stores the record with status `Demo - Unverified`. It does not confirm a transfer or grant paid plan credits. **Do not use this endpoint for real payments or entitlements.**
 
 ### Execute task
 
@@ -97,6 +107,26 @@ Proposed sales-assisted monthly packages shown in the UI are $1,000, $2,500, and
 Vault upload accepts metadata fields `file_name`, `file_type`, `orig_mb`, and `comp_mb`; it does not upload or persist file contents.
 
 The payment history, task history, vault list/upload/delete, and database statistics routes currently do not enforce user or founder authorization. Unauthenticated history calls may return global records. These routes must not be exposed to untrusted users in a production deployment without access-control changes. The contact route accepts `name`, `email`, and `message`.
+
+## Real-Time Database & Cloud Server
+
+### Snapshot & Publish
+- `GET /api/v1/realtime/snapshot?collection=telemetry` returns live `records`, `events`, `collections`, `latest_seq`, and active SSE `subscribers`.
+- `POST /api/v1/realtime/publish` accepts `{"collection":"telemetry","record_key":"node-1","data":{"ok":true},"action":"upsert"}` (`action`: `upsert` or `delete`), updates `realtime_records` atomically with version increment, logs to `realtime_events`, and broadcasts to all SSE clients.
+
+### Live SSE Stream
+- `GET /api/v1/realtime/stream` streams `text/event-stream` events (`sync`, `record.upserted`, `record.deleted`, `automation.executed`, `automation.webhook_received`, `payments.submitted`, `tasks.executed`, `vault.uploaded`, `users.registered`, `contact.created`). Supports `Last-Event-ID` or `?since=<seq>` replay and `?once=1` for single-frame diagnostics.
+
+### Cloud Server Telemetry & Sync
+- `GET /api/v1/cloud/status` returns server version, hostname, Python runtime, uptime, SQLite WAL journal status, DB size, active SSE subscribers, and adapter readiness (Native SQLite WAL+SSE, Supabase, Firebase RTDB, Turso, Upstash Redis, Qdrant).
+- `POST /api/v1/cloud/sync` updates `cloud_nodes` in `realtime_records` and emits live CDC events.
+
+## n8n.io & Automation Webhooks
+
+- `GET /api/v1/automation/workflows` returns saved workflows, recent `automation_runs`, and the catalog of 11 free/open-source and paid automation tools (`n8n`, `Activepieces`, `Windmill`, `Kestra`, `Node-RED`, `Make`, `Zapier`, `Pipedream`, `IFTTT`, `Microsoft Power Automate`, `Workato`).
+- `POST /api/v1/automation/workflows` accepts either structured metadata (`name`, `platform`, `pricing_tier`, `trigger_type`, `webhook_url`) or an imported `n8n_json` object containing a `nodes` array.
+- `POST /api/v1/automation/trigger` runs `workflow_uid` locally and, if `dispatch_live: true` and `webhook_url` is set, sends an HTTP POST to the external automation endpoint.
+- `POST /api/v1/automation/webhook/{workflow_uid}` receives inbound JSON webhooks from n8n `HTTP Request` nodes or third-party automation platforms, stores payloads in `automation_runs` and `realtime_records` (`webhook_inbox`), and streams them over SSE.
 
 ## Enterprise vector search (optional)
 

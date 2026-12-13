@@ -75,7 +75,29 @@ The single-page app includes simulated task previews, sample globe content, an F
 | Tier | Tasks | Features |
 |------|-------|----------|
 | **Starter Freemium** | 3 demo task records | Custom Task Sandbox, simulated pipeline |
-| **Task Pass demo** ₹499 ($6) | Reference flow only | Does not verify payment or grant paid credits |
+| **Task Pass demo** ₹799 ($9) | Reference flow only | Does not verify payment or grant paid credits |
+| **Chaitanya Pro demo** ₹3,999 ($49/mo) | Reference flow only | Pro Suite workbenches preview in browser |
+
+### 🛠️ Pro Suite AI Workbenches & ChitraFlow Turbo Mode
+- **Code AI Studio:** Syntax/bug diagnostics, drag-and-drop file loading, full-screen workspace, GitHub sync, and **ChitraFlow Turbo Mode**
+- **Marketing Canvas:** Custom aspect ratios, 1:1/4:5/9:16/16:9 templates, reel typography/subtitles, AI voiceover mastering, and PNG/CSV export
+- **Sheets Studio:** Separate **Excel / CSV Sheets** and **Word Docs** sub-tabs with live auto-sum and `.csv`/`.doc` export
+- **Conversational Voice AI:** 24/7 customer desk personas with 13-language speech synthesis and transcript logging
+- **Scheduling Calendar:** Campaign scheduling, Google/Standard calendar connectors, and `.ics` calendar export
+- **Rapid Prototyping Tool:** Online/offline prototype blueprints, API key manager, and GitHub push simulator
+- **CHAVPK Scholar:** Deep research and novelty evaluation preview
+- **ChitraFlow Autonomous Execution:** Local Machine Bridge & Turbo Auto-Pilot orchestration across studios (zero third-party trademarked branding)
+
+### 🔗 n8n.io & Free / Paid Automation Hub
+- Aligned with **[n8n](https://n8n.io/)** (`n8n-nodes-base.webhook`, `n8n-nodes-base.set`, `n8n-nodes-base.httpRequest`) plus 10 free/open-source and paid automation platforms:
+  - **Free / Open-Source:** n8n (self-hosted/cloud), Activepieces, Windmill, Kestra, Node-RED
+  - **Freemium & Paid SaaS / Enterprise:** Make, Zapier, Pipedream, IFTTT, Microsoft Power Automate, Workato
+- Import/export valid `.n8n.json` workflows, trigger workflows locally or via live HTTP webhook dispatch, and receive external webhooks at `/api/v1/automation/webhook/{workflow_uid}`
+
+### ⚡ Real-Time Database & Cloud Server Cluster
+- **Native Real-Time DB:** SQLite3 WAL mode with Change Data Capture (`realtime_records`, `realtime_events`) and **Server-Sent Events (`GET /api/v1/realtime/stream`)**
+- **Offline Real-Time Sync:** Browser `BroadcastChannel('chavpk_realtime_db')` + IndexedDB v2 stores (`realtime_records`, `realtime_events`, `automation_workflows`, `automation_runs`)
+- **Cloud Server Console:** Live server runtime, DB size, WAL mode, SSE subscriber telemetry (`/api/v1/cloud/status`, `/api/v1/cloud/sync`), optional adapters (Supabase Realtime, Firebase RTDB, Turso, Upstash Redis, Qdrant), plus `Dockerfile`, `Procfile`, and `render.yaml` for cloud deployment
 
 ### 🧭 Enterprise Problem-Solving Studio
 - Evidence-led intake for the problem, desired outcome, impact, urgency, feasibility, deadline, and constraints
@@ -152,16 +174,18 @@ Selected labels and messaging are translated into English · Hindi · Sanskrit �
   ┌──────────────▼───────────────────────────────┐
   │            server.py (Python stdlib only)     │
   │  ┌─────────────────────────────────────────┐  │
-  │  │        SQLite3 Database (9 tables)       │  │
+  │  │       SQLite3 WAL Database (13 tables)   │  │
   │  │ users · sessions · OTP/email verification │  │
   │  │ payments · tasks · vault · contacts       │  │
+  │  │ realtime_records · realtime_events (CDC)  │  │
+  │  │ automation_workflows · automation_runs    │  │
   │  │ vector_tenants (optional vector isolation)│  │
   │  └─────────────────────────────────────────┘  │
-  │  11 REST endpoints (health, auth, tasks…)      │
+  │  REST + SSE (/api/v1/realtime/stream) + n8n  │
   └───────────────────────────────────────────────┘
 ```
 
-### Database Schema (9 Tables)
+### Database Schema (13 Tables)
 
 | Table | Purpose |
 |-------|---------|
@@ -174,6 +198,10 @@ Selected labels and messaging are translated into English · Hindi · Sanskrit �
 | `cloud_vault` | Uploaded file metadata |
 | `contact_messages` | Support tickets submitted by users |
 | `vector_tenants` | Stable per-account Qdrant tenant isolation IDs |
+| `realtime_records` | Real-time key/document store with version tracking (`UNIQUE(collection, record_key)`) |
+| `realtime_events` | Append-only Change Data Capture (CDC) event stream for SSE replay |
+| `automation_workflows` | n8n-compatible & free/paid automation workflow definitions |
+| `automation_runs` | Execution logs for manual triggers and inbound webhooks |
 
 ---
 
@@ -231,6 +259,14 @@ Base URL: `http://127.0.0.1:8000`
 | `GET/POST/DELETE` | `/api/v1/vault/*` | Optional | Vault metadata operations |
 | `POST` | `/api/v1/contact` | None | Submit support ticket |
 | `GET` | `/api/v1/db/stats` | None | Database counts and recent users |
+| `GET` | `/api/v1/realtime/stream` | None | Live SSE real-time DB change stream (`?since=`, `?once=1`) |
+| `GET` | `/api/v1/realtime/snapshot` | None | Real-time collections, records, and recent CDC events |
+| `POST` | `/api/v1/realtime/publish` | Optional | Upsert/delete real-time document and broadcast via SSE |
+| `GET` | `/api/v1/cloud/status` | None | Cloud Server runtime, DB WAL status, and adapters |
+| `POST` | `/api/v1/cloud/sync` | None | Sync cloud cluster regions & purge edge state |
+| `GET/POST/DELETE` | `/api/v1/automation/workflows` | None | Manage n8n-compatible & free/paid automation workflows |
+| `POST` | `/api/v1/automation/trigger` | None | Execute workflow & optionally dispatch outbound webhook |
+| `POST` | `/api/v1/automation/webhook/{id}` | None | Inbound webhook receiver for n8n, Make, Zapier, Activepieces |
 | `POST` | `/api/v1/enterprise/vectors/{upsert,search,delete}` | Token | Qdrant-backed account-scoped retrieval |
 
 See [docs/API.md](docs/API.md) for full request/response examples.
@@ -246,7 +282,10 @@ Starter Freemium (Free)
 ├── Globe browsing (read-only)
 └── Basic chat + mic + camera
 
-Task Pass ₹499 / $6 (demo reference only)
+Task Pass ₹799 / $9 (demo reference only)
+└── No payment verification or paid entitlement
+
+Chaitanya Pro ₹3,999 / $49 mo (demo reference only)
 └── No payment verification or paid entitlement
 
 Enterprise Light Pilot — proposed $1,000/month
@@ -416,8 +455,8 @@ python server.py --host 0.0.0.0 --port 8000
 # (Optional) Run behind Nginx/Apache reverse proxy for HTTPS
 ```
 
-### Cloudflare Workers / Serverless
-The frontend works as a pure static site. For server features, deploy `server.py` on any Python-capable host (Railway, Render, PythonAnywhere, etc.).
+### Cloud Server & Containers
+The frontend auto-detects `/api/v1/health` on any HTTP(S) host, so deploying `server.py` to a cloud host automatically connects the UI to the SQLite3 WAL + Real-Time SSE backend. Ready-to-use `Dockerfile`, `Procfile`, and `render.yaml` manifests are included for Docker, Railway, Render, Fly.io, and VPS deployments.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for detailed deployment guides.
 
@@ -458,10 +497,13 @@ Harshul Aggarwal is a passionate engineer with expertise across full-stack web d
 
 **Skills:** Python · JavaScript · React · Node.js · SQLite · LangGraph · D3.js · AI/ML · Cloud Architecture
 
-**Connect:**
+**Connect & Businesses:**
 - 🌐 [Official Site](https://sites.google.com/view/infinityaggarwalharshul/home)
 - 💻 [GitHub (156+ repos)](https://github.com/infinity-aggarwalharshul)
 - 🔗 [LinkedIn](https://in.linkedin.com/in/harshul-aggarwal-383729234)
+- 🏆 [CHAVPK Esports](https://chavpk-esports-app.pages.dev/)
+- 🎮 [The IAH Esports](https://the-iah-esports-app.pages.dev/)
+- 🚀 [CHAVPK Ventures](https://the-chitraharshavpk-ventures-pvt-ltd-website.pages.dev/) · [The IAH Creations](https://the-iah-creations.pages.dev/) · [The CHAVPK Sells](https://the-chitrasells-fashions-home-decor-goods.pages.dev/)
 - 📧 harshulaggarwal004@gmail.com
 
 ---

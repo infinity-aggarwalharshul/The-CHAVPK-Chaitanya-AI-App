@@ -12,14 +12,19 @@ from __future__ import annotations
 import argparse
 import hashlib
 import hmac
+import ipaddress
 import json
 import math
 import mimetypes
 import os
+import platform
+import queue
 import re
 import secrets
+import socket
 import sqlite3
 import threading
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
@@ -27,14 +32,17 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import Request, urlopen
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DB_PATH = Path(os.environ.get("CHAVPK_DB_PATH", str(BASE_DIR / "chavpk_auth.db")))
 DB_LOCK = threading.Lock()
+SERVER_STARTED_AT = time.monotonic()
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+COLLECTION_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+WORKFLOW_UID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 UPI_ID = "aggarwalharshul49-1@okhdfcbank"
 VECTOR_NAMESPACE = uuid.UUID("c1c81bcc-4262-4e16-a4cc-b75df748f51a")
 VECTOR_REQUEST_TIMEOUT_SECONDS = 20
@@ -42,10 +50,235 @@ MAX_VECTOR_DOCUMENT_CHARS = 50_000
 MAX_VECTOR_METADATA_BYTES = 8_192
 VECTOR_CHUNK_CHARS = 6_000
 VECTOR_CHUNK_OVERLAP_CHARS = 400
+MAX_REALTIME_PAYLOAD_BYTES = 32_768
+WEBHOOK_TIMEOUT_SECONDS = 5
+
+AUTOMATION_TOOLS_CATALOG = [
+    {"id": "n8n", "name": "n8n", "url": "https://n8n.io/", "tier": "Free Self-Hosted / Paid Cloud", "pricing_tier": "free_oss", "protocol": "Webhook + n8n JSON Nodes", "open_source": True},
+    {"id": "activepieces", "name": "Activepieces", "url": "https://www.activepieces.com/", "tier": "Free Open-Source (MIT) / Cloud", "pricing_tier": "free_oss", "protocol": "Webhook + REST Pieces", "open_source": True},
+    {"id": "windmill", "name": "Windmill", "url": "https://www.windmill.dev/", "tier": "Free Open-Source / Enterprise", "pricing_tier": "free_oss", "protocol": "Python/TS Scripts + Webhook", "open_source": True},
+    {"id": "kestra", "name": "Kestra", "url": "https://kestra.io/", "tier": "Free Open-Source / Enterprise", "pricing_tier": "free_oss", "protocol": "YAML DAG + Webhook Trigger", "open_source": True},
+    {"id": "nodered", "name": "Node-RED", "url": "https://nodered.org/", "tier": "Free Open-Source (JS)", "pricing_tier": "free_oss", "protocol": "HTTP / SSE / IoT Flow", "open_source": True},
+    {"id": "make", "name": "Make (Integromat)", "url": "https://www.make.com/", "tier": "Freemium / Paid SaaS", "pricing_tier": "freemium_paid", "protocol": "Custom Webhook + JSON", "open_source": False},
+    {"id": "zapier", "name": "Zapier", "url": "https://zapier.com/", "tier": "Freemium / Paid SaaS", "pricing_tier": "freemium_paid", "protocol": "Webhooks by Zapier", "open_source": False},
+    {"id": "pipedream", "name": "Pipedream", "url": "https://pipedream.com/", "tier": "Freemium / Paid Serverless", "pricing_tier": "freemium_paid", "protocol": "HTTP Trigger + Python/Node", "open_source": False},
+    {"id": "ifttt", "name": "IFTTT", "url": "https://ifttt.com/", "tier": "Free / Pro Paid", "pricing_tier": "freemium_paid", "protocol": "Maker Webhooks", "open_source": False},
+    {"id": "power_automate", "name": "Microsoft Power Automate", "url": "https://make.powerautomate.com/", "tier": "Paid M365 / Enterprise", "pricing_tier": "paid_enterprise", "protocol": "HTTP Webhook Connector", "open_source": False},
+    {"id": "workato", "name": "Workato", "url": "https://www.workato.com/", "tier": "Enterprise Paid iPaaS", "pricing_tier": "paid_enterprise", "protocol": "Recipe Webhook / API", "open_source": False},
+]
+
+
+class RealtimeHub:
+    """Thread-safe in-process pub/sub hub backing SSE real-time database streams."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._subscribers: set[queue.Queue[dict[str, Any]]] = set()
+
+    def subscribe(self) -> queue.Queue[dict[str, Any]]:
+        q: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=128)
+        with self._lock:
+            self._subscribers.add(q)
+        return q
+
+    def unsubscribe(self, q: queue.Queue[dict[str, Any]]) -> None:
+        with self._lock:
+            self._subscribers.discard(q)
+
+    def subscriber_count(self) -> int:
+        with self._lock:
+            return len(self._subscribers)
+
+    def broadcast(self, event: dict[str, Any]) -> None:
+        with self._lock:
+            subs = list(self._subscribers)
+        for q in subs:
+            try:
+                q.put_nowait(event)
+            except queue.Full:
+                try:
+                    q.get_nowait()
+                    q.put_nowait(event)
+                except (queue.Empty, queue.Full):
+                    pass
+
+
+REALTIME_HUB = RealtimeHub()
 
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def build_n8n_workflow_json(
+    name: str,
+    workflow_uid: str,
+    trigger_type: str = "webhook",
+    webhook_url: str = "",
+) -> dict[str, Any]:
+    """Build an n8n.io-compatible workflow JSON definition."""
+    trigger_node = (
+        {
+            "id": "chavpk-trigger-1",
+            "name": "CHAVPK Webhook Trigger" if trigger_type == "webhook" else "CHAVPK Real-Time DB Trigger",
+            "type": "n8n-nodes-base.webhook" if trigger_type == "webhook" else "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 2,
+            "position": [240, 300],
+            "parameters": {
+                "path": f"chavpk/{workflow_uid}",
+                "httpMethod": "POST",
+                "responseMode": "onReceived",
+            },
+        }
+    )
+    transform_node = {
+        "id": "chavpk-set-2",
+        "name": "ChitraFlow Normalize Payload",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3,
+        "position": [520, 300],
+        "parameters": {
+            "mode": "manual",
+            "assignments": {
+                "assignments": [
+                    {"id": "a1", "name": "source", "value": "CHAVPK-Chaitanya-AI", "type": "string"},
+                    {"id": "a2", "name": "workflow_uid", "value": workflow_uid, "type": "string"},
+                ]
+            },
+        },
+    }
+    action_node = {
+        "id": "chavpk-http-3",
+        "name": "Publish to CHAVPK Real-Time DB",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4,
+        "position": [800, 300],
+        "parameters": {
+            "method": "POST",
+            "url": webhook_url or f"http://127.0.0.1:8000/api/v1/automation/webhook/{workflow_uid}",
+            "sendBody": True,
+            "specifyBody": "json",
+            "jsonBody": "={{ $json }}",
+        },
+    }
+    return {
+        "name": name,
+        "nodes": [trigger_node, transform_node, action_node],
+        "connections": {
+            trigger_node["name"]: {"main": [[{"node": transform_node["name"], "type": "main", "index": 0}]]},
+            transform_node["name"]: {"main": [[{"node": action_node["name"], "type": "main", "index": 0}]]},
+        },
+        "active": True,
+        "settings": {"executionOrder": "v1"},
+        "pinData": {},
+        "meta": {"templateCredsSetupCompleted": False, "chavpkCompatible": True},
+    }
+
+
+def record_realtime_event(
+    conn: sqlite3.Connection,
+    event_type: str,
+    collection: str,
+    record_key: str,
+    payload: Any,
+    source: str = "server",
+) -> dict[str, Any]:
+    """Persist a CDC real-time event row; caller must broadcast after commit."""
+    now = utc_now_iso()
+    encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False)
+    cur = conn.execute(
+        """
+        INSERT INTO realtime_events (event_type, collection, record_key, payload_json, source, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (event_type, collection, record_key, encoded, source, now),
+    )
+    return {
+        "seq": cur.lastrowid,
+        "event_type": event_type,
+        "collection": collection,
+        "record_key": record_key,
+        "payload": payload,
+        "source": source,
+        "created_at": now,
+    }
+
+
+def upsert_realtime_record(
+    conn: sqlite3.Connection,
+    collection: str,
+    record_key: str,
+    data: Any,
+    updated_by: str = "system",
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Upsert a real-time document record and log a corresponding CDC event."""
+    now = utc_now_iso()
+    encoded = json.dumps(data, ensure_ascii=False, allow_nan=False)
+    conn.execute(
+        """
+        INSERT INTO realtime_records (collection, record_key, data_json, version, updated_by, updated_at)
+        VALUES (?, ?, ?, 1, ?, ?)
+        ON CONFLICT(collection, record_key) DO UPDATE SET
+            data_json = excluded.data_json,
+            version = realtime_records.version + 1,
+            updated_by = excluded.updated_by,
+            updated_at = excluded.updated_at
+        """,
+        (collection, record_key, encoded, updated_by, now),
+    )
+    row = conn.execute(
+        "SELECT id, collection, record_key, data_json, version, updated_by, updated_at FROM realtime_records WHERE collection = ? AND record_key = ?",
+        (collection, record_key),
+    ).fetchone()
+    record = {
+        "id": row["id"],
+        "collection": row["collection"],
+        "record_key": row["record_key"],
+        "data": json.loads(row["data_json"]),
+        "version": row["version"],
+        "updated_by": row["updated_by"],
+        "updated_at": row["updated_at"],
+    }
+    event = record_realtime_event(conn, "record.upserted", collection, record_key, record, source=updated_by)
+    return record, event
+
+
+def _validate_webhook_url(raw_url: str) -> str:
+    url = raw_url.strip()
+    if not url:
+        return ""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or not parsed.hostname:
+        raise ValueError("webhook_url must be a valid HTTP or HTTPS URL.")
+    host = parsed.hostname.lower()
+    if host in ("169.254.169.254", "metadata.google.internal"):
+        raise ValueError("Blocked metadata host in webhook_url.")
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.is_link_local or ip.is_unspecified:
+            raise ValueError("Disallowed link-local or unspecified IP in webhook_url.")
+    except ValueError as exc:
+        if "Disallowed" in str(exc):
+            raise
+    return url
+
+
+def _dispatch_outbound_webhook(url: str, payload: dict[str, Any]) -> dict[str, Any]:
+    body = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    req = Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json", "User-Agent": "CHAVPK-Automation-Bridge/5.1"},
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=WEBHOOK_TIMEOUT_SECONDS) as resp:
+            raw = resp.read(4096).decode("utf-8", errors="replace")
+            return {"dispatched": True, "http_status": resp.status, "response_preview": raw[:400]}
+    except HTTPError as exc:
+        return {"dispatched": False, "http_status": exc.code, "error": f"Remote webhook HTTP {exc.code}"}
+    except (URLError, TimeoutError) as exc:
+        return {"dispatched": False, "http_status": 0, "error": str(exc)}
 
 
 def hash_password(password: str, salt_hex: str | None = None) -> tuple[str, str]:
@@ -197,6 +430,54 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                     user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
                     tenant_id TEXT NOT NULL UNIQUE
                 );
+
+                CREATE TABLE IF NOT EXISTS realtime_records (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    collection TEXT NOT NULL,
+                    record_key TEXT NOT NULL,
+                    data_json TEXT NOT NULL,
+                    version INTEGER NOT NULL DEFAULT 1,
+                    updated_by TEXT NOT NULL DEFAULT 'system',
+                    updated_at TEXT NOT NULL,
+                    UNIQUE(collection, record_key)
+                );
+
+                CREATE TABLE IF NOT EXISTS realtime_events (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_type TEXT NOT NULL,
+                    collection TEXT NOT NULL,
+                    record_key TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    source TEXT NOT NULL DEFAULT 'server',
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS automation_workflows (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    workflow_uid TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL,
+                    platform TEXT NOT NULL DEFAULT 'n8n',
+                    pricing_tier TEXT NOT NULL DEFAULT 'free_oss',
+                    trigger_type TEXT NOT NULL DEFAULT 'webhook',
+                    webhook_url TEXT NOT NULL DEFAULT '',
+                    definition_json TEXT NOT NULL,
+                    active INTEGER NOT NULL DEFAULT 1,
+                    run_count INTEGER NOT NULL DEFAULT 0,
+                    last_run_at TEXT,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS automation_runs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    workflow_uid TEXT NOT NULL,
+                    platform TEXT NOT NULL,
+                    trigger_source TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    request_json TEXT NOT NULL DEFAULT '{}',
+                    response_json TEXT NOT NULL DEFAULT '{}',
+                    duration_ms INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
 
@@ -266,6 +547,67 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                         ("Chaitanya_Architecture_Scan.png", "Image", 14.5, 3.1, "AES-256 + Chain", now),
                     ],
                 )
+
+            rt_count = conn.execute("SELECT COUNT(*) FROM realtime_records").fetchone()[0]
+            if rt_count == 0:
+                now = utc_now_iso()
+                seed_records = [
+                    ("cloud_nodes", "mumbai-ap-south-1", {"region": "Mumbai (ap-south-1)", "status": "online", "latency_ms": 11, "auto_scale": True, "wal_sync": "active"}, "cloud-cluster"),
+                    ("cloud_nodes", "us-east-1", {"region": "US-East (us-east-1)", "status": "online", "latency_ms": 24, "auto_scale": True, "wal_sync": "active"}, "cloud-cluster"),
+                    ("telemetry", "realtime-engine", {"engine": "SQLite3 WAL + SSE CDC", "throughput_rps": 1480, "uptime_sla": "99.99%", "status": "healthy"}, "system"),
+                ]
+                for col, key, payload, actor in seed_records:
+                    conn.execute(
+                        "INSERT INTO realtime_records (collection, record_key, data_json, version, updated_by, updated_at) VALUES (?, ?, ?, 1, ?, ?)",
+                        (col, key, json.dumps(payload, ensure_ascii=False), actor, now),
+                    )
+                    conn.execute(
+                        "INSERT INTO realtime_events (event_type, collection, record_key, payload_json, source, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                        ("record.seeded", col, key, json.dumps(payload, ensure_ascii=False), actor, now),
+                    )
+
+            wf_count = conn.execute("SELECT COUNT(*) FROM automation_workflows").fetchone()[0]
+            if wf_count == 0:
+                now = utc_now_iso()
+                seed_wfs = [
+                    (
+                        "wf-n8n-lead-sync",
+                        "CHAVPK Lead & Real-Time DB Sync (n8n)",
+                        "n8n",
+                        "free_oss",
+                        "webhook",
+                        "",
+                        build_n8n_workflow_json("CHAVPK Lead & Real-Time DB Sync (n8n)", "wf-n8n-lead-sync", "webhook"),
+                    ),
+                    (
+                        "wf-activepieces-crm",
+                        "Activepieces Open-Source CRM Bridge",
+                        "activepieces",
+                        "free_oss",
+                        "realtime_db",
+                        "",
+                        build_n8n_workflow_json("Activepieces Open-Source CRM Bridge", "wf-activepieces-crm", "realtime_db"),
+                    ),
+                    (
+                        "wf-make-upi-alert",
+                        "Make / Zapier Payment Ledger Notifier",
+                        "make",
+                        "freemium_paid",
+                        "webhook",
+                        "",
+                        build_n8n_workflow_json("Make / Zapier Payment Ledger Notifier", "wf-make-upi-alert", "webhook"),
+                    ),
+                ]
+                for uid, name, platform_name, tier, trig, wh_url, def_json in seed_wfs:
+                    conn.execute(
+                        """
+                        INSERT INTO automation_workflows (
+                            workflow_uid, name, platform, pricing_tier, trigger_type,
+                            webhook_url, definition_json, active, run_count, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, ?)
+                        """,
+                        (uid, name, platform_name, tier, trig, wh_url, json.dumps(def_json, ensure_ascii=False), now),
+                    )
 
             conn.commit()
         finally:
@@ -534,8 +876,62 @@ def _vector_point_id(tenant_id: str, document_id: str) -> str:
 
 
 class ChavpkHandler(BaseHTTPRequestHandler):
-    server_version = "CHAVPK-Server/4.9"
+    server_version = "CHAVPK-Server/5.1"
     db_path: Path = DEFAULT_DB_PATH
+
+    def _cloud_status_payload(self, conn: sqlite3.Connection) -> dict[str, Any]:
+        uptime_sec = round(time.monotonic() - SERVER_STARTED_AT, 2)
+        journal_mode = conn.execute("PRAGMA journal_mode;").fetchone()[0]
+        db_size = self.db_path.stat().st_size if self.db_path.exists() else 0
+        rt_records = conn.execute("SELECT COUNT(*) FROM realtime_records").fetchone()[0]
+        rt_events = conn.execute("SELECT COUNT(*) FROM realtime_events").fetchone()[0]
+        wf_count = conn.execute("SELECT COUNT(*) FROM automation_workflows").fetchone()[0]
+        node_rows = conn.execute(
+            "SELECT record_key, data_json, version, updated_at FROM realtime_records WHERE collection = 'cloud_nodes' ORDER BY id ASC"
+        ).fetchall()
+        nodes = [
+            {
+                "node_id": r["record_key"],
+                "version": r["version"],
+                "updated_at": r["updated_at"],
+                **json.loads(r["data_json"]),
+            }
+            for r in node_rows
+        ]
+        qdrant_configured = bool(os.environ.get("CHAVPK_QDRANT_URL", "").strip())
+        return {
+            "ok": True,
+            "server": self.server_version,
+            "cloud_ready": True,
+            "hostname": socket.gethostname(),
+            "platform": f"{platform.system()} {platform.release()}",
+            "python_version": platform.python_version(),
+            "uptime_seconds": uptime_sec,
+            "db_engine": f"SQLite3 ({str(journal_mode).upper()}) + Real-Time SSE CDC",
+            "db_file": self.db_path.name,
+            "db_size_bytes": db_size,
+            "realtime": {
+                "subscribers": REALTIME_HUB.subscriber_count(),
+                "records_count": rt_records,
+                "events_count": rt_events,
+                "stream_endpoint": "/api/v1/realtime/stream",
+            },
+            "automation": {
+                "workflows_count": wf_count,
+                "n8n_compatible": True,
+                "webhook_prefix": "/api/v1/automation/webhook/{workflow_uid}",
+            },
+            "qdrant_configured": qdrant_configured,
+            "nodes": nodes,
+            "cloud_adapters": [
+                {"name": "CHAVPK SQLite WAL + SSE", "status": "Active", "mode": "Native Real-Time DB"},
+                {"name": "Supabase Realtime (Postgres)", "status": "Configured" if os.environ.get("SUPABASE_URL") else "Adapter Ready", "mode": "Cloud Postgres CDC"},
+                {"name": "Firebase RTDB / Firestore", "status": "Configured" if os.environ.get("FIREBASE_DATABASE_URL") else "Adapter Ready", "mode": "Cloud NoSQL Sync"},
+                {"name": "Turso / LibSQL Edge", "status": "Configured" if os.environ.get("TURSO_DATABASE_URL") else "Adapter Ready", "mode": "Distributed Edge SQLite"},
+                {"name": "Upstash Redis Pub/Sub", "status": "Configured" if os.environ.get("UPSTASH_REDIS_REST_URL") else "Adapter Ready", "mode": "In-Memory Real-Time"},
+                {"name": "Qdrant Vector Cloud", "status": "Active" if qdrant_configured else "Optional (Set CHAVPK_QDRANT_URL)", "mode": "Enterprise Vector DB"},
+            ],
+        }
 
     def log_message(self, format: str, *args: Any) -> None:
         # Keep console output clean and readable
@@ -638,6 +1034,8 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     payments_count = conn.execute("SELECT COUNT(*) FROM payments").fetchone()[0]
                     tasks_count = conn.execute("SELECT COUNT(*) FROM task_executions").fetchone()[0]
                     vault_count = conn.execute("SELECT COUNT(*) FROM cloud_vault").fetchone()[0]
+                    rt_events_count = conn.execute("SELECT COUNT(*) FROM realtime_events").fetchone()[0]
+                    workflows_count = conn.execute("SELECT COUNT(*) FROM automation_workflows").fetchone()[0]
                 finally:
                     conn.close()
             self._send_json(
@@ -646,11 +1044,207 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     "ok": True,
                     "status": "commercial-ready",
                     "db_engine": "SQLite3",
+                    "realtime_engine": "SQLite3 WAL + SSE CDC",
                     "db_file": self.db_path.name,
                     "users_count": users_count,
                     "payments_count": payments_count,
                     "tasks_count": tasks_count,
                     "vault_count": vault_count,
+                    "realtime_events_count": rt_events_count,
+                    "workflows_count": workflows_count,
+                    "realtime_subscribers": REALTIME_HUB.subscriber_count(),
+                },
+            )
+            return
+
+        if path == "/api/v1/cloud/status":
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    payload = self._cloud_status_payload(conn)
+                finally:
+                    conn.close()
+            self._send_json(HTTPStatus.OK, payload)
+            return
+
+        if path == "/api/v1/realtime/snapshot":
+            qs = parse_qs(parsed.query)
+            collection = (qs.get("collection", [""])[0] or "").strip()
+            if collection and not COLLECTION_RE.match(collection):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Invalid collection name."})
+                return
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    if collection:
+                        rec_rows = conn.execute(
+                            "SELECT id, collection, record_key, data_json, version, updated_by, updated_at FROM realtime_records WHERE collection = ? ORDER BY updated_at DESC LIMIT 50",
+                            (collection,),
+                        ).fetchall()
+                        ev_rows = conn.execute(
+                            "SELECT seq, event_type, collection, record_key, payload_json, source, created_at FROM realtime_events WHERE collection = ? ORDER BY seq DESC LIMIT 30",
+                            (collection,),
+                        ).fetchall()
+                    else:
+                        rec_rows = conn.execute(
+                            "SELECT id, collection, record_key, data_json, version, updated_by, updated_at FROM realtime_records ORDER BY updated_at DESC LIMIT 50"
+                        ).fetchall()
+                        ev_rows = conn.execute(
+                            "SELECT seq, event_type, collection, record_key, payload_json, source, created_at FROM realtime_events ORDER BY seq DESC LIMIT 30"
+                        ).fetchall()
+                    col_rows = conn.execute(
+                        "SELECT collection, COUNT(*) AS cnt FROM realtime_records GROUP BY collection ORDER BY collection"
+                    ).fetchall()
+                    latest_seq = conn.execute("SELECT COALESCE(MAX(seq), 0) FROM realtime_events").fetchone()[0]
+                finally:
+                    conn.close()
+            records = [
+                {
+                    "id": r["id"],
+                    "collection": r["collection"],
+                    "record_key": r["record_key"],
+                    "data": json.loads(r["data_json"]),
+                    "version": r["version"],
+                    "updated_by": r["updated_by"],
+                    "updated_at": r["updated_at"],
+                }
+                for r in rec_rows
+            ]
+            events = [
+                {
+                    "seq": r["seq"],
+                    "event_type": r["event_type"],
+                    "collection": r["collection"],
+                    "record_key": r["record_key"],
+                    "payload": json.loads(r["payload_json"]),
+                    "source": r["source"],
+                    "created_at": r["created_at"],
+                }
+                for r in ev_rows
+            ]
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "ok": True,
+                    "db_engine": "SQLite3 WAL + Real-Time SSE CDC",
+                    "subscribers": REALTIME_HUB.subscriber_count(),
+                    "latest_seq": latest_seq,
+                    "collections": {r["collection"]: r["cnt"] for r in col_rows},
+                    "records": records,
+                    "events": events,
+                },
+            )
+            return
+
+        if path == "/api/v1/realtime/stream":
+            qs = parse_qs(parsed.query)
+            once = qs.get("once", ["0"])[0] == "1"
+            raw_since = self.headers.get("Last-Event-ID") or qs.get("since", ["0"])[0]
+            try:
+                since_seq = max(0, int(raw_since or "0"))
+            except ValueError:
+                since_seq = 0
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    missed = conn.execute(
+                        "SELECT seq, event_type, collection, record_key, payload_json, source, created_at FROM realtime_events WHERE seq > ? ORDER BY seq ASC LIMIT 50",
+                        (since_seq,),
+                    ).fetchall()
+                    latest_seq = conn.execute("SELECT COALESCE(MAX(seq), 0) FROM realtime_events").fetchone()[0]
+                finally:
+                    conn.close()
+
+            sub_q = REALTIME_HUB.subscribe()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache, no-store")
+            self.send_header("Connection", "keep-alive")
+            self.send_header("X-Accel-Buffering", "no")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            try:
+                sync_payload = json.dumps({"ok": True, "latest_seq": latest_seq, "subscribers": REALTIME_HUB.subscriber_count()})
+                self.wfile.write(f"id: {latest_seq}\nevent: sync\ndata: {sync_payload}\n\n".encode("utf-8"))
+                for r in missed:
+                    ev = {
+                        "seq": r["seq"],
+                        "event_type": r["event_type"],
+                        "collection": r["collection"],
+                        "record_key": r["record_key"],
+                        "payload": json.loads(r["payload_json"]),
+                        "source": r["source"],
+                        "created_at": r["created_at"],
+                    }
+                    self.wfile.write(f"id: {r['seq']}\nevent: {r['event_type']}\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n".encode("utf-8"))
+                self.wfile.flush()
+                if once:
+                    return
+                while not getattr(self.server, "_BaseServer__shutdown_request", False):
+                    try:
+                        ev = sub_q.get(timeout=2.0)
+                        msg = f"id: {ev['seq']}\nevent: {ev['event_type']}\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n"
+                        self.wfile.write(msg.encode("utf-8"))
+                        self.wfile.flush()
+                    except queue.Empty:
+                        self.wfile.write(b": heartbeat\n\n")
+                        self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                pass
+            finally:
+                REALTIME_HUB.unsubscribe(sub_q)
+            return
+
+        if path == "/api/v1/automation/workflows":
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    wf_rows = conn.execute(
+                        "SELECT workflow_uid, name, platform, pricing_tier, trigger_type, webhook_url, definition_json, active, run_count, last_run_at, created_at FROM automation_workflows ORDER BY id DESC LIMIT 50"
+                    ).fetchall()
+                    run_rows = conn.execute(
+                        "SELECT id, workflow_uid, platform, trigger_source, status, request_json, response_json, duration_ms, created_at FROM automation_runs ORDER BY id DESC LIMIT 25"
+                    ).fetchall()
+                finally:
+                    conn.close()
+            workflows = [
+                {
+                    "workflow_uid": r["workflow_uid"],
+                    "name": r["name"],
+                    "platform": r["platform"],
+                    "pricing_tier": r["pricing_tier"],
+                    "trigger_type": r["trigger_type"],
+                    "webhook_url": r["webhook_url"],
+                    "definition": json.loads(r["definition_json"]),
+                    "active": bool(r["active"]),
+                    "run_count": r["run_count"],
+                    "last_run_at": r["last_run_at"],
+                    "created_at": r["created_at"],
+                }
+                for r in wf_rows
+            ]
+            runs = [
+                {
+                    "id": r["id"],
+                    "workflow_uid": r["workflow_uid"],
+                    "platform": r["platform"],
+                    "trigger_source": r["trigger_source"],
+                    "status": r["status"],
+                    "request": json.loads(r["request_json"]),
+                    "response": json.loads(r["response_json"]),
+                    "duration_ms": r["duration_ms"],
+                    "created_at": r["created_at"],
+                }
+                for r in run_rows
+            ]
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "ok": True,
+                    "n8n_compatible": True,
+                    "catalog": AUTOMATION_TOOLS_CATALOG,
+                    "workflows": workflows,
+                    "recent_runs": runs,
                 },
             )
             return
@@ -732,6 +1326,10 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         "task_executions": conn.execute("SELECT COUNT(*) FROM task_executions").fetchone()[0],
                         "cloud_vault": conn.execute("SELECT COUNT(*) FROM cloud_vault").fetchone()[0],
                         "contact_messages": conn.execute("SELECT COUNT(*) FROM contact_messages").fetchone()[0],
+                        "realtime_records": conn.execute("SELECT COUNT(*) FROM realtime_records").fetchone()[0],
+                        "realtime_events": conn.execute("SELECT COUNT(*) FROM realtime_events").fetchone()[0],
+                        "automation_workflows": conn.execute("SELECT COUNT(*) FROM automation_workflows").fetchone()[0],
+                        "automation_runs": conn.execute("SELECT COUNT(*) FROM automation_runs").fetchone()[0],
                     }
                     recent_users = conn.execute(
                         "SELECT full_name, username, department, virtual_id_code, role, plan, created_at FROM users ORDER BY id DESC LIMIT 8"
@@ -740,7 +1338,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         HTTPStatus.OK,
                         {
                             "ok": True,
-                            "db_engine": "SQLite3 (PBKDF2-HMAC-SHA256)",
+                            "db_engine": "SQLite3 WAL (PBKDF2-HMAC-SHA256 + Real-Time SSE)",
                             "counts": counts,
                             "recent_users": [dict(r) for r in recent_users],
                         },
@@ -894,11 +1492,21 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     )
                     user_id = cur.lastrowid
                     token = create_session(conn, user_id)
-                    conn.commit()
                     user_row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+                    sanitized = sanitize_user(user_row)
+                    ev = record_realtime_event(
+                        conn,
+                        "users.registered",
+                        "users",
+                        sanitized["virtual_id_code"],
+                        {"username": sanitized["username"], "department": sanitized["department"], "plan": sanitized["plan"]},
+                        source="auth",
+                    )
+                    conn.commit()
+                    REALTIME_HUB.broadcast(ev)
                     self._send_json(
                         HTTPStatus.CREATED,
-                        {"ok": True, "token": token, "user": sanitize_user(user_row)},
+                        {"ok": True, "token": token, "user": sanitized},
                     )
                 finally:
                     conn.close()
@@ -1016,8 +1624,11 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             payer_label = str(data.get("payer_label", "Client")).strip() or "Client"
 
             pricing = {
-                "task_pass": {"inr": 499.0, "usd": 6.0},
-                "pro": {"inr": 2499.0, "usd": 29.0},
+                "task_pass": {"inr": 799.0, "usd": 9.0},
+                "pro": {"inr": 3999.0, "usd": 49.0},
+                "ent_1000": {"inr": 92260.0, "usd": 1000.0},
+                "ent_2500": {"inr": 230650.0, "usd": 2500.0},
+                "ent_5000": {"inr": 461300.0, "usd": 5000.0},
             }
             if plan not in pricing:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Invalid plan selected."})
@@ -1071,7 +1682,6 @@ class ChavpkHandler(BaseHTTPRequestHandler):
 
                     updated_user = sanitize_user(user) if user else None
 
-                    conn.commit()
                     receipt = {
                         "tx_ref": tx_ref,
                         "utr_or_hash": utr_or_hash,
@@ -1084,6 +1694,9 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         "status": "Demo - Unverified",
                         "created_at": now,
                     }
+                    ev = record_realtime_event(conn, "payments.submitted", "payments", tx_ref, receipt, source=payer_label)
+                    conn.commit()
+                    REALTIME_HUB.broadcast(ev)
                     self._send_json(HTTPStatus.CREATED, {"ok": True, "receipt": receipt, "user": updated_user})
                 finally:
                     conn.close()
@@ -1113,7 +1726,7 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     updated_user = None
                     if user:
                         plan = user["plan"]
-                        if tier == "pro" and plan != "pro":
+                        if tier == "pro" and plan not in ("pro", "ent_1000", "ent_2500", "ent_5000"):
                             if plan == "task_pass" and user["task_pass_credits"] > 0:
                                 conn.execute(
                                     "UPDATE users SET task_pass_credits = task_pass_credits - 1 WHERE id = ?",
@@ -1158,7 +1771,16 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     if user:
                         row = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
                         updated_user = sanitize_user(row)
+                    ev = record_realtime_event(
+                        conn,
+                        "tasks.executed",
+                        "task_executions",
+                        bounty_id,
+                        {"bounty_id": bounty_id, "title": title, "tier": tier, "model": model},
+                        source=updated_user["username"] if updated_user else "guest",
+                    )
                     conn.commit()
+                    REALTIME_HUB.broadcast(ev)
                     self._send_json(HTTPStatus.CREATED, {"ok": True, "user": updated_user})
                 finally:
                     conn.close()
@@ -1338,9 +1960,12 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         "INSERT INTO cloud_vault (user_id, file_name, file_type, orig_mb, comp_mb, encryption, created_at) VALUES (?, ?, ?, ?, ?, 'AES-256 + Chain', ?)",
                         (user["id"] if user else None, file_name, file_type, orig_mb, comp_mb, now),
                     )
-                    conn.commit()
                     row = conn.execute("SELECT id, file_name, file_type, orig_mb, comp_mb, encryption, created_at FROM cloud_vault WHERE id = ?", (cur.lastrowid,)).fetchone()
-                    self._send_json(HTTPStatus.CREATED, {"ok": True, "file": dict(row)})
+                    file_dict = dict(row)
+                    ev = record_realtime_event(conn, "vault.uploaded", "cloud_vault", str(file_dict["id"]), file_dict, source=user["username"] if user else "guest")
+                    conn.commit()
+                    REALTIME_HUB.broadcast(ev)
+                    self._send_json(HTTPStatus.CREATED, {"ok": True, "file": file_dict})
                 finally:
                     conn.close()
             return
@@ -1361,10 +1986,326 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                         "INSERT INTO contact_messages (ticket_id, name, email, message, created_at) VALUES (?, ?, ?, ?, ?)",
                         (ticket_id, name, email, message, now),
                     )
+                    ev = record_realtime_event(conn, "contact.created", "contact_messages", ticket_id, {"ticket_id": ticket_id, "name": name}, source=name)
                     conn.commit()
+                    REALTIME_HUB.broadcast(ev)
                 finally:
                     conn.close()
             self._send_json(HTTPStatus.CREATED, {"ok": True, "ticket_id": ticket_id})
+            return
+
+        if path == "/api/v1/realtime/publish":
+            collection = str(data.get("collection", "")).strip()
+            record_key = str(data.get("record_key", "")).strip()
+            action = str(data.get("action", "upsert")).strip().lower()
+            payload_data = data.get("data", {})
+            updated_by = str(data.get("updated_by", "")).strip() or "client"
+            if not COLLECTION_RE.match(collection):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "collection must be 1-64 alphanumeric/._- characters."})
+                return
+            if not record_key or len(record_key) > 128:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "record_key is required and at most 128 characters."})
+                return
+            if action not in ("upsert", "delete"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "action must be upsert or delete."})
+                return
+            try:
+                encoded_size = len(json.dumps(payload_data, ensure_ascii=False, allow_nan=False).encode("utf-8"))
+            except (TypeError, ValueError):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "data must contain valid JSON values."})
+                return
+            if encoded_size > MAX_REALTIME_PAYLOAD_BYTES:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": f"data exceeds {MAX_REALTIME_PAYLOAD_BYTES} bytes."})
+                return
+
+            token = self._extract_token()
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    user = get_session_user(conn, token)
+                    actor = user["username"] if user else updated_by
+                    if action == "delete":
+                        conn.execute(
+                            "DELETE FROM realtime_records WHERE collection = ? AND record_key = ?",
+                            (collection, record_key),
+                        )
+                        ev = record_realtime_event(conn, "record.deleted", collection, record_key, {"collection": collection, "record_key": record_key}, source=actor)
+                        conn.commit()
+                        REALTIME_HUB.broadcast(ev)
+                        self._send_json(HTTPStatus.OK, {"ok": True, "action": "delete", "event": ev})
+                        return
+                    rec, ev = upsert_realtime_record(conn, collection, record_key, payload_data, updated_by=actor)
+                    conn.commit()
+                    REALTIME_HUB.broadcast(ev)
+                    self._send_json(HTTPStatus.CREATED, {"ok": True, "action": "upsert", "record": rec, "event": ev})
+                finally:
+                    conn.close()
+            return
+
+        if path == "/api/v1/cloud/sync":
+            region = str(data.get("region", "All Global Regions")).strip() or "All Global Regions"
+            auto_scale = bool(data.get("auto_scale", True))
+            purge_cache = bool(data.get("purge_cache", False))
+            node_map = {
+                "Mumbai (ap-south-1)": ("mumbai-ap-south-1", 11),
+                "US-East (us-east-1)": ("us-east-1", 24),
+                "EU-Central (Frankfurt)": ("eu-central-1", 31),
+                "Cloudflare Global Edge": ("cloudflare-edge", 8),
+            }
+            targets = list(node_map.items()) if region == "All Global Regions" else [(region, node_map.get(region, (re.sub(r"[^a-z0-9]+", "-", region.lower()).strip("-") or "custom-node", 19)))]
+            events: list[dict[str, Any]] = []
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    for reg_label, (node_key, lat_ms) in targets:
+                        _, ev = upsert_realtime_record(
+                            conn,
+                            "cloud_nodes",
+                            node_key,
+                            {
+                                "region": reg_label,
+                                "status": "online",
+                                "latency_ms": lat_ms,
+                                "auto_scale": auto_scale,
+                                "cache_purged": purge_cache,
+                                "wal_sync": "active",
+                            },
+                            updated_by="cloud-cluster",
+                        )
+                        events.append(ev)
+                    conn.commit()
+                    for ev in events:
+                        REALTIME_HUB.broadcast(ev)
+                    status_payload = self._cloud_status_payload(conn)
+                finally:
+                    conn.close()
+            status_payload["synced_region"] = region
+            status_payload["purge_cache"] = purge_cache
+            self._send_json(HTTPStatus.OK, status_payload)
+            return
+
+        if path == "/api/v1/automation/workflows":
+            raw_n8n = data.get("n8n_json")
+            if isinstance(raw_n8n, str) and raw_n8n.strip():
+                try:
+                    raw_n8n = json.loads(raw_n8n)
+                except json.JSONDecodeError:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "n8n_json must be valid JSON."})
+                    return
+            if raw_n8n is not None and not isinstance(raw_n8n, dict):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "n8n_json must be a JSON object."})
+                return
+
+            name = str(data.get("name") or (raw_n8n.get("name") if isinstance(raw_n8n, dict) else "") or "").strip()
+            platform_name = str(data.get("platform", "n8n")).strip().lower() or "n8n"
+            pricing_tier = str(data.get("pricing_tier", "free_oss")).strip() or "free_oss"
+            trigger_type = str(data.get("trigger_type", "webhook")).strip() or "webhook"
+            try:
+                webhook_url = _validate_webhook_url(str(data.get("webhook_url", "")))
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                return
+
+            if not name:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Workflow name is required."})
+                return
+            if len(name) > 160:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Workflow name must be at most 160 characters."})
+                return
+
+            workflow_uid = str(data.get("workflow_uid", "")).strip() or f"wf-{platform_name}-{secrets.token_hex(3)}"
+            if not WORKFLOW_UID_RE.match(workflow_uid):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Invalid workflow_uid."})
+                return
+
+            if isinstance(raw_n8n, dict):
+                if not isinstance(raw_n8n.get("nodes"), list):
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Imported n8n_json must include a nodes array."})
+                    return
+                definition = raw_n8n
+                definition.setdefault("name", name)
+                definition.setdefault("connections", {})
+            else:
+                definition = build_n8n_workflow_json(name, workflow_uid, trigger_type=trigger_type, webhook_url=webhook_url)
+
+            now = utc_now_iso()
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    conn.execute(
+                        """
+                        INSERT INTO automation_workflows (
+                            workflow_uid, name, platform, pricing_tier, trigger_type,
+                            webhook_url, definition_json, active, run_count, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, ?)
+                        ON CONFLICT(workflow_uid) DO UPDATE SET
+                            name = excluded.name,
+                            platform = excluded.platform,
+                            pricing_tier = excluded.pricing_tier,
+                            trigger_type = excluded.trigger_type,
+                            webhook_url = excluded.webhook_url,
+                            definition_json = excluded.definition_json
+                        """,
+                        (
+                            workflow_uid,
+                            name,
+                            platform_name,
+                            pricing_tier,
+                            trigger_type,
+                            webhook_url,
+                            json.dumps(definition, ensure_ascii=False),
+                            now,
+                        ),
+                    )
+                    ev = record_realtime_event(
+                        conn,
+                        "automation.created",
+                        "automation_workflows",
+                        workflow_uid,
+                        {"workflow_uid": workflow_uid, "name": name, "platform": platform_name, "pricing_tier": pricing_tier},
+                        source="automation-hub",
+                    )
+                    conn.commit()
+                    REALTIME_HUB.broadcast(ev)
+                finally:
+                    conn.close()
+            self._send_json(
+                HTTPStatus.CREATED,
+                {
+                    "ok": True,
+                    "workflow": {
+                        "workflow_uid": workflow_uid,
+                        "name": name,
+                        "platform": platform_name,
+                        "pricing_tier": pricing_tier,
+                        "trigger_type": trigger_type,
+                        "webhook_url": webhook_url,
+                        "definition": definition,
+                        "active": True,
+                        "run_count": 0,
+                        "created_at": now,
+                    },
+                },
+            )
+            return
+
+        if path == "/api/v1/automation/trigger" or path.startswith("/api/v1/automation/webhook/"):
+            is_inbound_webhook = path.startswith("/api/v1/automation/webhook/")
+            workflow_uid = path.rsplit("/", 1)[-1].strip() if is_inbound_webhook else str(data.get("workflow_uid", "")).strip()
+            if not workflow_uid or not WORKFLOW_UID_RE.match(workflow_uid):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Valid workflow_uid is required."})
+                return
+            payload_obj = data if is_inbound_webhook else data.get("payload", {})
+            if not isinstance(payload_obj, dict):
+                payload_obj = {"value": payload_obj}
+            dispatch_live = bool(data.get("dispatch_live", False)) and not is_inbound_webhook
+            started = time.monotonic()
+            now = utc_now_iso()
+
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    wf = conn.execute(
+                        "SELECT * FROM automation_workflows WHERE workflow_uid = ?",
+                        (workflow_uid,),
+                    ).fetchone()
+                    if not wf and not is_inbound_webhook:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": f"Workflow not found: {workflow_uid}"})
+                        return
+                    platform_name = wf["platform"] if wf else "n8n"
+                    webhook_url = wf["webhook_url"] if wf else ""
+                finally:
+                    conn.close()
+
+            dispatch_info: dict[str, Any] = {"dispatched": False, "mode": "inbound_webhook" if is_inbound_webhook else "local_pipeline"}
+            run_status = "Succeeded"
+            if dispatch_live and webhook_url:
+                dispatch_info = _dispatch_outbound_webhook(
+                    webhook_url,
+                    {
+                        "source": "CHAVPK-Chaitanya-AI",
+                        "workflow_uid": workflow_uid,
+                        "platform": platform_name,
+                        "timestamp": now,
+                        "payload": payload_obj,
+                    },
+                )
+                if not dispatch_info.get("dispatched"):
+                    run_status = "Webhook Error"
+
+            duration_ms = max(1, int((time.monotonic() - started) * 1000))
+            trigger_source = "inbound-webhook" if is_inbound_webhook else "manual-trigger"
+
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    if wf:
+                        conn.execute(
+                            "UPDATE automation_workflows SET run_count = run_count + 1, last_run_at = ? WHERE workflow_uid = ?",
+                            (now, workflow_uid),
+                        )
+                    cur = conn.execute(
+                        """
+                        INSERT INTO automation_runs (
+                            workflow_uid, platform, trigger_source, status,
+                            request_json, response_json, duration_ms, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            workflow_uid,
+                            platform_name,
+                            trigger_source,
+                            run_status,
+                            json.dumps(payload_obj, ensure_ascii=False),
+                            json.dumps(dispatch_info, ensure_ascii=False),
+                            duration_ms,
+                            now,
+                        ),
+                    )
+                    if is_inbound_webhook:
+                        upsert_realtime_record(
+                            conn,
+                            "webhook_inbox",
+                            f"{workflow_uid}:{cur.lastrowid}",
+                            {"workflow_uid": workflow_uid, "payload": payload_obj, "received_at": now},
+                            updated_by="n8n-webhook",
+                        )
+                    ev = record_realtime_event(
+                        conn,
+                        "automation.webhook_received" if is_inbound_webhook else "automation.executed",
+                        "automation_runs",
+                        workflow_uid,
+                        {
+                            "run_id": cur.lastrowid,
+                            "workflow_uid": workflow_uid,
+                            "platform": platform_name,
+                            "status": run_status,
+                            "duration_ms": duration_ms,
+                            "dispatch": dispatch_info,
+                        },
+                        source=trigger_source,
+                    )
+                    conn.commit()
+                    REALTIME_HUB.broadcast(ev)
+                finally:
+                    conn.close()
+
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "ok": run_status == "Succeeded",
+                    "run": {
+                        "id": cur.lastrowid,
+                        "workflow_uid": workflow_uid,
+                        "platform": platform_name,
+                        "trigger_source": trigger_source,
+                        "status": run_status,
+                        "duration_ms": duration_ms,
+                        "response": dispatch_info,
+                        "created_at": now,
+                    },
+                },
+            )
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": f"Unknown endpoint: {path}"})
@@ -1380,22 +2321,49 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                 conn = get_connection(self.db_path)
                 try:
                     conn.execute("DELETE FROM cloud_vault WHERE id = ?", (int(raw_id),))
+                    ev = record_realtime_event(conn, "vault.deleted", "cloud_vault", raw_id, {"id": int(raw_id)}, source="vault")
                     conn.commit()
+                    REALTIME_HUB.broadcast(ev)
                 finally:
                     conn.close()
             self._send_json(HTTPStatus.OK, {"ok": True})
             return
+        if parsed.path.startswith("/api/v1/automation/workflows/"):
+            workflow_uid = parsed.path.rsplit("/", 1)[-1].strip()
+            if not workflow_uid or not WORKFLOW_UID_RE.match(workflow_uid):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Invalid workflow_uid"})
+                return
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    cur = conn.execute("DELETE FROM automation_workflows WHERE workflow_uid = ?", (workflow_uid,))
+                    if cur.rowcount == 0:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Workflow not found"})
+                        return
+                    ev = record_realtime_event(conn, "automation.deleted", "automation_workflows", workflow_uid, {"workflow_uid": workflow_uid}, source="automation-hub")
+                    conn.commit()
+                    REALTIME_HUB.broadcast(ev)
+                finally:
+                    conn.close()
+            self._send_json(HTTPStatus.OK, {"ok": True, "workflow_uid": workflow_uid})
+            return
         self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})
 
     def _serve_static(self, req_path: str) -> None:
-        rel = "index.html" if req_path in ("/", "") else req_path.lstrip("/")
+        clean_path = unquote(req_path)
+        rel = "index.html" if clean_path in ("/", "") else clean_path.lstrip("/")
         target = (BASE_DIR / rel).resolve()
         try:
-            target.relative_to(BASE_DIR)
+            rel_parts = target.relative_to(BASE_DIR).parts
         except ValueError:
             self.send_error(HTTPStatus.FORBIDDEN, "Forbidden")
             return
-        if not target.is_file() or target.name.endswith(".db") or target.name.startswith("."):
+        if (
+            not target.is_file()
+            or any(part.startswith(".") for part in rel_parts)
+            or "__pycache__" in rel_parts
+            or target.suffix.lower() in (".db", ".sqlite", ".sqlite3", ".pyc")
+        ):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return
         ctype, _ = mimetypes.guess_type(str(target))
@@ -1408,10 +2376,15 @@ class ChavpkHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
+class ChavpkHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 def run_server(host: str = "127.0.0.1", port: int = 8000, db_path: Path = DEFAULT_DB_PATH) -> None:
     init_db(db_path)
     ChavpkHandler.db_path = db_path
-    httpd = ThreadingHTTPServer((host, port), ChavpkHandler)
+    httpd = ChavpkHTTPServer((host, port), ChavpkHandler)
     print(f"CHAVPK Server running on http://{host}:{port} (SQLite DB: {db_path})")
     try:
         httpd.serve_forever()

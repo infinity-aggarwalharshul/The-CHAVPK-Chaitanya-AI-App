@@ -21,6 +21,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="problem_solver.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -43,7 +44,9 @@
         "https://www.instagram.com/chavpkchataniya?jplx=cnI1cDR0MzBwa3h0",
         "https://x.com/CHAVPKChaitanya",
         "https://www.facebook.com/share/19rWJbZmbW/",
-        "https://whatsapp.com/channel/0029Vb9CSg57tkjAytW1O43p"
+        "https://whatsapp.com/channel/0029Vb9CSg57tkjAytW1O43p",
+        "https://chavpk-esports-app.pages.dev/",
+        "https://the-iah-esports-app.pages.dev/"
       ]
     }
   }
@@ -249,6 +252,10 @@
           <span>Auth Database</span>
           <span id="drawerDbStatus" class="text-emerald-300 font-mono">Connecting...</span>
         </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-300">
+          <span>Real-Time Sync</span>
+          <span id="drawerRealtimeStatus" class="text-cyan-300 font-mono">Connecting...</span>
+        </div>
       </div>
 
       <div class="text-[10px] uppercase tracking-wider text-amber-400/90 font-bold px-2 pt-2">Pro Suite (AI Workbenches)</div>
@@ -293,9 +300,19 @@
         <div><div class="text-xs font-semibold text-white">Enterprise Access &amp; 10T SQL</div><div class="text-[11px] text-slate-400">Live SQL Query Engine &amp; Quantum</div></div>
       </button>
 
-      <button type="button" onclick="openDrawerModule('enterprise')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+      <button type="button" onclick="openDrawerModule('cloudserver')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="server" class="w-4 h-4"></i></div>
         <div><div class="text-xs font-semibold text-white">Cloud Server &amp; 10T SQL Cluster</div><div class="text-[11px] text-slate-400">Mumbai, US-East, EU &amp; Edge Auto-Scale</div></div>
+      </button>
+
+      <button type="button" onclick="openDrawerModule('realtimedb')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="activity" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Real-Time Database &amp; SSE Sync</div><div class="text-[11px] text-slate-400">Live WAL + SSE Stream, Supabase &amp; Firebase</div></div>
+      </button>
+
+      <button type="button" onclick="openDrawerModule('automation')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-orange-500/20 text-orange-300"><i data-lucide="workflow" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">n8n &amp; Automation Hub</div><div class="text-[11px] text-slate-400">n8n.io, Activepieces, Make, Zapier &amp; Hooks</div></div>
       </button>
 
       <button type="button" onclick="openDrawerModule('localmachine')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -462,12 +479,16 @@
       <!-- Real-Time Analytics & Capabilities -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 glass-card rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 class="font-display font-bold text-base text-white">Real-Time Enterprise Analytics &amp; Agent Throughput</h3>
-              <p class="text-xs text-slate-400">Live LangGraph task completions &amp; global client demand</p>
+              <p class="text-xs text-slate-400">Live LangGraph task completions, Real-Time DB events &amp; n8n workflow triggers</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-[11px] font-semibold">Live Telemetry</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openDrawerModule('realtimedb')" id="homeRealtimeBadge" class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px] font-semibold hover:bg-cyan-500/25">Live Telemetry</button>
+              <button type="button" onclick="openDrawerModule('automation')" class="px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-200 text-[11px] font-semibold hover:bg-orange-500/25">n8n Automation</button>
+              <button type="button" onclick="openDrawerModule('cloudserver')" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-[11px] font-semibold hover:bg-emerald-500/25">Cloud Server</button>
+            </div>
           </div>
           <div class="relative h-64">
             <canvas id="homeAnalyticsChart"></canvas>
@@ -619,10 +640,18 @@
               <i data-lucide="laptop" class="w-3.5 h-3.5"></i>
               <span>Neural Machine Bridge</span>
             </button>
+            <button type="button" onclick="openDrawerModule('automation')" class="px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-400/35 text-orange-200 text-[11px] font-semibold hover:bg-orange-500/25 transition flex items-center gap-1.5">
+              <i data-lucide="workflow" class="w-3.5 h-3.5"></i>
+              <span>n8n Automation</span>
+            </button>
+            <button type="button" onclick="openDrawerModule('realtimedb')" class="px-3 py-1.5 rounded-xl bg-teal-500/15 border border-teal-400/35 text-teal-200 text-[11px] font-semibold hover:bg-teal-500/25 transition flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+              <span>Real-Time DB</span>
+            </button>
           </div>
         </div>
 
-        <!-- Real-Time Web Browsing + Antigravity Turbo Mode + GitHub Login inside LangGraph AI -->
+        <!-- Real-Time Web Browsing + ChitraFlow Turbo Mode + GitHub Login inside LangGraph AI -->
         <div class="mt-4 pt-4 border-t border-slate-800/90 space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2">
             <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Real-Time Web Browsing</span>
@@ -1073,7 +1102,7 @@
         <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 glow-border flex flex-col items-center text-center space-y-4">
           <div class="w-full flex items-center justify-between text-xs">
             <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">Direct Founder UPI QR</span>
-            <span id="qrAmountPill" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/35 font-bold">Payable: ₹2,499</span>
+            <span id="qrAmountPill" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/35 font-bold">Payable: ₹3,999</span>
           </div>
 
           <div class="bg-white p-3 rounded-2xl shadow-xl border-2 border-cyan-400/40 max-w-[270px] w-full">
@@ -1086,7 +1115,7 @@
               <span class="font-mono text-cyan-200 truncate" id="upiIdText">aggarwalharshul49-1@okhdfcbank</span>
               <button type="button" onclick="copyUpiId()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 font-semibold shrink-0">Copy UPI</button>
             </div>
-            <a id="upiDeepLinkBtn" href="upi://pay?pa=aggarwalharshul49-1@okhdfcbank&pn=Harshul%20Aggarwal%20(IAH)&am=2499&cu=INR&tn=CHAVPK%20Pro%20Enterprise"
+            <a id="upiDeepLinkBtn" href="upi://pay?pa=aggarwalharshul49-1@okhdfcbank&pn=Harshul%20Aggarwal%20(IAH)&am=3999&cu=INR&tn=CHAVPK%20Pro"
               class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition flex items-center justify-center gap-2">
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               <span>Open in GPay / PhonePe / Paytm</span>
@@ -1131,7 +1160,7 @@
             <div id="upiMethodDetails" class="p-3.5 rounded-xl bg-slate-900/80 border border-emerald-500/25 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="font-semibold text-emerald-300">Step 1: Scan QR or pay to <code class="text-cyan-200">aggarwalharshul49-1@okhdfcbank</code></span>
-                <span id="upiPayAmountDisplay" class="font-bold text-white">₹2,499 INR</span>
+                <span id="upiPayAmountDisplay" class="font-bold text-white">₹3,999 INR</span>
               </div>
               <p class="text-[11px] text-slate-400">Step 2: Paste your 12-digit UPI UTR / Reference Number from Google Pay, PhonePe, or Paytm below.</p>
             </div>
@@ -1307,7 +1336,7 @@
             </div>
 
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Harshul Aggarwal is an AI-native Full-Stack Product Engineer and founder of three active software ventures—combining first-principles mechatronics thinking with modern multi-agent AI orchestration (LangGraph-style workflows, Gemini, OpenAI, Grok) and cross-platform cloud infrastructure.
+              Harshul Aggarwal is an AI-native Full-Stack Product Engineer and founder of five active software &amp; esports ventures—combining first-principles mechatronics thinking with modern multi-agent AI orchestration (LangGraph-style workflows, Gemini, OpenAI, Grok) and cross-platform cloud infrastructure.
             </p>
 
             <!-- Official Site & Verified Links -->
@@ -1332,6 +1361,43 @@
                 <i data-lucide="mail" class="w-3.5 h-3.5 text-amber-300"></i>
                 <span>harshulaggarwal004@gmail.com</span>
               </a>
+            </div>
+
+            <!-- Founder Businesses & Esports Platforms (Open in Separate Tab) -->
+            <div class="pt-1 space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Founder Businesses &amp; Esports Platforms (Opens in New Tab)</div>
+              <div class="flex flex-wrap gap-2">
+                <a href="https://chavpk-esports-app.pages.dev/" target="_blank" rel="noopener noreferrer" role="button"
+                  class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400/50 hover:border-amber-300 text-amber-200 text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-amber-500/10">
+                  <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-300"></i>
+                  <span>CHAVPK Esports</span>
+                  <span class="text-[10px]">&#8599;</span>
+                </a>
+                <a href="https://the-iah-esports-app.pages.dev/" target="_blank" rel="noopener noreferrer" role="button"
+                  class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 border border-cyan-400/50 hover:border-cyan-300 text-cyan-200 text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-cyan-500/10">
+                  <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-cyan-300"></i>
+                  <span>The IAH Esports</span>
+                  <span class="text-[10px]">&#8599;</span>
+                </a>
+                <a href="https://the-chitraharshavpk-ventures-pvt-ltd-website.pages.dev/" target="_blank" rel="noopener noreferrer" role="button"
+                  class="px-3 py-2 rounded-xl bg-slate-900/90 border border-cyan-500/35 hover:border-cyan-400 text-cyan-200 text-xs font-semibold transition flex items-center gap-1.5">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                  <span>CHAVPK Ventures</span>
+                  <span class="text-[10px]">&#8599;</span>
+                </a>
+                <a href="https://the-iah-creations.pages.dev/" target="_blank" rel="noopener noreferrer" role="button"
+                  class="px-3 py-2 rounded-xl bg-slate-900/90 border border-amber-500/35 hover:border-amber-400 text-amber-200 text-xs font-semibold transition flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>The IAH Creations</span>
+                  <span class="text-[10px]">&#8599;</span>
+                </a>
+                <a href="https://the-chitrasells-fashions-home-decor-goods.pages.dev/" target="_blank" rel="noopener noreferrer" role="button"
+                  class="px-3 py-2 rounded-xl bg-slate-900/90 border border-emerald-500/35 hover:border-emerald-400 text-emerald-200 text-xs font-semibold transition flex items-center gap-1.5">
+                  <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                  <span>The CHAVPK Sells</span>
+                  <span class="text-[10px]">&#8599;</span>
+                </a>
+              </div>
             </div>
 
             <!-- CHAVPK Chaitanya Official Social Media Handles -->
@@ -1395,6 +1461,8 @@
             <li><a href="https://the-chitraharshavpk-ventures-pvt-ltd-website.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-cyan-300 hover:underline">CHAVPK Ventures &nearr;</a>: Deep-tech AI portal featuring simulated 3D interfaces &amp; multi-agent workflows.</li>
             <li><a href="https://the-iah-creations.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-300 hover:underline">The IAH Creations &nearr;</a>: Independent software &amp; interactive browser game platform (100+ games built).</li>
             <li><a href="https://the-chitrasells-fashions-home-decor-goods.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-300 hover:underline">The CHAVPK Sells &nearr;</a>: Regionalized freemium commerce platform with Gemini-powered visualization.</li>
+            <li><a href="https://chavpk-esports-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-orange-300 hover:underline">CHAVPK Esports &nearr;</a>: Competitive gaming tournaments, team rosters &amp; esports community hub.</li>
+            <li><a href="https://the-iah-esports-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-300 hover:underline">The IAH Esports &nearr;</a>: Interactive esports events, match tracking &amp; digital creator arena.</li>
           </ul>
         </div>
 
@@ -1600,12 +1668,12 @@
           <span id="webStatus-codestudio" class="text-[11px] text-emerald-300"></span>
         </div>
 
-        <!-- Antigravity Turbo Mode & Local Machine Bridge -->
+        <!-- ChitraFlow Turbo Mode & Local Machine Bridge -->
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-cyan-500/10 to-indigo-500/15 border border-amber-400/35 space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 font-bold">⚡ TURBO MODE</span>
-              <span class="font-semibold text-white">Antigravity Autonomous Execution</span>
+              <span class="font-semibold text-white">ChitraFlow Autonomous Execution</span>
               <span id="codeTurboBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">Standby</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2054,7 +2122,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
             <h2 class="font-display font-bold text-xl text-white">Rapid Prototyping Tool</h2>
-            <p class="text-xs text-slate-400">Create product prototypes with Online/Offline AI models, Antigravity Turbo Mode, GitHub Account Sync, Local Machine Bridge &amp; API keys.</p>
+            <p class="text-xs text-slate-400">Create product prototypes with Online/Offline AI models, ChitraFlow Turbo Mode, GitHub Account Sync, Local Machine Bridge &amp; API keys.</p>
           </div>
           <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-200 text-xs font-bold">Pro Suite</span>
         </div>
@@ -2067,12 +2135,12 @@
           <span id="webStatus-prototype" class="text-[11px] text-emerald-300"></span>
         </div>
 
-        <!-- Antigravity Turbo Mode & Local Machine Bridge -->
+        <!-- ChitraFlow Turbo Mode & Local Machine Bridge -->
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-cyan-500/10 to-indigo-500/15 border border-amber-400/35 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 font-bold">⚡ TURBO MODE</span>
-              <span class="font-semibold text-white">Antigravity Autonomous Prototyping</span>
+              <span class="font-semibold text-white">ChitraFlow Autonomous Prototyping</span>
               <span id="protoTurboBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">Standby</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2385,8 +2453,41 @@
         { id: 'c_aws', name: 'Amazon Web Services (AWS)', category: 'Cloud & Infrastructure', connected: false, mode: 'Encrypted-IAM', latency: '44ms', sample: 'EC2, S3, Lambda & Bedrock cost/health metrics', encryptedUser: '' },
         { id: 'c_tableau', name: 'Tableau BI & Analytics', category: 'Enterprise BI & Dashboards', connected: false, mode: 'Encrypted-PAT', latency: '52ms', sample: 'Live executive workbooks, KPI extracts & CSV sync', encryptedUser: '' },
         { id: 'c_gemini_studio', name: 'Google AI Studio / Gemini', category: 'Multimodal Foundation AI', connected: false, mode: 'Encrypted-API', latency: '31ms', sample: 'Gemini 2.5 Pro/Flash multimodal reasoning & grounding', encryptedUser: '' },
-        { id: 'c_local_pc', name: 'Local PC / Laptop Direct Bridge', category: 'Local Machine & Filesystem', connected: false, mode: 'Zero-Trust Local', latency: '1ms', sample: 'Scoped local folder access via File System Access API', encryptedUser: '' }
+        { id: 'c_local_pc', name: 'Local PC / Laptop Direct Bridge', category: 'Local Machine & Filesystem', connected: false, mode: 'Zero-Trust Local', latency: '1ms', sample: 'Scoped local folder access via File System Access API', encryptedUser: '' },
+        { id: 'c_n8n', name: 'n8n Workflow Automation (n8n.io)', category: 'Free Self-Hosted / Cloud Automation', connected: true, mode: 'Webhook + JSON DAG', latency: '22ms', sample: 'Bi-directional n8n.io node workflows & webhook triggers', encryptedUser: '' },
+        { id: 'c_activepieces', name: 'Activepieces / Windmill (OSS)', category: 'Free Open-Source Automation', connected: false, mode: 'REST + Webhook', latency: '34ms', sample: 'Self-hosted open-source automation pieces & flows', encryptedUser: '' },
+        { id: 'c_zapier_make', name: 'Make / Zapier / Power Automate', category: 'Freemium & Paid iPaaS', connected: false, mode: 'Webhook Bridge', latency: '48ms', sample: 'Enterprise SaaS triggers across 6,000+ cloud apps', encryptedUser: '' }
       ],
+      realtime: {
+        transport: 'connecting',
+        subscribers: 1,
+        latestSeq: 0,
+        events: [],
+        records: [],
+        collections: {},
+        selectedCollection: 'all',
+        stream: null,
+        channel: null
+      },
+      automation: {
+        catalog: [
+          { id: 'n8n', name: 'n8n', url: 'https://n8n.io/', tier: 'Free Self-Hosted / Paid Cloud', pricing_tier: 'free_oss', protocol: 'Webhook + n8n JSON Nodes', open_source: true },
+          { id: 'activepieces', name: 'Activepieces', url: 'https://www.activepieces.com/', tier: 'Free Open-Source (MIT) / Cloud', pricing_tier: 'free_oss', protocol: 'Webhook + REST Pieces', open_source: true },
+          { id: 'windmill', name: 'Windmill', url: 'https://www.windmill.dev/', tier: 'Free Open-Source / Enterprise', pricing_tier: 'free_oss', protocol: 'Python/TS Scripts + Webhook', open_source: true },
+          { id: 'kestra', name: 'Kestra', url: 'https://kestra.io/', tier: 'Free Open-Source / Enterprise', pricing_tier: 'free_oss', protocol: 'YAML DAG + Webhook Trigger', open_source: true },
+          { id: 'nodered', name: 'Node-RED', url: 'https://nodered.org/', tier: 'Free Open-Source (JS)', pricing_tier: 'free_oss', protocol: 'HTTP / SSE / IoT Flow', open_source: true },
+          { id: 'make', name: 'Make (Integromat)', url: 'https://www.make.com/', tier: 'Freemium / Paid SaaS', pricing_tier: 'freemium_paid', protocol: 'Custom Webhook + JSON', open_source: false },
+          { id: 'zapier', name: 'Zapier', url: 'https://zapier.com/', tier: 'Freemium / Paid SaaS', pricing_tier: 'freemium_paid', protocol: 'Webhooks by Zapier', open_source: false },
+          { id: 'pipedream', name: 'Pipedream', url: 'https://pipedream.com/', tier: 'Freemium / Paid Serverless', pricing_tier: 'freemium_paid', protocol: 'HTTP Trigger + Python/Node', open_source: false },
+          { id: 'ifttt', name: 'IFTTT', url: 'https://ifttt.com/', tier: 'Free / Pro Paid', pricing_tier: 'freemium_paid', protocol: 'Maker Webhooks', open_source: false },
+          { id: 'power_automate', name: 'Microsoft Power Automate', url: 'https://make.powerautomate.com/', tier: 'Paid M365 / Enterprise', pricing_tier: 'paid_enterprise', protocol: 'HTTP Webhook Connector', open_source: false },
+          { id: 'workato', name: 'Workato', url: 'https://www.workato.com/', tier: 'Enterprise Paid iPaaS', pricing_tier: 'paid_enterprise', protocol: 'Recipe Webhook / API', open_source: false }
+        ],
+        workflows: [],
+        runs: [],
+        filter: 'all'
+      },
+      cloudStatus: null,
       webBrowseEnabled: true,
       savedVoiceClone: null,
       githubConn: { connected: false, user: '', repo: 'chavpk-ai/enterprise-fixes', branch: 'main' },
@@ -2487,33 +2588,32 @@
       ]
     };
 
-    // ==================== DUAL DATABASE ADAPTER (SQLITE SERVER + INDEXEDDB FALLBACK) ====================
+    // ==================== DUAL DATABASE ADAPTER (SQLITE REAL-TIME SERVER + INDEXEDDB FALLBACK) ====================
     const DB = {
       mode: 'detecting',
       idb: null,
-      _mem: { users: [], sessions: [], otps: [], payments: [], tasks: [], vault: [], contacts: [], nextId: 10 },
+      _mem: { users: [], sessions: [], otps: [], payments: [], tasks: [], vault: [], contacts: [], realtime_records: [], realtime_events: [], automation_workflows: [], automation_runs: [], nextId: 10 },
       async init() {
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           try {
-            if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-              const ctrl = new AbortController();
-              const timer = setTimeout(() => ctrl.abort(), 1200);
-              const res = await fetch('/api/v1/health', { signal: ctrl.signal });
-              clearTimeout(timer);
-              if (res.ok) {
-                const json = await res.json();
-                if (json && json.ok) {
-                  this.mode = 'sqlite';
-                  this.updateDbStatusUi('SQLite3 Auth DB');
-                  return;
-                }
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 1400);
+            const res = await fetch('/api/v1/health', { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
+            clearTimeout(timer);
+            const ctype = res.headers.get('content-type') || '';
+            if (res.ok && ctype.includes('application/json')) {
+              const json = await res.json();
+              if (json && json.ok) {
+                this.mode = 'sqlite';
+                this.updateDbStatusUi('SQLite3 WAL + SSE DB');
+                return;
               }
             }
           } catch (e) {}
         }
         await this._initIndexedDb();
         this.mode = this.idb ? 'indexeddb' : 'memory';
-        this.updateDbStatusUi(this.idb ? 'IndexedDB Auth DB' : 'Edge Memory DB');
+        this.updateDbStatusUi(this.idb ? 'IndexedDB Real-Time DB' : 'Edge Memory DB');
       },
       updateDbStatusUi(label) {
         const badge = document.getElementById('authDbBadge');
@@ -2527,7 +2627,7 @@
         return new Promise((resolve) => {
           try {
             if (typeof indexedDB === 'undefined') { this._seedMemoryDb().then(resolve); return; }
-            const req = indexedDB.open('CHAVPK_AuthDB', 1);
+            const req = indexedDB.open('CHAVPK_AuthDB', 2);
             req.onupgradeneeded = (ev) => {
               const db = ev.target.result;
               if (!db.objectStoreNames.contains('users')) {
@@ -2542,6 +2642,10 @@
               if (!db.objectStoreNames.contains('tasks')) db.createObjectStore('tasks', { keyPath: 'id', autoIncrement: true });
               if (!db.objectStoreNames.contains('vault')) db.createObjectStore('vault', { keyPath: 'id', autoIncrement: true });
               if (!db.objectStoreNames.contains('contacts')) db.createObjectStore('contacts', { keyPath: 'ticket_id' });
+              if (!db.objectStoreNames.contains('realtime_records')) db.createObjectStore('realtime_records', { keyPath: 'compound_key' });
+              if (!db.objectStoreNames.contains('realtime_events')) db.createObjectStore('realtime_events', { keyPath: 'seq', autoIncrement: true });
+              if (!db.objectStoreNames.contains('automation_workflows')) db.createObjectStore('automation_workflows', { keyPath: 'workflow_uid' });
+              if (!db.objectStoreNames.contains('automation_runs')) db.createObjectStore('automation_runs', { keyPath: 'id', autoIncrement: true });
             };
             req.onsuccess = async (ev) => {
               this.idb = ev.target.result;
@@ -2567,6 +2671,40 @@
           { id: 2, full_name: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav.sharma@chavpk.demo', email_verified: true, password_salt: dSalt, password_hash: dHash, department: 'Data Scientist Department', city: 'Bengaluru', state_pin: 'Karnataka 560001', virtual_id_code: 'CHVPK-2026-8841', passkey: 'PK-904128', role: 'member', plan: 'freemium', free_tasks_used: 0, free_tasks_limit: 3, task_pass_credits: 0, wallet_usd: 0.0, created_at: now }
         );
         state.cloudFiles.forEach(f => this._mem.vault.push({ ...f, created_at: now }));
+        this._seedRealtimeAndWorkflowsMemory(now);
+      },
+      _buildLocalN8nJson(name, uid, triggerType = 'webhook', webhookUrl = '') {
+        return {
+          name,
+          nodes: [
+            { id: 'chavpk-trigger-1', name: 'CHAVPK Trigger', type: triggerType === 'webhook' ? 'n8n-nodes-base.webhook' : 'n8n-nodes-base.scheduleTrigger', typeVersion: 2, position: [240, 300], parameters: { path: `chavpk/${uid}`, httpMethod: 'POST' } },
+            { id: 'chavpk-set-2', name: 'ChitraFlow Normalize Payload', type: 'n8n-nodes-base.set', typeVersion: 3, position: [520, 300], parameters: { mode: 'manual' } },
+            { id: 'chavpk-http-3', name: 'Publish to CHAVPK Real-Time DB', type: 'n8n-nodes-base.httpRequest', typeVersion: 4, position: [800, 300], parameters: { method: 'POST', url: webhookUrl || `${location.origin || 'http://127.0.0.1:8000'}/api/v1/automation/webhook/${uid}` } }
+          ],
+          connections: {
+            'CHAVPK Trigger': { main: [[{ node: 'ChitraFlow Normalize Payload', type: 'main', index: 0 }]] },
+            'ChitraFlow Normalize Payload': { main: [[{ node: 'Publish to CHAVPK Real-Time DB', type: 'main', index: 0 }]] }
+          },
+          active: true,
+          settings: { executionOrder: 'v1' },
+          meta: { chavpkCompatible: true }
+        };
+      },
+      _seedRealtimeAndWorkflowsMemory(now) {
+        if (!this._mem.realtime_records.length) {
+          this._mem.realtime_records.push(
+            { compound_key: 'cloud_nodes:mumbai-ap-south-1', collection: 'cloud_nodes', record_key: 'mumbai-ap-south-1', data: { region: 'Mumbai (ap-south-1)', status: 'online', latency_ms: 11, auto_scale: true }, version: 1, updated_by: 'cloud-cluster', updated_at: now },
+            { compound_key: 'telemetry:realtime-engine', collection: 'telemetry', record_key: 'realtime-engine', data: { engine: 'IndexedDB + BroadcastChannel Sync', status: 'healthy' }, version: 1, updated_by: 'system', updated_at: now }
+          );
+          this._mem.realtime_events.push({ seq: 1, event_type: 'record.seeded', collection: 'telemetry', record_key: 'realtime-engine', payload: { status: 'healthy' }, source: 'system', created_at: now });
+        }
+        if (!this._mem.automation_workflows.length) {
+          this._mem.automation_workflows.push(
+            { workflow_uid: 'wf-n8n-lead-sync', name: 'CHAVPK Lead & Real-Time DB Sync (n8n)', platform: 'n8n', pricing_tier: 'free_oss', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('CHAVPK Lead & Real-Time DB Sync (n8n)', 'wf-n8n-lead-sync', 'webhook'), active: true, run_count: 0, created_at: now },
+            { workflow_uid: 'wf-activepieces-crm', name: 'Activepieces Open-Source CRM Bridge', platform: 'activepieces', pricing_tier: 'free_oss', trigger_type: 'realtime_db', webhook_url: '', definition: this._buildLocalN8nJson('Activepieces Open-Source CRM Bridge', 'wf-activepieces-crm', 'realtime_db'), active: true, run_count: 0, created_at: now },
+            { workflow_uid: 'wf-make-upi-alert', name: 'Make / Zapier Payment Ledger Notifier', platform: 'make', pricing_tier: 'freemium_paid', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('Make / Zapier Payment Ledger Notifier', 'wf-make-upi-alert', 'webhook'), active: true, run_count: 0, created_at: now }
+          );
+        }
       },
       _idbTx(storeName, mode = 'readonly') {
         if (!this.idb) return null;
@@ -2644,6 +2782,17 @@
           });
           state.cloudFiles.forEach(f => tx.objectStore('vault').add({ ...f, created_at: now }));
         }
+        const rtRecs = await this._idbGetAll('realtime_records');
+        if (rtRecs.length === 0 && this.idb && this.idb.objectStoreNames.contains('realtime_records')) {
+          const now = new Date().toISOString();
+          const tx2 = this.idb.transaction(['realtime_records', 'realtime_events', 'automation_workflows'], 'readwrite');
+          tx2.objectStore('realtime_records').put({ compound_key: 'cloud_nodes:mumbai-ap-south-1', collection: 'cloud_nodes', record_key: 'mumbai-ap-south-1', data: { region: 'Mumbai (ap-south-1)', status: 'online', latency_ms: 11, auto_scale: true }, version: 1, updated_by: 'cloud-cluster', updated_at: now });
+          tx2.objectStore('realtime_records').put({ compound_key: 'telemetry:realtime-engine', collection: 'telemetry', record_key: 'realtime-engine', data: { engine: 'IndexedDB + BroadcastChannel Sync', status: 'healthy' }, version: 1, updated_by: 'system', updated_at: now });
+          tx2.objectStore('realtime_events').add({ event_type: 'record.seeded', collection: 'telemetry', record_key: 'realtime-engine', payload: { status: 'healthy' }, source: 'system', created_at: now });
+          tx2.objectStore('automation_workflows').put({ workflow_uid: 'wf-n8n-lead-sync', name: 'CHAVPK Lead & Real-Time DB Sync (n8n)', platform: 'n8n', pricing_tier: 'free_oss', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('CHAVPK Lead & Real-Time DB Sync (n8n)', 'wf-n8n-lead-sync', 'webhook'), active: true, run_count: 0, created_at: now });
+          tx2.objectStore('automation_workflows').put({ workflow_uid: 'wf-activepieces-crm', name: 'Activepieces Open-Source CRM Bridge', platform: 'activepieces', pricing_tier: 'free_oss', trigger_type: 'realtime_db', webhook_url: '', definition: this._buildLocalN8nJson('Activepieces Open-Source CRM Bridge', 'wf-activepieces-crm', 'realtime_db'), active: true, run_count: 0, created_at: now });
+          tx2.objectStore('automation_workflows').put({ workflow_uid: 'wf-make-upi-alert', name: 'Make / Zapier Payment Ledger Notifier', platform: 'make', pricing_tier: 'freemium_paid', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('Make / Zapier Payment Ledger Notifier', 'wf-make-upi-alert', 'webhook'), active: true, run_count: 0, created_at: now });
+        }
       },
       _sanitizeIdbUser(u) {
         if (!u) return null;
@@ -2659,7 +2808,12 @@
         const opts = { method, headers };
         if (body !== null) opts.body = JSON.stringify(body);
         const res = await fetch(path, opts);
-        const data = await res.json();
+        let data;
+        try {
+          data = await res.json();
+        } catch (e) {
+          data = { ok: false, error: `Server returned HTTP ${res.status}` };
+        }
         return { status: res.status, ok: res.ok, data };
       },
       async verifyEmail(email) {
@@ -2862,7 +3016,7 @@
               u.task_pass_credits = (u.task_pass_credits || 0) + (payload.plan === 'pro' ? 50 : 500);
             } else {
               if (!['pro', 'ent_1000', 'ent_2500', 'ent_5000'].includes(u.plan)) u.plan = 'task_pass';
-              u.task_pass_credits = (u.task_pass_credits || 0) + 10;
+              u.task_pass_credits = (u.task_pass_credits || 0) + 15;
             }
             if (this.idb) this.idb.transaction('users', 'readwrite').objectStore('users').put(u);
             updatedUser = this._sanitizeIdbUser(u);
@@ -2983,12 +3137,248 @@
         const tasks = await this._idbGetAll('tasks');
         const vault = await this._idbGetAll('vault');
         const contacts = await this._idbGetAll('contacts');
+        const rtRecs = await this._idbGetAll('realtime_records');
+        const rtEvents = await this._idbGetAll('realtime_events');
+        const wfs = await this._idbGetAll('automation_workflows');
         return {
           ok: true,
-          db_engine: 'IndexedDB (WebCrypto Salted SHA-256)',
-          counts: { users: users.length, active_sessions: sessions.length, payments: payments.length, task_executions: tasks.length, cloud_vault: vault.length, contact_messages: contacts.length },
+          db_engine: 'IndexedDB (WebCrypto Salted SHA-256 + Real-Time Sync)',
+          counts: { users: users.length, active_sessions: sessions.length, payments: payments.length, task_executions: tasks.length, cloud_vault: vault.length, contact_messages: contacts.length, realtime_records: rtRecs.length, realtime_events: rtEvents.length, automation_workflows: wfs.length },
           recent_users: users.slice(-8).reverse().map(u => ({ full_name: u.full_name, username: u.username, department: u.department, virtual_id_code: u.virtual_id_code, role: u.role, plan: u.plan }))
         };
+      },
+      async getRealtimeSnapshot(collection = '') {
+        if (this.mode === 'sqlite') {
+          const qs = collection && collection !== 'all' ? '?collection=' + encodeURIComponent(collection) : '';
+          const r = await this._api('/api/v1/realtime/snapshot' + qs, 'GET');
+          if (r.data && r.data.ok) {
+            state.realtime.records = r.data.records || [];
+            state.realtime.events = r.data.events || [];
+            state.realtime.collections = r.data.collections || {};
+            state.realtime.latestSeq = r.data.latest_seq || 0;
+            state.realtime.subscribers = r.data.subscribers || 1;
+          }
+          return r.data;
+        }
+        const allRecs = await this._idbGetAll('realtime_records');
+        const allEvs = await this._idbGetAll('realtime_events');
+        const filteredRecs = collection && collection !== 'all' ? allRecs.filter(x => x.collection === collection) : allRecs;
+        const filteredEvs = (collection && collection !== 'all' ? allEvs.filter(x => x.collection === collection) : allEvs).slice(-30).reverse();
+        const cols = {};
+        allRecs.forEach(x => { cols[x.collection] = (cols[x.collection] || 0) + 1; });
+        const snap = {
+          ok: true,
+          db_engine: 'IndexedDB + BroadcastChannel Real-Time Sync',
+          subscribers: 1,
+          latest_seq: allEvs.length,
+          collections: cols,
+          records: filteredRecs.slice(-50).reverse(),
+          events: filteredEvs
+        };
+        state.realtime.records = snap.records;
+        state.realtime.events = snap.events;
+        state.realtime.collections = snap.collections;
+        state.realtime.latestSeq = snap.latest_seq;
+        return snap;
+      },
+      async publishRealtime(collection, record_key, data, action = 'upsert') {
+        if (this.mode === 'sqlite') {
+          const r = await this._api('/api/v1/realtime/publish', 'POST', { collection, record_key, data, action });
+          return r.data;
+        }
+        const now = new Date().toISOString();
+        const compound_key = `${collection}:${record_key}`;
+        const existing = await this._idbGetAll('realtime_records');
+        const prev = existing.find(x => x.compound_key === compound_key);
+        const actor = state.currentUser ? state.currentUser.username : 'client';
+        if (action === 'delete') {
+          if (this.idb && this.idb.objectStoreNames.contains('realtime_records')) {
+            this.idb.transaction('realtime_records', 'readwrite').objectStore('realtime_records').delete(compound_key);
+          } else {
+            this._mem.realtime_records = this._mem.realtime_records.filter(x => x.compound_key !== compound_key);
+          }
+          const ev = { seq: Date.now(), event_type: 'record.deleted', collection, record_key, payload: { collection, record_key }, source: actor, created_at: now };
+          if (this.idb && this.idb.objectStoreNames.contains('realtime_events')) {
+            this.idb.transaction('realtime_events', 'readwrite').objectStore('realtime_events').add(ev);
+          } else {
+            this._mem.realtime_events.push(ev);
+          }
+          this._emitLocalRealtimeEvent(ev);
+          return { ok: true, action: 'delete', event: ev };
+        }
+        const rec = { compound_key, collection, record_key, data, version: prev ? (prev.version || 1) + 1 : 1, updated_by: actor, updated_at: now };
+        if (this.idb && this.idb.objectStoreNames.contains('realtime_records')) {
+          this.idb.transaction('realtime_records', 'readwrite').objectStore('realtime_records').put(rec);
+        } else {
+          this._memPut('realtime_records', rec, 'compound_key');
+        }
+        const ev = { seq: Date.now(), event_type: 'record.upserted', collection, record_key, payload: rec, source: actor, created_at: now };
+        if (this.idb && this.idb.objectStoreNames.contains('realtime_events')) {
+          this.idb.transaction('realtime_events', 'readwrite').objectStore('realtime_events').add(ev);
+        } else {
+          this._mem.realtime_events.push(ev);
+        }
+        this._emitLocalRealtimeEvent(ev);
+        return { ok: true, action: 'upsert', record: rec, event: ev };
+      },
+      _emitLocalRealtimeEvent(ev) {
+        onRealtimeEventReceived(ev);
+        try {
+          if (state.realtime.channel) state.realtime.channel.postMessage(ev);
+        } catch (e) {}
+      },
+      connectRealtimeStream() {
+        const statusEl = document.getElementById('drawerRealtimeStatus');
+        if (this.mode === 'sqlite' && typeof EventSource !== 'undefined') {
+          try {
+            if (state.realtime.stream) state.realtime.stream.close();
+            state.realtime.transport = 'sse';
+            if (statusEl) statusEl.textContent = 'SSE Live ●';
+            const es = new EventSource('/api/v1/realtime/stream?since=' + (state.realtime.latestSeq || 0));
+            state.realtime.stream = es;
+            es.addEventListener('sync', (msg) => {
+              try {
+                const d = JSON.parse(msg.data);
+                state.realtime.latestSeq = d.latest_seq || state.realtime.latestSeq;
+                state.realtime.subscribers = d.subscribers || 1;
+                if (statusEl) statusEl.textContent = `SSE Live (${state.realtime.subscribers}) ●`;
+                const hb = document.getElementById('homeRealtimeBadge');
+                if (hb) hb.textContent = `Live SSE (#${state.realtime.latestSeq}) ●`;
+              } catch (e) {}
+            });
+            ['record.upserted', 'record.deleted', 'users.registered', 'payments.submitted', 'tasks.executed', 'vault.uploaded', 'vault.deleted', 'contact.created', 'automation.created', 'automation.executed', 'automation.webhook_received', 'automation.deleted'].forEach(evName => {
+              es.addEventListener(evName, (msg) => {
+                try {
+                  const ev = JSON.parse(msg.data);
+                  onRealtimeEventReceived(ev);
+                } catch (e) {}
+              });
+            });
+            es.onerror = () => {
+              if (statusEl) statusEl.textContent = 'SSE Reconnecting...';
+            };
+            return;
+          } catch (e) {}
+        }
+        state.realtime.transport = 'broadcast';
+        if (statusEl) statusEl.textContent = 'Local Sync ●';
+        if (typeof BroadcastChannel !== 'undefined' && !state.realtime.channel) {
+          try {
+            state.realtime.channel = new BroadcastChannel('chavpk_realtime_db');
+            state.realtime.channel.onmessage = (ev) => {
+              if (ev.data) onRealtimeEventReceived(ev.data);
+            };
+          } catch (e) {}
+        }
+      },
+      async getCloudStatus() {
+        if (this.mode === 'sqlite') {
+          const r = await this._api('/api/v1/cloud/status', 'GET');
+          state.cloudStatus = r.data;
+          return r.data;
+        }
+        const snap = await this.getRealtimeSnapshot('cloud_nodes');
+        const fallback = {
+          ok: true,
+          server: 'Static Edge PWA (Offline-First)',
+          cloud_ready: true,
+          db_engine: this.idb ? 'IndexedDB + BroadcastChannel' : 'Edge Memory',
+          uptime_seconds: Math.round(performance.now() / 1000),
+          realtime: { subscribers: 1, records_count: (snap.records || []).length, events_count: (snap.events || []).length },
+          nodes: [
+            { node_id: 'mumbai-ap-south-1', region: 'Mumbai (ap-south-1)', status: 'online', latency_ms: 14, auto_scale: true },
+            { node_id: 'us-east-1', region: 'US-East (us-east-1)', status: 'online', latency_ms: 28, auto_scale: true },
+            { node_id: 'cloudflare-edge', region: 'Cloudflare Global Edge', status: 'online', latency_ms: 9, auto_scale: true }
+          ],
+          cloud_adapters: [
+            { name: 'CHAVPK IndexedDB + BroadcastChannel', status: 'Active', mode: 'Edge Real-Time' },
+            { name: 'Python Cloud Server (server.py)', status: 'Standby (Static Host)', mode: 'SQLite3 WAL + SSE' },
+            { name: 'Supabase / Firebase / Turso', status: 'Adapter Ready', mode: 'Cloud Sync' }
+          ]
+        };
+        state.cloudStatus = fallback;
+        return fallback;
+      },
+      async syncCloudNodes(payload) {
+        if (this.mode === 'sqlite') {
+          const r = await this._api('/api/v1/cloud/sync', 'POST', payload);
+          state.cloudStatus = r.data;
+          return r.data;
+        }
+        await this.publishRealtime('cloud_nodes', payload.region || 'all-regions', { region: payload.region, auto_scale: payload.auto_scale, cache_purged: Boolean(payload.purge_cache), status: 'online' });
+        return await this.getCloudStatus();
+      },
+      async getWorkflows() {
+        if (this.mode === 'sqlite') {
+          const r = await this._api('/api/v1/automation/workflows', 'GET');
+          if (r.data && r.data.ok) {
+            state.automation.workflows = r.data.workflows || [];
+            state.automation.runs = r.data.recent_runs || [];
+            if (Array.isArray(r.data.catalog) && r.data.catalog.length) state.automation.catalog = r.data.catalog;
+          }
+          return r.data;
+        }
+        const wfs = await this._idbGetAll('automation_workflows');
+        const runs = await this._idbGetAll('automation_runs');
+        state.automation.workflows = wfs;
+        state.automation.runs = runs.slice(-25).reverse();
+        return { ok: true, n8n_compatible: true, catalog: state.automation.catalog, workflows: state.automation.workflows, recent_runs: state.automation.runs };
+      },
+      async saveWorkflow(payload) {
+        if (this.mode === 'sqlite') {
+          const r = await this._api('/api/v1/automation/workflows', 'POST', payload);
+          return r.data;
+        }
+        let def = payload.n8n_json;
+        if (typeof def === 'string' && def.trim()) {
+          try { def = JSON.parse(def); } catch (e) { return { ok: false, error: 'n8n_json must be valid JSON.' }; }
+        }
+        const name = (payload.name || (def && def.name) || '').trim();
+        if (!name) return { ok: false, error: 'Workflow name is required.' };
+        const uid = (payload.workflow_uid || `wf-${payload.platform || 'n8n'}-${randomHex(3)}`).trim();
+        if (!def) def = this._buildLocalN8nJson(name, uid, payload.trigger_type || 'webhook', payload.webhook_url || '');
+        const wf = { workflow_uid: uid, name, platform: payload.platform || 'n8n', pricing_tier: payload.pricing_tier || 'free_oss', trigger_type: payload.trigger_type || 'webhook', webhook_url: payload.webhook_url || '', definition: def, active: true, run_count: 0, created_at: new Date().toISOString() };
+        if (this.idb && this.idb.objectStoreNames.contains('automation_workflows')) {
+          this.idb.transaction('automation_workflows', 'readwrite').objectStore('automation_workflows').put(wf);
+        } else {
+          this._memPut('automation_workflows', wf, 'workflow_uid');
+        }
+        await this.publishRealtime('automation_workflows', uid, { workflow_uid: uid, name, platform: wf.platform });
+        return { ok: true, workflow: wf };
+      },
+      async triggerWorkflow(payload) {
+        if (this.mode === 'sqlite') {
+          const r = await this._api('/api/v1/automation/trigger', 'POST', payload);
+          return r.data;
+        }
+        const wfs = await this._idbGetAll('automation_workflows');
+        const wf = wfs.find(x => x.workflow_uid === payload.workflow_uid);
+        if (!wf) return { ok: false, error: 'Workflow not found.' };
+        wf.run_count = (wf.run_count || 0) + 1;
+        wf.last_run_at = new Date().toISOString();
+        if (this.idb && this.idb.objectStoreNames.contains('automation_workflows')) {
+          this.idb.transaction('automation_workflows', 'readwrite').objectStore('automation_workflows').put(wf);
+        }
+        const run = { workflow_uid: wf.workflow_uid, platform: wf.platform, trigger_source: 'manual-trigger', status: 'Succeeded', request: payload.payload || {}, response: { mode: 'local_pipeline' }, duration_ms: 14, created_at: wf.last_run_at };
+        if (this.idb && this.idb.objectStoreNames.contains('automation_runs')) {
+          this.idb.transaction('automation_runs', 'readwrite').objectStore('automation_runs').add(run);
+        } else {
+          this._memPut('automation_runs', run);
+        }
+        await this.publishRealtime('automation_runs', wf.workflow_uid, run);
+        return { ok: true, run };
+      },
+      async deleteWorkflow(uid) {
+        if (this.mode === 'sqlite') {
+          const r = await this._api('/api/v1/automation/workflows/' + encodeURIComponent(uid), 'DELETE');
+          return r.data;
+        }
+        if (this.idb && this.idb.objectStoreNames.contains('automation_workflows')) {
+          this.idb.transaction('automation_workflows', 'readwrite').objectStore('automation_workflows').delete(uid);
+        } else {
+          this._mem.automation_workflows = this._mem.automation_workflows.filter(x => x.workflow_uid !== uid);
+        }
+        return { ok: true, workflow_uid: uid };
       }
     };
 
@@ -3204,7 +3594,7 @@
         return `[${model}] The ChitraHarshaVPK Ventures is an independent, pre-registration deep-tech startup founded by Harshul Aggarwal (Full-Stack & Agentic AI Product Engineer, 200+ live web apps, 13+ mobile apps). Official portal: https://sites.google.com/view/infinityaggarwalharshul/home — open the "About" tab for full verified profile details.`;
       }
       if (q.includes('pay') || q.includes('qr') || q.includes('upi') || q.includes('price') || q.includes('plan') || q.includes('freemium')) {
-        return `[${model}] Freemium gives you 3 free AI tasks + Custom Task Sandbox. Client Task Pass is ₹499 ($6) for +10 Pro credits, and Chaitanya Pro Enterprise is ₹2,499 ($29/mo) for unlimited Task Mode & $1K–$5K bounties. Scan the UPI QR code (aggarwalharshul49-1@okhdfcbank) in the "Plans & Pay" tab!`;
+        return `[${model}] Freemium gives you 3 free AI tasks + Custom Task Sandbox. Client Task Pass is ₹799 ($9) for +15 Pro credits, and Chaitanya Pro Enterprise is ₹3,999 ($49/mo) for unlimited Task Mode & $1K–$5K bounties. Scan the UPI QR code (aggarwalharshul49-1@okhdfcbank) in the "Plans & Pay" tab!`;
       }
       if (q.includes('task') || q.includes('bounty') || q.includes('earn')) {
         const rem = Math.max(0, state.freeTasksLimit - state.freeTasksUsed);
@@ -3384,9 +3774,9 @@
         const el = document.getElementById('taskTab' + t.charAt(0).toUpperCase() + t.slice(1));
         if (!el) return;
         if (t === tab) {
-          el.className = 'flex-1 py-1.5 px-2 rounded-lg font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/35 transition';
+          el.className = 'flex-1 py-1.5 px-2 rounded-lg font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/35 transition whitespace-nowrap';
         } else {
-          el.className = 'flex-1 py-1.5 px-2 rounded-lg font-medium text-slate-400 hover:text-white transition';
+          el.className = 'flex-1 py-1.5 px-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap';
         }
       });
       renderTaskCenter();
@@ -3483,7 +3873,7 @@
         const lockNote = canRunPro
           ? `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/35 text-emerald-200 text-[11px]"><strong>Pro Bounty Mode Unlocked ✓:</strong> Execute verified enterprise bounties and credit your wallet.</div>`
           : `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] flex items-center justify-between gap-2">
-              <span><strong>Freemium Preview:</strong> Upgrade via UPI QR (₹499 Task Pass or ₹2,499 Pro) to claim $1K–$5K bounties.</span>
+              <span><strong>Freemium Preview:</strong> Upgrade via UPI QR (₹799 Task Pass or ₹3,999 Pro) to claim $1K–$5K bounties.</span>
               <button type="button" onclick="switchFrontTab('pricing')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold shrink-0">Unlock QR</button>
             </div>`;
 
@@ -3791,7 +4181,7 @@
         const qOk = !q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.need.toLowerCase().includes(q);
         return regOk && qOk;
       });
-      listEl.innerHTML = list.length ? list.map((c) => `
+      listEl.innerHTML = list.length ? list.map((c, idx) => `
         <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-between gap-2 hover:border-cyan-500/40 transition">
           <div class="min-w-0">
             <div class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -3800,10 +4190,16 @@
             </div>
             <div class="text-[11px] text-slate-400 truncate">${escapeHtml(c.city)} • <span class="text-emerald-300 font-semibold">${escapeHtml(c.value)}</span></div>
           </div>
-          <button type="button" onclick='selectGlobeClient(${JSON.stringify(c).replace(/'/g, "&#39;")})'
+          <button type="button" onclick="selectGlobeClientByName(${idx})" data-client-idx="${idx}"
             class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 text-[11px] font-semibold hover:bg-cyan-500/30 shrink-0">Focus</button>
         </div>
       `).join('') : '<div class="p-3 rounded-xl bg-slate-900/70 text-xs text-slate-400">No matching enterprise clients in this filter.</div>';
+      window._filteredGlobeClients = list;
+    }
+
+    function selectGlobeClientByName(idx) {
+      const list = window._filteredGlobeClients || state.clients;
+      if (list[idx]) selectGlobeClient(list[idx]);
     }
 
     function refreshGlobeRealTimeClients() {
@@ -4226,6 +4622,12 @@
       playShankhChime();
       showAuthFeedback(`Account registered in ${DB.mode.toUpperCase()} DB! Virtual ID: ${res.user.virtual_id_code} | Passkey: ${res.user.passkey}`, false);
       showToast('Registered & Virtual ID generated for ' + res.user.full_name + '!');
+      state.verifiedEmailForReg = '';
+      const evStatus = document.getElementById('emailVerifyStatus');
+      if (evStatus) {
+        evStatus.textContent = 'Special Gmail Verification: Pending';
+        evStatus.className = 'text-[11px] text-amber-300';
+      }
       e.target.reset();
     }
 
@@ -4328,7 +4730,7 @@
       };
       const bodies = {
         faqs: `<div class="blog-body">
-          <p><strong>1. How does the Freemium Model &amp; Task Mode work?</strong><br/>Every user starts on Starter Freemium with 3 free AI client tasks and Custom Task Sandbox. Upgrading via UPI QR (₹499 Client Task Pass or ₹2,499 Chaitanya Pro) unlocks Pro Credits, Unlimited Task Mode, and $1,000–$5,000 Bounties.</p>
+          <p><strong>1. How does the Freemium Model &amp; Task Mode work?</strong><br/>Every user starts on Starter Freemium with 3 free AI client tasks and Custom Task Sandbox. Upgrading via UPI QR (₹799 Client Task Pass or ₹3,999 Chaitanya Pro) unlocks Pro Credits, Unlimited Task Mode, and $1,000–$5,000 Bounties.</p>
           <p><strong>2. Is The ChitraHarshaVPK Ventures a registered Pvt Ltd company?</strong><br/>No—The ChitraHarshaVPK Ventures is an independent, pre-registration startup venture founded by Harshul Aggarwal. All platform operations and direct UPI payments (<code>aggarwalharshul49-1@okhdfcbank</code>) run transparently under the founder.</p>
           <p><strong>3. How are user logins and passwords stored?</strong><br/>When running with <code>server.py</code>, accounts and sessions persist in SQLite3 (<code>chavpk_auth.db</code>) with PBKDF2-HMAC-SHA256 salted password hashes. When opened statically, the app persists accounts securely in browser IndexedDB (<code>CHAVPK_AuthDB</code>).</p>
         </div>`,
@@ -4381,24 +4783,29 @@
       URL.revokeObjectURL(url);
       showToast(`Exported CHAVPK-3D-${shape}.obj ✓`);
     }
-    function deployCloudServerCluster() {
+    async function deployCloudServerCluster() {
       const region = document.getElementById('cloudRegionSelect')?.value || 'All Global Regions';
       const autoScale = Boolean(document.getElementById('cloudAutoScaleCheck')?.checked);
+      const status = await DB.syncCloudNodes({ region, auto_scale: autoScale, purge_cache: false });
       const box = document.getElementById('cloudServerStatusBox');
-      if (box) {
-        box.innerHTML = `
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40"><strong class="text-white">Mumbai (ap-south-1)</strong><div class="text-emerald-300">Synced ✓ • 11ms • ${autoScale ? 'Auto-Scale ON' : 'Fixed 4x'}</div></div>
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40"><strong class="text-white">US-East (us-east-1)</strong><div class="text-emerald-300">Synced ✓ • 24ms • TLS 1.3 ✓</div></div>
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-cyan-500/40"><strong class="text-white">Cloudflare Global Edge</strong><div class="text-cyan-300">Deployed ${escapeHtml(state.appVersion)} (${escapeHtml(region)}) ✓</div></div>`;
+      if (box && status && Array.isArray(status.nodes) && status.nodes.length) {
+        box.innerHTML = status.nodes.slice(0, 3).map(n => `
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40">
+            <strong class="text-white">${escapeHtml(n.region || n.node_id)}</strong>
+            <div class="text-emerald-300">Synced ✓ • ${Number(n.latency_ms || 14)}ms • ${n.auto_scale ? 'Auto-Scale ON' : 'Fixed 4x'}</div>
+          </div>`).join('');
       }
       const log = document.getElementById('cloudClusterLog');
-      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cluster synced (${region}) • Auto-Scale: ${autoScale ? 'ENABLED' : 'MANUAL'} • 0 packet loss ✓`;
+      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cluster synced (${region}) • Auto-Scale: ${autoScale ? 'ENABLED' : 'MANUAL'} • Real-Time DB WAL Broadcast ✓`;
       playShankhChime();
       showToast('Cloud Server Nodes Synced & Deployed!');
     }
-    function purgeCloudEdgeCache() {
+    async function purgeCloudEdgeCache() {
+      const region = document.getElementById('cloudRegionSelect')?.value || 'All Global Regions';
+      const autoScale = Boolean(document.getElementById('cloudAutoScaleCheck')?.checked);
+      await DB.syncCloudNodes({ region, auto_scale: autoScale, purge_cache: true });
       const log = document.getElementById('cloudClusterLog');
-      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cloudflare Edge Cache purged across 310+ PoPs • Cold-start warm ✓`;
+      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cloudflare Edge Cache purged across 310+ PoPs • Real-Time DB checkpoint synced ✓`;
       showToast('Cloud Edge Cache Purged ✓');
     }
     let _interviewTimerId = null;
@@ -4423,6 +4830,7 @@
       }
     }
 
+    let _lastSolverPlan = null;
     function generateProblemBlueprint() {
       const domain = document.getElementById('problemDomainSelect')?.value || 'Engineering & 3D CAD';
       const rawText = (document.getElementById('problemInput')?.value || '').trim();
@@ -4432,14 +4840,52 @@
       const modeMeta = getTaskIntensityMeta(state.taskIntensity);
       const stratMeta = getStrategyMeta(state.executionStrategy);
       const activeConns = state.connectors.filter(c => c.connected).map(c => c.name).join(', ') || 'Offline Edge';
+      let solverSection = '';
+      if (window.CHAVPKProblemSolver && typeof window.CHAVPKProblemSolver.buildPlan === 'function') {
+        try {
+          const solverMode = document.getElementById('solverPlanModeSelect')?.value || 'standard';
+          const impact = Number(document.getElementById('solverImpactSelect')?.value || 5);
+          const urgency = Number(document.getElementById('solverUrgencySelect')?.value || 4);
+          const feasibility = Number(document.getElementById('solverFeasibilitySelect')?.value || 4);
+          const paddedProblem = text.length >= 20 ? text : `${domain}: ${text} — enterprise workflow and service resilience plan.`;
+          const plan = window.CHAVPKProblemSolver.buildPlan({
+            problem: paddedProblem,
+            desiredOutcome: `Deliver verified ${domain} architecture and measurable operational uplift.`,
+            constraints: `Active connectors: ${activeConns}`,
+            mode: solverMode,
+            impact,
+            urgency,
+            feasibility
+          });
+          _lastSolverPlan = plan;
+          solverSection = `<div class="pt-1.5 border-t border-slate-800 space-y-1">
+            <div class="text-amber-300 font-semibold">Decision Score: ${plan.priorityScore}/100 (${escapeHtml(plan.priority)}) • ${escapeHtml(plan.modeLabel)} (${plan.workstreams.length} workstreams, cap ${plan.maxActiveCases} local cases)</div>
+            <div class="text-slate-400">Workstreams: ${plan.workstreams.map(w => `${w.number}. ${escapeHtml(w.name)} (Day ${w.targetDay})`).join(' · ')}</div>
+          </div>`;
+        } catch (e) {}
+      }
       out.innerHTML = `<div class="space-y-1.5 text-[11px] leading-relaxed">
         <div class="font-bold text-cyan-300">[${escapeHtml(domain)}] Blueprint (${modeMeta.label} • ${stratMeta.label})</div>
         <div><strong>1. Root-Cause Telemetry:</strong> Ingested "${escapeHtml(text.slice(0, 75))}${text.length > 75 ? '...' : ''}" via ${escapeHtml(activeConns)}.</div>
         <div><strong>2. Neuro-Symbolic &amp; 3D Stress Pass:</strong> Allocated ${modeMeta.threads} parallel DAG threads with 5-critic verification (${stratMeta.metric}).</div>
         <div><strong>3. Projected Enterprise ROI:</strong> 34–52% cycle-time reduction &amp; $4,200–$18,500/mo operational savings ✓</div>
+        ${solverSection}
       </div>`;
       playShankhChime();
       showToast(`Generated ${domain} Blueprint ✓`);
+    }
+
+    function exportSolverPlanJson() {
+      if (!_lastSolverPlan) generateProblemBlueprint();
+      if (!_lastSolverPlan) { showToast('Generate a blueprint first.'); return; }
+      const blob = new Blob([JSON.stringify(_lastSolverPlan, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CHAVPK-Action-Plan-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported Action Plan JSON ✓');
     }
 
     function formatTimer(sec) {
@@ -4595,14 +5041,41 @@
               <div id="threeDStatusOut" class="text-[11px] text-emerald-300 font-mono"></div>
             </div>
             <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 space-y-3">
-              <div class="font-bold text-white">Problem-to-Solution Diagnostic</div>
-              <select id="problemDomainSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200 text-xs">
-                <option value="Engineering &amp; 3D CAD">Domain: Engineering &amp; 3D CAD</option>
-                <option value="Enterprise Cloud &amp; FinOps">Domain: Enterprise Cloud &amp; FinOps</option>
-                <option value="Civic Infrastructure &amp; Energy">Domain: Civic Infrastructure &amp; Energy</option>
-                <option value="Supply Chain &amp; Logistics">Domain: Supply Chain &amp; Logistics</option>
-              </select>
-              <textarea id="problemInput" rows="4" placeholder="Describe a real-world engineering, business, or civic problem..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-white">Problem-to-Solution Diagnostic &amp; Action Planner</div>
+                <button type="button" onclick="exportSolverPlanJson()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/35 text-cyan-200 text-[11px] font-semibold hover:bg-cyan-500/30">Export JSON</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="problemDomainSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200 text-xs">
+                  <option value="Engineering &amp; 3D CAD">Domain: Engineering &amp; 3D CAD</option>
+                  <option value="Enterprise Cloud &amp; FinOps">Domain: Enterprise Cloud &amp; FinOps</option>
+                  <option value="Civic Infrastructure &amp; Energy">Domain: Civic Infrastructure &amp; Energy</option>
+                  <option value="Supply Chain &amp; Logistics">Domain: Supply Chain &amp; Logistics</option>
+                </select>
+                <select id="solverPlanModeSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-200 text-xs">
+                  <option value="light">Plan Mode: Light (3 Workstreams)</option>
+                  <option value="standard" selected>Plan Mode: Standard (6 Workstreams)</option>
+                  <option value="heavy">Plan Mode: Heavy (9 Workstreams)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-[11px]">
+                <label class="text-slate-400">Impact
+                  <select id="solverImpactSelect" class="mt-0.5 w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                    <option value="5" selected>5 (Critical)</option><option value="4">4 (High)</option><option value="3">3 (Medium)</option><option value="2">2 (Low)</option><option value="1">1</option>
+                  </select>
+                </label>
+                <label class="text-slate-400">Urgency
+                  <select id="solverUrgencySelect" class="mt-0.5 w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                    <option value="5">5 (Immediate)</option><option value="4" selected>4 (High)</option><option value="3">3 (Medium)</option><option value="2">2</option><option value="1">1</option>
+                  </select>
+                </label>
+                <label class="text-slate-400">Feasibility
+                  <select id="solverFeasibilitySelect" class="mt-0.5 w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                    <option value="5">5 (Ready)</option><option value="4" selected>4 (High)</option><option value="3">3 (Moderate)</option><option value="2">2 (Complex)</option><option value="1">1</option>
+                  </select>
+                </label>
+              </div>
+              <textarea id="problemInput" rows="3" placeholder="Describe a real-world engineering, business, or civic problem..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white"></textarea>
               <button type="button" onclick="generateProblemBlueprint()" class="w-full py-2 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">Generate Solution Blueprint</button>
               <div id="problemOut" class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300 text-xs min-h-[64px]">Enter a problem or pick a domain above to generate a verified blueprint.</div>
             </div>
@@ -4709,7 +5182,10 @@
         bodyEl.innerHTML = `
           <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-400/30 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div><strong class="text-cyan-200">${activeCount} of ${state.connectors.length} Connectors Active</strong> • Bi-Directional Zero-Trust Edge Replay</div>
-            <button type="button" onclick="injectConnectorsIntoChat()" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Inject Live Context to AI &rarr;</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openDrawerModule('automation')" class="px-3 py-1.5 rounded-lg bg-orange-500/20 border border-orange-400/40 text-orange-200 font-bold hover:bg-orange-500/30">Open n8n &amp; Automation Hub &rarr;</button>
+              <button type="button" onclick="injectConnectorsIntoChat()" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Inject Live Context to AI &rarr;</button>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${state.connectors.map(c => `
@@ -4790,7 +5266,7 @@
             <div>
               <label class="block text-slate-400 mb-1">Bridge Execution Scope</label>
               <select id="localScopeSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-cyan-200">
-                <option value="Antigravity Turbo Auto-Bridge">Antigravity Turbo Auto-Bridge (Autonomous)</option>
+                <option value="ChitraFlow Turbo Auto-Bridge">ChitraFlow Turbo Auto-Bridge (Autonomous)</option>
                 <option value="Scoped Workspace Folder">Scoped Workspace Folder (Read/Write)</option>
                 <option value="Terminal & Build Runner">Terminal &amp; Build Runner</option>
               </select>
@@ -4872,6 +5348,14 @@
               <div><div class="font-bold text-white">The CHAVPK Sells</div><div class="text-[11px] text-emerald-300">the-chitrasells-fashions-home-decor-goods.pages.dev</div></div>
               <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 font-semibold">Visit &nearr;</span>
             </a>
+            <a href="https://chavpk-esports-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-orange-500/35 flex items-center justify-between hover:bg-slate-800">
+              <div><div class="font-bold text-white">CHAVPK Esports</div><div class="text-[11px] text-orange-300">chavpk-esports-app.pages.dev</div></div>
+              <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-200 font-semibold">Visit &nearr;</span>
+            </a>
+            <a href="https://the-iah-esports-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-cyan-500/35 flex items-center justify-between hover:bg-slate-800">
+              <div><div class="font-bold text-white">The IAH Esports</div><div class="text-[11px] text-cyan-300">the-iah-esports-app.pages.dev</div></div>
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 font-semibold">Visit &nearr;</span>
+            </a>
             <a href="https://github.com/infinity-aggarwalharshul" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between hover:bg-slate-800">
               <div><div class="font-bold text-white">GitHub (156+ Repositories)</div><div class="text-[11px] text-slate-400">github.com/infinity-aggarwalharshul</div></div>
               <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-semibold">Open &nearr;</span>
@@ -4910,9 +5394,337 @@
               </a>
             </div>
           </div>`;
+      } else if (mod === 'cloudserver') {
+        titleEl.textContent = 'Cloud Server & Real-Time Cluster Console';
+        bodyEl.innerHTML = '<div class="text-cyan-300 text-xs">Loading live Cloud Server telemetry...</div>';
+        document.getElementById('universalModal').classList.remove('hidden');
+        document.getElementById('universalModal').classList.add('flex');
+        const st = await DB.getCloudStatus();
+        const nodes = (st && st.nodes) ? st.nodes : [];
+        const adapters = (st && st.cloud_adapters) ? st.cloud_adapters : [];
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900 border border-cyan-500/30"><div class="text-cyan-300 font-bold">Server Runtime</div><div class="text-white font-semibold mt-0.5 truncate">${escapeHtml(st?.server || 'Static PWA')}</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/30"><div class="text-emerald-300 font-bold">Database Engine</div><div class="text-white font-semibold mt-0.5 truncate">${escapeHtml(st?.db_engine || DB.mode)}</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/30"><div class="text-amber-300 font-bold">SSE Subscribers</div><div class="text-white font-bold text-base">${st?.realtime?.subscribers ?? 1}</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-indigo-500/30"><div class="text-indigo-300 font-bold">Uptime</div><div class="text-white font-mono font-semibold mt-0.5">${Number(st?.uptime_seconds || 0).toFixed(1)}s</div></div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-cyan-300">Cloud Server &amp; Edge Cluster Sync</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="cloudRegionSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white">
+                  <option value="All Global Regions">All Global Regions</option>
+                  <option value="Mumbai (ap-south-1)">Mumbai (ap-south-1)</option>
+                  <option value="US-East (us-east-1)">US-East (us-east-1)</option>
+                  <option value="EU-Central (Frankfurt)">EU-Central (Frankfurt)</option>
+                </select>
+                <label class="flex items-center gap-1 text-[11px] text-slate-200 cursor-pointer">
+                  <input id="cloudAutoScaleCheck" type="checkbox" checked class="accent-emerald-400" />
+                  <span>Auto-Scale</span>
+                </label>
+                <button type="button" onclick="purgeCloudEdgeCache()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Purge Cache</button>
+                <button type="button" onclick="deployCloudServerCluster()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Sync &amp; Deploy Cloud Nodes</button>
+              </div>
+            </div>
+            <div id="cloudServerStatusBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              ${nodes.map(n => `
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/35">
+                  <strong class="text-white">${escapeHtml(n.region || n.node_id)}</strong>
+                  <div class="text-emerald-300">${escapeHtml(n.status || 'online')} • ${Number(n.latency_ms || 15)}ms • ${n.auto_scale ? 'Auto-Scale' : 'Fixed'}</div>
+                </div>`).join('')}
+            </div>
+            <div id="cloudClusterLog" class="text-[11px] font-mono text-slate-400">Cloud Server Ready • Supports Docker, Railway, Render, Fly.io, VPS &amp; Cloudflare Edge</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">Cloud &amp; Real-Time Database Adapters</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="openDrawerModule('realtimedb')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 font-semibold">Open Real-Time DB &rarr;</button>
+                <button type="button" onclick="openDrawerModule('enterprise')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 font-semibold">10T SQL Console &rarr;</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${adapters.map(a => `
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+                  <div><strong class="text-white">${escapeHtml(a.name)}</strong><div class="text-slate-400">${escapeHtml(a.mode)}</div></div>
+                  <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-semibold shrink-0">${escapeHtml(a.status)}</span>
+                </div>`).join('')}
+            </div>
+          </div>`;
+        return;
+      } else if (mod === 'realtimedb') {
+        titleEl.textContent = 'Real-Time Database & Live SSE Event Engine';
+        bodyEl.innerHTML = '<div class="text-cyan-300 text-xs">Syncing Real-Time Database snapshot...</div>';
+        document.getElementById('universalModal').classList.remove('hidden');
+        document.getElementById('universalModal').classList.add('flex');
+        await renderRealtimeDbModalBody();
+        return;
+      } else if (mod === 'automation') {
+        titleEl.textContent = 'n8n.io & Free / Paid Automation Hub';
+        bodyEl.innerHTML = '<div class="text-cyan-300 text-xs">Loading n8n &amp; automation workflows...</div>';
+        document.getElementById('universalModal').classList.remove('hidden');
+        document.getElementById('universalModal').classList.add('flex');
+        await renderAutomationHubModalBody();
+        return;
       }
       document.getElementById('universalModal').classList.remove('hidden');
       document.getElementById('universalModal').classList.add('flex');
+    }
+
+    async function renderRealtimeDbModalBody() {
+      const bodyEl = document.getElementById('modalBody');
+      if (!bodyEl) return;
+      const snap = await DB.getRealtimeSnapshot(state.realtime.selectedCollection || 'all');
+      const cols = Object.keys(snap.collections || {});
+      const records = snap.records || [];
+      const events = snap.events || [];
+      bodyEl.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/35"><div class="text-emerald-300 font-bold">Transport</div><div class="text-white font-semibold mt-0.5">${DB.mode === 'sqlite' ? 'SSE Live Stream ●' : 'BroadcastChannel + IDB ●'}</div></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-cyan-500/35"><div class="text-cyan-300 font-bold">Live Records</div><div class="text-white font-bold text-base">${records.length}</div></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/35"><div class="text-amber-300 font-bold">Latest CDC Seq</div><div class="text-white font-mono font-bold text-base">#${snap.latest_seq || 0}</div></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-indigo-500/35"><div class="text-indigo-300 font-bold">Subscribers</div><div class="text-white font-bold text-base">${snap.subscribers || 1}</div></div>
+        </div>
+        <form onsubmit="publishRealtimeFromModal(event)" class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-cyan-300">Publish / Upsert Real-Time Record (Instant Sync)</span>
+            <button type="button" onclick="renderRealtimeDbModalBody()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Refresh</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="rtCollectionInput" required type="text" value="telemetry" placeholder="Collection (e.g. telemetry)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+            <input id="rtKeyInput" required type="text" placeholder="Record Key (e.g. sensor-01)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+            <input id="rtValueInput" required type="text" value='{"status":"live","latency_ms":12}' placeholder='JSON Value e.g. {"ok":true}' class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-emerald-200 font-mono" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Publish to Real-Time DB &amp; Broadcast &rarr;</button>
+        </form>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="text-slate-400 font-semibold">Collection:</span>
+          <button type="button" onclick="state.realtime.selectedCollection='all'; renderRealtimeDbModalBody();" class="px-2.5 py-1 rounded-lg ${state.realtime.selectedCollection==='all'?'bg-cyan-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">All</button>
+          ${cols.map(c => `<button type="button" onclick="state.realtime.selectedCollection='${escapeHtml(c)}'; renderRealtimeDbModalBody();" class="px-2.5 py-1 rounded-lg ${state.realtime.selectedCollection===c?'bg-cyan-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">${escapeHtml(c)} (${snap.collections[c]})</button>`).join('')}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+            <div class="font-bold text-white">Real-Time Documents</div>
+            <div class="space-y-1.5 max-h-52 overflow-y-auto custom-scroll font-mono text-[11px]">
+              ${records.map(r => `
+                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-cyan-300">${escapeHtml(r.collection)}:${escapeHtml(r.record_key)}</span>
+                    <span class="text-amber-300">v${Number(r.version || 1)}</span>
+                  </div>
+                  <div class="text-emerald-200 break-all">${escapeHtml(JSON.stringify(r.data))}</div>
+                </div>`).join('') || '<div class="text-slate-400">No records in this collection.</div>'}
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+            <div class="font-bold text-white">Live CDC Change Stream</div>
+            <div id="rtLiveFeedList" class="space-y-1.5 max-h-52 overflow-y-auto custom-scroll font-mono text-[11px]">
+              ${events.map(ev => `
+                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="text-emerald-300 font-bold">#${escapeHtml(ev.seq)} ${escapeHtml(ev.event_type)}</span>
+                    <span class="text-slate-400">${escapeHtml((ev.created_at || '').slice(11, 19))}</span>
+                  </div>
+                  <div class="text-cyan-200 truncate">${escapeHtml(ev.collection)} / ${escapeHtml(ev.record_key)}</div>
+                </div>`).join('') || '<div class="text-slate-400">Waiting for real-time events...</div>'}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function publishRealtimeFromModal(e) {
+      e.preventDefault();
+      const col = document.getElementById('rtCollectionInput')?.value.trim() || 'telemetry';
+      const key = document.getElementById('rtKeyInput')?.value.trim() || ('item-' + Date.now());
+      const rawVal = document.getElementById('rtValueInput')?.value.trim() || '{}';
+      let parsed;
+      try {
+        parsed = JSON.parse(rawVal);
+      } catch (err) {
+        parsed = { value: rawVal };
+      }
+      const res = await DB.publishRealtime(col, key, parsed, 'upsert');
+      if (res && res.ok) {
+        showToast(`Published ${col}:${key} to Real-Time DB ✓`);
+        await renderRealtimeDbModalBody();
+      } else {
+        showToast((res && res.error) || 'Failed to publish record.');
+      }
+    }
+
+    async function renderAutomationHubModalBody() {
+      const bodyEl = document.getElementById('modalBody');
+      if (!bodyEl) return;
+      const data = await DB.getWorkflows();
+      const catalog = (data && data.catalog) || state.automation.catalog;
+      const workflows = (data && data.workflows) || state.automation.workflows;
+      const runs = (data && data.recent_runs) || state.automation.runs;
+      const f = state.automation.filter || 'all';
+      const filteredCatalog = catalog.filter(t => f === 'all' || t.pricing_tier === f);
+      const webhookBase = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://127.0.0.1:8000';
+      bodyEl.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-cyan-500/10 border border-orange-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-white text-sm">Aligned with n8n (n8n.io) + Free &amp; Paid Automation Platforms</div>
+            <div class="text-slate-300">Import/export standard n8n workflow JSON, receive webhooks, and trigger automated flows synced to Real-Time DB.</div>
+          </div>
+          <a href="https://n8n.io/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-orange-500 text-slate-950 font-bold hover:bg-orange-400 shrink-0">Open n8n.io &nearr;</a>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-cyan-300">Supported Automation Tools (Free Open-Source &amp; Paid SaaS)</span>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button type="button" onclick="state.automation.filter='all'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='all'?'bg-cyan-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">All (${catalog.length})</button>
+              <button type="button" onclick="state.automation.filter='free_oss'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='free_oss'?'bg-emerald-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">Free / Open-Source</button>
+              <button type="button" onclick="state.automation.filter='freemium_paid'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='freemium_paid'?'bg-amber-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">Freemium / Paid</button>
+              <button type="button" onclick="state.automation.filter='paid_enterprise'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='paid_enterprise'?'bg-indigo-500 text-white font-bold':'bg-slate-900 text-slate-300'}">Enterprise Paid</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${filteredCatalog.map(t => `
+              <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-400/50 transition block">
+                <div class="flex items-center justify-between gap-1">
+                  <strong class="text-white">${escapeHtml(t.name)}</strong>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.open_source ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-200'}">${t.open_source ? 'OSS/Free' : 'SaaS/Paid'}</span>
+                </div>
+                <div class="text-[10px] text-cyan-300 mt-0.5">${escapeHtml(t.tier)}</div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(t.protocol)} &nearr;</div>
+              </a>`).join('')}
+          </div>
+        </div>
+        <form onsubmit="createWorkflowFromModal(event)" class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-2.5 text-xs">
+          <div class="font-bold text-white">Create or Import n8n-Compatible Workflow</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="wfNameInput" required type="text" placeholder="Workflow Name (e.g. Lead Sync Flow)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+            <select id="wfPlatformSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200">
+              ${catalog.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${t.open_source ? 'Free/OSS' : 'Paid/Freemium'})</option>`).join('')}
+            </select>
+            <select id="wfTriggerSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-200">
+              <option value="webhook">Trigger: Webhook (POST)</option>
+              <option value="realtime_db">Trigger: Real-Time DB Change</option>
+              <option value="schedule">Trigger: Cron Schedule</option>
+            </select>
+          </div>
+          <input id="wfWebhookUrlInput" type="url" placeholder="Optional outbound n8n / Zapier / Make Webhook URL (https://...)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+          <textarea id="wfN8nJsonInput" rows="2" placeholder="Optional: Paste exported n8n workflow JSON ({&quot;name&quot;:..., &quot;nodes&quot;:[...], &quot;connections&quot;:{...}})" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-100 font-mono text-[11px]"></textarea>
+          <button type="submit" class="w-full py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Save Workflow &amp; Generate n8n Webhook &rarr;</button>
+        </form>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="space-y-2">
+            <div class="font-bold text-white">Active Workflows (${workflows.length})</div>
+            <div class="space-y-2 max-h-56 overflow-y-auto custom-scroll">
+              ${workflows.map(wf => `
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <strong class="text-white truncate">${escapeHtml(wf.name)}</strong>
+                    <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-200 text-[10px] font-bold uppercase shrink-0">${escapeHtml(wf.platform)}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400 font-mono truncate">Webhook: ${escapeHtml(webhookBase)}/api/v1/automation/webhook/${escapeHtml(wf.workflow_uid)}</div>
+                  <div class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+                    <button type="button" onclick="triggerWorkflowFromModal('${escapeHtml(wf.workflow_uid)}')" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Run Trigger</button>
+                    <button type="button" onclick="exportWorkflowN8nJson('${escapeHtml(wf.workflow_uid)}')" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-200 font-semibold">Export n8n JSON</button>
+                    <button type="button" onclick="safeCopyText('${escapeHtml(webhookBase)}/api/v1/automation/webhook/${escapeHtml(wf.workflow_uid)}', 'Copied n8n Webhook URL ✓')" class="px-2 py-1 rounded bg-slate-800 text-slate-200">Copy Hook</button>
+                    <button type="button" onclick="deleteWorkflowFromModal('${escapeHtml(wf.workflow_uid)}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300">Del</button>
+                  </div>
+                </div>`).join('') || '<div class="text-slate-400">No workflows created yet.</div>'}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="font-bold text-white">Recent Automation Executions (${runs.length})</div>
+            <div class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll font-mono text-[11px]">
+              ${runs.map(r => `
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                  <div class="flex items-center justify-between">
+                    <span class="text-cyan-300">${escapeHtml(r.workflow_uid)}</span>
+                    <span class="${r.status === 'Succeeded' ? 'text-emerald-300' : 'text-amber-300'} font-bold">${escapeHtml(r.status)} (${Number(r.duration_ms || 1)}ms)</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(r.platform)} • ${escapeHtml(r.trigger_source)}</div>
+                </div>`).join('') || '<div class="text-slate-400">Click "Run Trigger" on any workflow to execute and log a run.</div>'}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function createWorkflowFromModal(e) {
+      e.preventDefault();
+      const name = document.getElementById('wfNameInput')?.value.trim();
+      const platform = document.getElementById('wfPlatformSelect')?.value || 'n8n';
+      const trigger_type = document.getElementById('wfTriggerSelect')?.value || 'webhook';
+      const webhook_url = document.getElementById('wfWebhookUrlInput')?.value.trim() || '';
+      const n8n_json = document.getElementById('wfN8nJsonInput')?.value.trim() || null;
+      const cat = state.automation.catalog.find(t => t.id === platform);
+      const res = await DB.saveWorkflow({
+        name,
+        platform,
+        pricing_tier: cat ? cat.pricing_tier : 'free_oss',
+        trigger_type,
+        webhook_url,
+        n8n_json
+      });
+      if (res && res.ok) {
+        playShankhChime();
+        showToast(`Saved "${name}" (${platform.toUpperCase()}) ✓`);
+        await renderAutomationHubModalBody();
+      } else {
+        showToast((res && res.error) || 'Could not save workflow.');
+      }
+    }
+
+    async function triggerWorkflowFromModal(uid) {
+      const wf = state.automation.workflows.find(w => w.workflow_uid === uid);
+      const res = await DB.triggerWorkflow({
+        workflow_uid: uid,
+        dispatch_live: Boolean(wf && wf.webhook_url),
+        payload: { event: 'chavpk.manual_trigger', user: state.currentUser?.username || 'guest', timestamp: new Date().toISOString() }
+      });
+      if (res && res.ok) {
+        playShankhChime();
+        showToast(`Workflow "${uid}" executed ✓`);
+      } else {
+        showToast((res && res.error) || 'Workflow execution finished with warning.');
+      }
+      await renderAutomationHubModalBody();
+    }
+
+    function exportWorkflowN8nJson(uid) {
+      const wf = state.automation.workflows.find(w => w.workflow_uid === uid);
+      if (!wf) return;
+      const def = wf.definition || DB._buildLocalN8nJson(wf.name, wf.workflow_uid, wf.trigger_type, wf.webhook_url);
+      const blob = new Blob([JSON.stringify(def, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${wf.workflow_uid}.n8n.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${wf.workflow_uid}.n8n.json for n8n.io ✓`);
+    }
+
+    async function deleteWorkflowFromModal(uid) {
+      await DB.deleteWorkflow(uid);
+      showToast(`Removed workflow ${uid}`);
+      await renderAutomationHubModalBody();
+    }
+
+    function onRealtimeEventReceived(ev) {
+      if (!ev) return;
+      if (typeof ev.seq === 'number' && ev.seq > state.realtime.latestSeq) state.realtime.latestSeq = ev.seq;
+      state.realtime.events = [ev, ...(state.realtime.events || [])].slice(0, 30);
+      const hb = document.getElementById('homeRealtimeBadge');
+      if (hb) hb.textContent = `Live DB (#${state.realtime.latestSeq || state.realtime.events.length}) ●`;
+      const rtList = document.getElementById('rtLiveFeedList');
+      if (rtList) {
+        const div = document.createElement('div');
+        div.className = 'p-2 rounded-lg bg-slate-950 border border-emerald-500/40';
+        div.innerHTML = `<div class="flex items-center justify-between text-[10px]"><span class="text-emerald-300 font-bold">#${escapeHtml(ev.seq)} ${escapeHtml(ev.event_type)}</span><span class="text-slate-400">${escapeHtml((ev.created_at || '').slice(11, 19))}</span></div><div class="text-cyan-200 truncate">${escapeHtml(ev.collection)} / ${escapeHtml(ev.record_key)}</div>`;
+        rtList.prepend(div);
+      }
+      if (window._homeChartInstance && window._homeChartInstance.data?.datasets?.[0]) {
+        const ds = window._homeChartInstance.data.datasets[0].data;
+        ds[ds.length - 1] = Number(ds[ds.length - 1] || 44) + 1;
+        window._homeChartInstance.update('none');
+      }
     }
 
     function runScholarAnalysis() {
@@ -5522,11 +6334,11 @@
       const q = (inp?.value || '').trim();
       if (!q) return;
       const persona = document.getElementById('voicePersonaSelect')?.value || 'support';
-      const reply = `[${persona.toUpperCase()} AI] Understood: "${q}". Resolved automatically and logged to client CRM &amp; calendar.`;
+      const reply = `[${persona.toUpperCase()} AI] Understood: "${q}". Resolved automatically and logged to client CRM & calendar.`;
       const box = document.getElementById('voiceTranscriptBox');
       if (box) {
         box.innerHTML += `<div><strong class="text-amber-300">Customer:</strong> ${escapeHtml(q)}</div>`;
-        box.innerHTML += `<div><strong class="text-emerald-300">Voice AI:</strong> ${reply}</div>`;
+        box.innerHTML += `<div><strong class="text-emerald-300">Voice AI:</strong> ${escapeHtml(reply)}</div>`;
         box.scrollTop = box.scrollHeight;
       }
       inp.value = '';
@@ -5640,6 +6452,10 @@
         } catch (e) {}
       }
       if (c) { c.connected = true; c.sample = 'Local PC Bridge Armed (Scoped Upload Ready)'; }
+      const badge = document.getElementById('localMachineStatusBadge');
+      if (badge) { badge.textContent = 'Bridge Connected ✓'; badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold'; }
+      const term = document.getElementById('localMachineTerminal');
+      if (term) term.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${escapeHtml(c ? c.sample : 'Local Bridge Ready')} ✓</div>`;
       showToast('Local PC / Laptop Bridge Ready (Scoped File Access Armed ✓)');
     }
 
@@ -5752,9 +6568,20 @@
         const docBox = document.getElementById('wordDocBodyInput');
         if (docBox) docBox.value = `Imported Client File: ${f.name}\n\n` + txt.slice(0, 3000);
         if (f.name.toLowerCase().endsWith('.csv')) {
-          const lines = txt.trim().split(/\r?\n/).slice(1, 10);
+          const splitCsvRow = (line) => {
+            const cols = []; let cur = ''; let inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (ch === '"') { inQ = !inQ; }
+              else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+              else cur += ch;
+            }
+            cols.push(cur.trim());
+            return cols;
+          };
+          const lines = txt.trim().split(/\r?\n/).slice(1, 25);
           const parsed = lines.map(l => {
-            const cols = l.split(',');
+            const cols = splitCsvRow(l);
             return { item: cols[0] || 'Row', qty: Number(cols[1]) || 1, val: Number(cols[2]) || 100 };
           });
           if (parsed.length) { state.sheetRows = parsed; renderInbuiltSpreadsheet(); }
@@ -5775,7 +6602,7 @@
 
     function exportInbuiltWordDoc() {
       const title = document.getElementById('wordDocTitleInput')?.value || 'CHAVPK Report';
-      const body = (document.getElementById('wordDocBodyInput')?.value || '').replace(/\n/g, '<br/>');
+      const body = escapeHtml(document.getElementById('wordDocBodyInput')?.value || '').replace(/\n/g, '<br/>');
       const docHtml = `<html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body><h1>${escapeHtml(title)}</h1><p>${body}</p></body></html>`;
       const blob = new Blob([docHtml], { type: 'application/msword' });
       const url = URL.createObjectURL(blob);
@@ -5820,14 +6647,14 @@
       const q = (inp?.value || '').trim() || 'Enterprise AI benchmarks 2026';
       state.webBrowseEnabled = true;
       const lbl = document.getElementById('webBrowseLabel');
-      if (lbl) lbl.textContent = 'Web Browse: ON';
+      if (lbl) lbl.textContent = 'Real-Time Web: ON';
       if (st) st.textContent = `Researched "${q.slice(0, 32)}" ✓`;
       if (studio === 'codestudio') {
         const notes = document.getElementById('codeDebugNotes');
         if (notes) notes.innerHTML = `<strong class="text-cyan-300">🌐 Web Research (${escapeHtml(q)}):</strong> Retrieved latest API &amp; security best practices and applied to Code AI context.`;
       } else if (studio === 'studio') {
         const asset = document.getElementById('canvasAssetStatus');
-        if (asset) asset.textContent = `🌐 Web Research: "${q}" — Trending hooks &amp; CTR benchmarks ready.`;
+        if (asset) asset.textContent = `🌐 Web Research: "${q}" — Trending hooks & CTR benchmarks ready.`;
       } else if (studio === 'voiceai') {
         const box = document.getElementById('voiceTranscriptBox');
         if (box) { box.innerHTML += `<div><strong class="text-cyan-300">🌐 Web Research:</strong> Grounded response context with "${escapeHtml(q)}".</div>`; box.scrollTop = box.scrollHeight; }
@@ -5954,7 +6781,7 @@
     // ==================== TURBO MODE, AUTOMATION, LOCAL MACHINE BRIDGE & CALENDAR CONNECTORS ====================
     function connectLocalMachineNode() {
       const os = document.getElementById('localOsSelect')?.value || 'macOS (Apple Silicon M-Series)';
-      const scope = document.getElementById('localScopeSelect')?.value || 'Antigravity Turbo Auto-Bridge';
+      const scope = document.getElementById('localScopeSelect')?.value || 'ChitraFlow Turbo Auto-Bridge';
       const c = state.connectors.find(x => x.id === 'c_local_pc');
       if (c) {
         c.connected = true;
@@ -5993,8 +6820,8 @@
       }
       if (enabled) {
         const c = state.connectors.find(x => x.id === 'c_local_pc');
-        if (c && !c.connected) { c.connected = true; c.sample = 'Auto-Paired via Antigravity Turbo Mode'; }
-        showToast('Antigravity Turbo Mode Armed: Local Machine Bridge + Auto-Pilot Ready ⚡');
+        if (c && !c.connected) { c.connected = true; c.sample = 'Auto-Paired via ChitraFlow Turbo Mode'; }
+        showToast('ChitraFlow Turbo Mode Armed: Local Machine Bridge + Auto-Pilot Ready ⚡');
       }
     }
 
@@ -6235,6 +7062,7 @@
         const url = URL.createObjectURL(blob);
         const win = window.open(url, '_blank', 'noopener,noreferrer');
         if (win) opened = true;
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
       } catch (e) {}
 
       if (!opened) {
@@ -6250,8 +7078,17 @@
           document.getElementById('universalModal').classList.add('flex');
         }
       }
-      showToast(`Opened ${isCode ? 'Code AI Studio' : 'Rapid Prototyping Tool'} Full-Screen Workspace ✓`);
+      const wsName = isCode ? 'Code AI Studio' : (isDs ? 'Data Science & AutoML Workbench' : 'Rapid Prototyping Tool');
+      showToast(`Opened ${wsName} Full-Screen Workspace ✓`);
     }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('proSuiteMenu');
+      const btn = document.getElementById('proSuiteNavBtn');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        menu.classList.add('hidden');
+      }
+    });
 
     // ==================== INIT APP ====================
     window.addEventListener('DOMContentLoaded', async () => {
@@ -6269,6 +7106,7 @@
       renderInbuiltSpreadsheet();
 
       await DB.init();
+      DB.connectRealtimeStream();
       const meRes = await DB.me();
       if (meRes && meRes.ok && meRes.user) {
         state.currentUser = meRes.user;
@@ -6286,7 +7124,7 @@
 
       const ctx = document.getElementById('homeAnalyticsChart');
       if (ctx && window.Chart) {
-        new Chart(ctx, {
+        window._homeChartInstance = new Chart(ctx, {
           type: 'line',
           data: {
             labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],

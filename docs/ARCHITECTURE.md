@@ -1,4 +1,4 @@
-# The CHAVPK — System Architecture
+# CHAVPK Chaitanya — System Architecture
 
 ## Overview
 
@@ -80,10 +80,12 @@ This is per-account isolation, not shared organization-level access. Vector sear
 
 The current SQLite schema is initialized in `server.py` and contains `users`, `sessions`, `otp_challenges`, `email_verifications`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, `vector_tenants`, `realtime_records`, `realtime_events`, `automation_workflows`, and `automation_runs`.
 
-### Real-Time Database & n8n Automation Architecture
+### Real-Time Database & ChitraFlow Automation Architecture
 - **Change Data Capture (CDC) & SSE:** Mutations to `realtime_records`, `users`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, and `automation_*` append an immutable row to `realtime_events` (`seq`, `event_type`, `collection`, `record_key`, `payload_json`) and broadcast via `RealtimeHub` to active `/api/v1/realtime/stream` SSE connections.
-- **Offline Real-Time Sync:** When running statically without `server.py`, `DB` uses IndexedDB v2 object stores plus `BroadcastChannel('chavpk_realtime_db')` for live multi-tab synchronization.
-- **Automation compatibility:** `build_n8n_workflow_json` produces n8n-compatible Webhook/Schedule, Set, and HTTP Request node exports. The app supports generic inbound/outbound HTTP webhook exchange, not native connectors or automatic database-change triggers. The n8n catalog entry is fair-code; consult n8n licensing for deployment terms.
+- **Offline Real-Time Sync:** When running statically without `server.py`, `DB` uses IndexedDB v2 object stores plus `BroadcastChannel('chavpk_realtime_db')` for same-browser-profile multi-tab updates. It is not cross-device synchronization, and local tabs are not reported as SSE subscribers.
+- **Automation compatibility:** ChitraFlow stores workflow metadata, records manual/inbound-webhook runs, and supports generic HTTP webhook exchange. Compatible n8n JSON is optional import/export interoperability only; imported workflow graphs are not executed by the app. It has no native connectors, background scheduler, or automatic database-change triggers.
+- **Cloud/runtime metadata:** `/api/v1/cloud/status` reports the running app/server and database runtime. `/api/v1/cloud/sync` stores region and operation-request metadata and emits local events; neither route provisions infrastructure or configures an external cloud provider.
+- **Vault storage:** Static mode stores file Blobs in browser IndexedDB. Server mode stores uploaded bytes in SQLite `cloud_vault` BLOBs, scopes access to the authenticated user, and supports download/delete. The app does not apply file encryption or compression; provider-backed object storage is not implemented. Legacy metadata-only records have no downloadable content.
 
 ---
 
@@ -98,6 +100,7 @@ const DB = {
     async register(payload) { ... },
     async publishRealtime(collection, record_key, data) { ... },
     async saveWorkflow(payload) { ... },
+    async uploadVault(file) { ... },
     // ... plus IndexedDB v2 + BroadcastChannel fallback
 };
 ```
@@ -188,9 +191,7 @@ Input Query (from user)
 - Enterprise monthly prices are proposed and sales-assisted; billing, team access control, and contracted service levels are not implemented
 
 ### Founder Gating
-- INR conversion view requires `role='founder'` in DB
-- Founder-only views are intended to be gated in the UI; `/api/v1/db/stats` itself currently has no server-side role check
-- Client-side: `state.ownerMode` flag, enforced on every render cycle
+- `/api/v1/db/stats` requires an authenticated account with `role='founder'`; other founder-only UI controls are not substitutes for API authorization.
 
 ---
 

@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import http.client
 import json
 import tempfile
@@ -16,6 +18,13 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
         cls.db_path = server.Path(cls.temp_dir.name) / "rt_test.db"
         server.init_db(cls.db_path)
         server.ChavpkHandler.db_path = cls.db_path
+        conn = server.get_connection(cls.db_path)
+        try:
+            cls.founder_token = server.create_session(conn, 1)
+            cls.member_token = server.create_session(conn, 2)
+            conn.commit()
+        finally:
+            conn.close()
         cls.httpd = server.ChavpkHTTPServer(("127.0.0.1", 0), server.ChavpkHandler)
         cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
         cls.thread.start()
@@ -28,9 +37,11 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
         cls.thread.join()
         cls.temp_dir.cleanup()
 
-    def request_json(self, path, body=None, method="GET"):
+    def request_json(self, path, body=None, method="GET", token=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port)
         headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         encoded = json.dumps(body) if body is not None else None
         conn.request(method, path, encoded, headers)
         resp = conn.getresponse()
@@ -38,9 +49,10 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
         conn.close()
         return resp.status, json.loads(raw)
 
-    def request_raw(self, path, method="GET"):
+    def request_raw(self, path, method="GET", token=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port)
-        conn.request(method, path)
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
+        conn.request(method, path, headers=headers)
         resp = conn.getresponse()
         raw = resp.read()
         headers = dict(resp.getheaders())
@@ -51,7 +63,7 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
         status, snap = self.request_json("/api/v1/realtime/snapshot", method="GET")
         self.assertEqual(status, 200)
         self.assertTrue(snap["ok"])
-        self.assertGreaterEqual(len(snap["records"]), 3)
+        self.assertFalse(any(event["event_type"] == "record.seeded" for event in snap["events"]))
 
         status, pub1 = self.request_json(
             "/api/v1/realtime/publish",
@@ -93,6 +105,110 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
         )
         self.assertEqual(status, 400)
         self.assertFalse(bad["ok"])
+
+    def test_fresh_database_has_no_sample_vault_realtime_or_workflow_records(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            fresh_db = server.Path(temp_dir) / "fresh.db"
+            server.init_db(fresh_db)
+            conn = server.get_connection(fresh_db)
+            try:
+                for table in ("cloud_vault", "realtime_records", "realtime_events", "automation_workflows"):
+                    count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                    self.assertEqual(count, 0, table)
+            finally:
+                conn.close()
+
+    def test_vault_upload_download_and_owner_isolation(self):
+        content = b"private vault file contents"
+        status, unauthorized = self.request_json(
+            "/api/v1/vault/upload",
+            {
+                "file_name": "report.txt",
+                "file_type": "text/plain",
+                "content_base64": base64.b64encode(content).decode("ascii"),
+            },
+            method="POST",
+        )
+        self.assertEqual(status, 401)
+        self.assertFalse(unauthorized["ok"])
+
+        status, uploaded = self.request_json(
+            "/api/v1/vault/upload",
+            {
+                "file_name": "../private/report.txt",
+                "file_type": "text/plain",
+                "content_base64": base64.b64encode(content).decode("ascii"),
+            },
+            method="POST",
+            token=self.member_token,
+        )
+        self.assertEqual(status, 201)
+        file_record = uploaded["file"]
+        self.assertEqual(file_record["file_name"], "report.txt")
+        self.assertEqual(file_record["content_bytes"], len(content))
+        self.assertEqual(file_record["content_sha256"], hashlib.sha256(content).hexdigest())
+        self.assertEqual(file_record["encryption"], "Not encrypted at application layer")
+
+        status, own_files = self.request_json(
+            "/api/v1/vault/list", token=self.member_token
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual([item["id"] for item in own_files["files"]], [file_record["id"]])
+        status, other_files = self.request_json(
+            "/api/v1/vault/list", token=self.founder_token
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(other_files["files"], [])
+
+        download_path = f"/api/v1/vault/{file_record['id']}/download"
+        status, _, downloaded = self.request_raw(download_path, token=self.member_token)
+        self.assertEqual(status, 200)
+        self.assertEqual(downloaded, content)
+        status, _, _ = self.request_raw(download_path, token=self.founder_token)
+        self.assertEqual(status, 404)
+
+        status, _ = self.request_json(
+            f"/api/v1/vault/{file_record['id']}", method="DELETE", token=self.founder_token
+        )
+        self.assertEqual(status, 404)
+        status, deleted = self.request_json(
+            f"/api/v1/vault/{file_record['id']}", method="DELETE", token=self.member_token
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(deleted["ok"])
+
+    def test_vault_rejects_malformed_empty_and_oversized_content(self):
+        for encoded in ("not-base64!", ""):
+            status, response = self.request_json(
+                "/api/v1/vault/upload",
+                {"file_name": "file.bin", "content_base64": encoded},
+                method="POST",
+                token=self.member_token,
+            )
+            self.assertEqual(status, 400)
+            self.assertFalse(response["ok"])
+
+        oversized = b"x" * (server.MAX_VAULT_FILE_BYTES + 1)
+        status, response = self.request_json(
+            "/api/v1/vault/upload",
+            {
+                "file_name": "large.bin",
+                "content_base64": base64.b64encode(oversized).decode("ascii"),
+            },
+            method="POST",
+            token=self.member_token,
+        )
+        self.assertEqual(status, 413)
+        self.assertFalse(response["ok"])
+
+    def test_database_stats_require_founder_role(self):
+        status, _ = self.request_json("/api/v1/db/stats")
+        self.assertEqual(status, 401)
+        status, _ = self.request_json("/api/v1/db/stats", token=self.member_token)
+        self.assertEqual(status, 403)
+        status, stats = self.request_json("/api/v1/db/stats", token=self.founder_token)
+        self.assertEqual(status, 200)
+        self.assertTrue(stats["ok"])
 
     def test_cloud_server_status_and_sync(self):
         status, cloud = self.request_json("/api/v1/cloud/status", method="GET")

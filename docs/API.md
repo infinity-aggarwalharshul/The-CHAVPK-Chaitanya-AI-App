@@ -1,4 +1,4 @@
-# The CHAVPK — API Reference
+# CHAVPK Chaitanya — API Reference
 
 **Base URL:** `http://127.0.0.1:8000`
 **Content-Type:** `application/json`  
@@ -21,18 +21,19 @@ The server implements the versioned `/api/v1/*` routes below. Some operations ar
 | `GET` | `/api/v1/payments/history` | Optional | Read payment history |
 | `POST` | `/api/v1/tasks/execute` | Optional | Record a simulated task execution |
 | `GET` | `/api/v1/tasks/history` | Optional | Read task history |
-| `GET` | `/api/v1/vault/list` | Optional | Read vault metadata |
-| `POST` | `/api/v1/vault/upload` | Optional | Record vault metadata (not file bytes) |
-| `DELETE` | `/api/v1/vault/{id}` | Optional | Delete vault metadata |
+| `GET` | `/api/v1/vault/list` | Required | List the signed-in user's vault files |
+| `POST` | `/api/v1/vault/upload` | Required | Store a file and its metadata (maximum 1 MB) |
+| `GET` | `/api/v1/vault/{id}/download` | Required | Download a file owned by the signed-in user |
+| `DELETE` | `/api/v1/vault/{id}` | Required | Delete a file owned by the signed-in user |
 | `POST` | `/api/v1/contact` | None | Submit a support message |
-| `GET` | `/api/v1/db/stats` | None | Read aggregate counts and recent users |
+| `GET` | `/api/v1/db/stats` | Founder required | Read aggregate counts and recent users |
 | `GET` | `/api/v1/realtime/stream` | None | Live SSE real-time DB stream (`text/event-stream`, `?since=`, `?once=1`) |
 | `GET` | `/api/v1/realtime/snapshot` | None | Snapshot of `realtime_records`, `realtime_events`, and collections |
 | `POST` | `/api/v1/realtime/publish` | Optional | Upsert or delete a real-time document and broadcast via SSE |
 | `GET` | `/api/v1/cloud/status` | None | Cloud Server runtime, SQLite WAL status, SSE subscribers, and adapters |
 | `POST` | `/api/v1/cloud/sync` | None | Sync cloud cluster nodes in `cloud_nodes` and broadcast CDC event |
 | `GET` | `/api/v1/automation/workflows` | None | List automation workflows, execution runs, and supported tool catalog |
-| `POST` | `/api/v1/automation/workflows` | None | Create or import an n8n-compatible JSON workflow |
+| `POST` | `/api/v1/automation/workflows` | None | Create a ChitraFlow record or import compatible JSON |
 | `POST` | `/api/v1/automation/trigger` | None | Execute a workflow and optionally dispatch outbound webhook |
 | `POST` | `/api/v1/automation/webhook/{workflow_uid}` | None | Inbound webhook receiver for n8n, Activepieces, Make, Zapier, etc. |
 | `DELETE` | `/api/v1/automation/workflows/{workflow_uid}` | None | Delete an automation workflow |
@@ -104,9 +105,9 @@ Proposed sales-assisted monthly packages shown in the UI are $1,000, $2,500, and
 
 ## Vault and administrative routes
 
-Vault upload accepts metadata fields `file_name`, `file_type`, `orig_mb`, and `comp_mb`; it does not upload or persist file contents.
+Vault uploads require `file_name`, optional `file_type`, and `content_base64` containing the complete file bytes. Files must be non-empty and no larger than 1,000,000 bytes. File bytes are stored in SQLite as a BLOB with a SHA-256 digest; the app does not encrypt them at the application layer, compress them, or send them to a cloud storage provider.
 
-The payment history, task history, vault list/upload/delete, and database statistics routes currently do not enforce user or founder authorization. Unauthenticated history calls may return global records. These routes must not be exposed to untrusted users in a production deployment without access-control changes. The contact route accepts `name`, `email`, and `message`.
+All vault list, upload, download, and delete operations require a valid session and are scoped to that user. Existing metadata-only records are retained but cannot be downloaded. `/api/v1/db/stats` requires an authenticated founder account and returns aggregate counts plus limited profile fields for recent users. The payment and task history routes retain legacy optional-auth behavior and should not be exposed to untrusted users in a production deployment without further access-control changes. The contact route accepts `name`, `email`, and `message`.
 
 ## Real-Time Database & Cloud Server
 
@@ -121,13 +122,13 @@ The payment history, task history, vault list/upload/delete, and database statis
 - `GET /api/v1/cloud/status` returns server version, hostname, Python runtime, uptime, SQLite WAL journal status, DB size, active SSE subscribers, and adapter configuration indicators. Configured external adapter environment variables are not connectivity/health checks. Qdrant has separate optional vector endpoints.
 - `POST /api/v1/cloud/sync` records requested region/autoscaling/cache-purge metadata in `cloud_nodes` and emits local CDC events. It does not provision cloud resources, autoscale compute, purge a provider cache, or contact cloud providers. The response exposes `resources_provisioned`, `autoscaling_performed`, and `cache_purge_performed` as false.
 
-## n8n.io & Automation Webhooks
+## ChitraFlow Automation & Webhooks
 
-- `GET /api/v1/automation/workflows` returns saved workflows, recent `automation_runs`, and the catalog of 11 webhook-compatible platforms (`n8n`, `Activepieces`, `Windmill`, `Kestra`, `Node-RED`, `Make`, `Zapier`, `Pipedream`, `IFTTT`, `Microsoft Power Automate`, `Workato`). These are not provider-specific native integrations; n8n describes its license as fair-code, not open source.
-- `POST /api/v1/automation/workflows` accepts either structured metadata (`name`, `platform`, `pricing_tier`, `trigger_type`, `webhook_url`) or an imported `n8n_json` object containing a `nodes` array.
+- `GET /api/v1/automation/workflows` returns saved ChitraFlow workflow records, recent `automation_runs`, and a catalog of webhook-compatible external platforms. These are not provider-specific native integrations.
+- `POST /api/v1/automation/workflows` accepts structured metadata (`name`, `platform`, `pricing_tier`, `trigger_type`, `webhook_url`) or an imported `n8n_json` object containing a `nodes` array; n8n JSON is an interoperability format only.
 - Generated workflows support `webhook` and `schedule` triggers (hourly default). They post callback results to this app's `/api/v1/automation/webhook/{workflow_uid}` endpoint, not to the configured outbound dispatch URL. Set `CHAVPK_PUBLIC_URL` to the publicly reachable app base URL before importing the generated workflow into hosted n8n; the default localhost URL is only suitable for a local setup.
 - Database-change triggers are not generated or automatically dispatched. A schedule trigger runs in n8n after import/activation; it is not a CHAVPK background scheduler.
-- `POST /api/v1/automation/trigger` runs `workflow_uid` locally and, if `dispatch_live: true` and `webhook_url` is set, sends an HTTP POST to the external automation endpoint.
+- `POST /api/v1/automation/trigger` records a manual run and, if `dispatch_live: true` and `webhook_url` is set, sends an HTTP POST to the external automation endpoint. It does not execute the imported workflow graph itself.
 - `POST /api/v1/automation/webhook/{workflow_uid}` receives inbound JSON webhooks from n8n `HTTP Request` nodes or third-party automation platforms, stores payloads in `automation_runs` and `realtime_records` (`webhook_inbox`), and streams them over SSE.
 
 ## Enterprise vector search (optional)

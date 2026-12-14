@@ -10,6 +10,8 @@ Run: python server.py [--port 8000] [--host 127.0.0.1]
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import hashlib
 import hmac
 import ipaddress
@@ -48,6 +50,7 @@ VECTOR_NAMESPACE = uuid.UUID("c1c81bcc-4262-4e16-a4cc-b75df748f51a")
 VECTOR_REQUEST_TIMEOUT_SECONDS = 20
 MAX_VECTOR_DOCUMENT_CHARS = 50_000
 MAX_VECTOR_METADATA_BYTES = 8_192
+MAX_VAULT_FILE_BYTES = 1_000_000
 VECTOR_CHUNK_CHARS = 6_000
 VECTOR_CHUNK_OVERLAP_CHARS = 400
 MAX_REALTIME_PAYLOAD_BYTES = 32_768
@@ -423,7 +426,9 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                     file_type TEXT NOT NULL,
                     orig_mb REAL NOT NULL,
                     comp_mb REAL NOT NULL,
-                    encryption TEXT NOT NULL DEFAULT 'AES-256 + Chain',
+                    encryption TEXT NOT NULL DEFAULT 'Not encrypted at application layer',
+                    content_blob BLOB,
+                    content_sha256 TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL
                 );
 
@@ -491,6 +496,18 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                 """
             )
 
+            vault_columns = {
+                row["name"] for row in conn.execute("PRAGMA table_info(cloud_vault)").fetchall()
+            }
+            if "content_blob" not in vault_columns:
+                conn.execute("ALTER TABLE cloud_vault ADD COLUMN content_blob BLOB")
+            if "content_sha256" not in vault_columns:
+                conn.execute("ALTER TABLE cloud_vault ADD COLUMN content_sha256 TEXT NOT NULL DEFAULT ''")
+            conn.execute(
+                "UPDATE cloud_vault SET encryption = 'Not encrypted at application layer' "
+                "WHERE encryption = 'AES-256 + Chain'"
+            )
+
             count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
             if count == 0:
                 now = utc_now_iso()
@@ -542,82 +559,6 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                         now,
                     ),
                 )
-
-            vault_count = conn.execute("SELECT COUNT(*) FROM cloud_vault").fetchone()[0]
-            if vault_count == 0:
-                now = utc_now_iso()
-                conn.executemany(
-                    """
-                    INSERT INTO cloud_vault (file_name, file_type, orig_mb, comp_mb, encryption, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """,
-                    [
-                        ("Q4_Enterprise_Audit_Audio.mp3", "Audio", 42.0, 11.4, "AES-256 + Chain", now),
-                        ("Drone_Site_Inspection.mp4", "Video", 185.0, 48.2, "AES-256 + Chain", now),
-                        ("Chaitanya_Architecture_Scan.png", "Image", 14.5, 3.1, "AES-256 + Chain", now),
-                    ],
-                )
-
-            rt_count = conn.execute("SELECT COUNT(*) FROM realtime_records").fetchone()[0]
-            if rt_count == 0:
-                now = utc_now_iso()
-                seed_records = [
-                    ("cloud_nodes", "mumbai-ap-south-1", {"region": "Mumbai (ap-south-1)", "status": "configured", "auto_scale_requested": True, "wal_sync": "active"}, "cloud-console"),
-                    ("cloud_nodes", "us-east-1", {"region": "US-East (us-east-1)", "status": "configured", "auto_scale_requested": True, "wal_sync": "active"}, "cloud-console"),
-                    ("telemetry", "realtime-engine", {"engine": "SQLite3 WAL + SSE CDC", "status": "healthy"}, "system"),
-                ]
-                for col, key, payload, actor in seed_records:
-                    conn.execute(
-                        "INSERT INTO realtime_records (collection, record_key, data_json, version, updated_by, updated_at) VALUES (?, ?, ?, 1, ?, ?)",
-                        (col, key, json.dumps(payload, ensure_ascii=False), actor, now),
-                    )
-                    conn.execute(
-                        "INSERT INTO realtime_events (event_type, collection, record_key, payload_json, source, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                        ("record.seeded", col, key, json.dumps(payload, ensure_ascii=False), actor, now),
-                    )
-
-            wf_count = conn.execute("SELECT COUNT(*) FROM automation_workflows").fetchone()[0]
-            if wf_count == 0:
-                now = utc_now_iso()
-                seed_wfs = [
-                    (
-                        "wf-n8n-lead-sync",
-                        "CHAVPK Lead & Real-Time DB Sync (n8n)",
-                        "n8n",
-                        "free_oss",
-                        "webhook",
-                        "",
-                        build_n8n_workflow_json("CHAVPK Lead & Real-Time DB Sync (n8n)", "wf-n8n-lead-sync", "webhook"),
-                    ),
-                    (
-                        "wf-activepieces-crm",
-                        "Activepieces Open-Source CRM Bridge",
-                        "activepieces",
-                        "free_oss",
-                        "webhook",
-                        "",
-                        build_n8n_workflow_json("Activepieces Open-Source CRM Bridge", "wf-activepieces-crm", "webhook"),
-                    ),
-                    (
-                        "wf-make-upi-alert",
-                        "Make / Zapier Payment Ledger Notifier",
-                        "make",
-                        "freemium_paid",
-                        "webhook",
-                        "",
-                        build_n8n_workflow_json("Make / Zapier Payment Ledger Notifier", "wf-make-upi-alert", "webhook"),
-                    ),
-                ]
-                for uid, name, platform_name, tier, trig, wh_url, def_json in seed_wfs:
-                    conn.execute(
-                        """
-                        INSERT INTO automation_workflows (
-                            workflow_uid, name, platform, pricing_tier, trigger_type,
-                            webhook_url, definition_json, active, run_count, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, ?)
-                        """,
-                        (uid, name, platform_name, tier, trig, wh_url, json.dumps(def_json, ensure_ascii=False), now),
-                    )
 
             conn.commit()
         finally:
@@ -1324,18 +1265,71 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             with DB_LOCK:
                 conn = get_connection(self.db_path)
                 try:
+                    user = get_session_user(conn, self._extract_token())
+                    if user is None:
+                        self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "Sign in to access your vault."})
+                        return
                     rows = conn.execute(
-                        "SELECT id, file_name, file_type, orig_mb, comp_mb, encryption, created_at FROM cloud_vault ORDER BY id DESC LIMIT 50"
+                        """
+                        SELECT id, file_name, file_type, orig_mb, comp_mb, encryption,
+                               content_blob IS NOT NULL AS has_content,
+                               length(content_blob) AS content_bytes, content_sha256, created_at
+                        FROM cloud_vault WHERE user_id = ? ORDER BY id DESC LIMIT 50
+                        """,
+                        (user["id"],),
                     ).fetchall()
                     self._send_json(HTTPStatus.OK, {"ok": True, "files": [dict(r) for r in rows]})
                 finally:
                     conn.close()
             return
 
+        if path.startswith("/api/v1/vault/") and path.endswith("/download"):
+            raw_id = path.removeprefix("/api/v1/vault/").removesuffix("/download").strip("/")
+            if not raw_id.isdigit():
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Invalid file id"})
+                return
+            with DB_LOCK:
+                conn = get_connection(self.db_path)
+                try:
+                    user = get_session_user(conn, self._extract_token())
+                    if user is None:
+                        self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "Sign in to download vault files."})
+                        return
+                    row = conn.execute(
+                        "SELECT file_name, file_type, content_blob FROM cloud_vault WHERE id = ? AND user_id = ?",
+                        (int(raw_id), user["id"]),
+                    ).fetchone()
+                finally:
+                    conn.close()
+            if row is None or row["content_blob"] is None:
+                self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "File content is unavailable."})
+                return
+            filename = str(row["file_name"])
+            content_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+            fallback_name = re.sub(r"[^A-Za-z0-9._-]", "_", filename) or "download"
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", content_type)
+            self.send_header(
+                "Content-Disposition",
+                f"attachment; filename=\"{fallback_name}\"; filename*=UTF-8''{quote(filename)}",
+            )
+            self.send_header("Content-Length", str(len(row["content_blob"])))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(row["content_blob"])
+            return
+
         if path == "/api/v1/db/stats":
             with DB_LOCK:
                 conn = get_connection(self.db_path)
                 try:
+                    user = get_session_user(conn, self._extract_token())
+                    if user is None:
+                        self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "Sign in as the founder to inspect database records."})
+                        return
+                    if user["role"] != "founder":
+                        self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Founder access is required."})
+                        return
                     counts = {
                         "users": conn.execute("SELECT COUNT(*) FROM users").fetchone()[0],
                         "active_sessions": conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0],
@@ -1960,12 +1954,24 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/v1/vault/upload":
-            file_name = str(data.get("file_name", "")).strip()
-            file_type = str(data.get("file_type", "Document")).strip()
-            orig_mb = float(data.get("orig_mb", 1.0) or 1.0)
-            comp_mb = float(data.get("comp_mb", 0.27) or 0.27)
-            if not file_name:
-                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "file_name required"})
+            raw_file_name = str(data.get("file_name", "")).strip()
+            file_name = Path(raw_file_name.replace("\\", "/")).name
+            file_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", file_name)[:255].strip()
+            file_type = str(data.get("file_type", "application/octet-stream")).strip()[:255]
+            encoded_content = data.get("content_base64")
+            if not file_name or not isinstance(encoded_content, str):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "file_name and content_base64 are required."})
+                return
+            try:
+                content = base64.b64decode(encoded_content, validate=True)
+            except (ValueError, binascii.Error):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "content_base64 must contain valid Base64 data."})
+                return
+            if not content:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Empty files cannot be uploaded."})
+                return
+            if len(content) > MAX_VAULT_FILE_BYTES:
+                self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"ok": False, "error": f"Files must be {MAX_VAULT_FILE_BYTES // 1000} KB or smaller."})
                 return
             token = self._extract_token()
             now = utc_now_iso()
@@ -1973,13 +1979,32 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                 conn = get_connection(self.db_path)
                 try:
                     user = get_session_user(conn, token)
+                    if user is None:
+                        self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "Sign in to upload files to your vault."})
+                        return
+                    file_size_mb = len(content) / (1024 * 1024)
+                    content_sha256 = hashlib.sha256(content).hexdigest()
                     cur = conn.execute(
-                        "INSERT INTO cloud_vault (user_id, file_name, file_type, orig_mb, comp_mb, encryption, created_at) VALUES (?, ?, ?, ?, ?, 'AES-256 + Chain', ?)",
-                        (user["id"] if user else None, file_name, file_type, orig_mb, comp_mb, now),
+                        """
+                        INSERT INTO cloud_vault (
+                            user_id, file_name, file_type, orig_mb, comp_mb, encryption,
+                            content_blob, content_sha256, created_at
+                        ) VALUES (?, ?, ?, ?, ?, 'Not encrypted at application layer', ?, ?, ?)
+                        """,
+                        (user["id"], file_name, file_type or "application/octet-stream",
+                         file_size_mb, file_size_mb, content, content_sha256, now),
                     )
-                    row = conn.execute("SELECT id, file_name, file_type, orig_mb, comp_mb, encryption, created_at FROM cloud_vault WHERE id = ?", (cur.lastrowid,)).fetchone()
+                    row = conn.execute(
+                        """
+                        SELECT id, file_name, file_type, orig_mb, comp_mb, encryption,
+                               1 AS has_content, length(content_blob) AS content_bytes,
+                               content_sha256, created_at
+                        FROM cloud_vault WHERE id = ?
+                        """,
+                        (cur.lastrowid,),
+                    ).fetchone()
                     file_dict = dict(row)
-                    ev = record_realtime_event(conn, "vault.uploaded", "cloud_vault", str(file_dict["id"]), file_dict, source=user["username"] if user else "guest")
+                    ev = record_realtime_event(conn, "vault.uploaded", "cloud_vault", str(file_dict["id"]), file_dict, source=user["username"])
                     conn.commit()
                     REALTIME_HUB.broadcast(ev)
                     self._send_json(HTTPStatus.CREATED, {"ok": True, "file": file_dict})
@@ -2362,7 +2387,17 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             with DB_LOCK:
                 conn = get_connection(self.db_path)
                 try:
-                    conn.execute("DELETE FROM cloud_vault WHERE id = ?", (int(raw_id),))
+                    user = get_session_user(conn, self._extract_token())
+                    if user is None:
+                        self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "Sign in to delete vault files."})
+                        return
+                    cur = conn.execute(
+                        "DELETE FROM cloud_vault WHERE id = ? AND user_id = ?",
+                        (int(raw_id), user["id"]),
+                    )
+                    if cur.rowcount == 0:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "File not found."})
+                        return
                     ev = record_realtime_event(conn, "vault.deleted", "cloud_vault", raw_id, {"id": int(raw_id)}, source="vault")
                     conn.commit()
                     REALTIME_HUB.broadcast(ev)

@@ -280,7 +280,7 @@ class EnterpriseVectorApiTests(unittest.TestCase):
 
         status, uploaded = self.request(
             "/api/v1/vault/upload",
-            {"file_name": "smoke.txt", "file_type": "Document"},
+            {"file_name": "smoke.txt", "file_type": "text/plain", "content_base64": "c21va2U="},
             token,
         )
         self.assertEqual(status, 201)
@@ -297,9 +297,9 @@ class EnterpriseVectorApiTests(unittest.TestCase):
             {"name": "Smoke Test", "email": "smoke-test@example.com", "message": "Smoke test"},
         )
         self.assertEqual(status, 201)
-        status, stats = self.request("/api/v1/db/stats", method="GET")
-        self.assertEqual(status, 200)
-        self.assertIn("counts", stats)
+        status, stats = self.request("/api/v1/db/stats", method="GET", token=token)
+        self.assertEqual(status, 403)
+        self.assertIn("error", stats)
 
 
 if __name__ == "__main__":

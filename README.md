@@ -1,4 +1,4 @@
-# The CHAVPK — The ChitraHarsha Chaitanya AI App 🇮🇳
+# CHAVPK Chaitanya 🇮🇳
 
 <div align="center">
 
@@ -88,15 +88,20 @@ The single-page app includes simulated task previews, sample globe content, an F
 - **CHAVPK Scholar:** Deep research and novelty evaluation preview
 - **ChitraFlow Autonomous Execution:** Local Machine Bridge & Turbo Auto-Pilot orchestration across studios (zero third-party trademarked branding)
 
-### 🔗 n8n.io & Free / Paid Automation Hub
-- Compatible with **[n8n](https://n8n.io/)** workflow JSON and standard HTTP webhooks. n8n describes itself as fair-code (not open source); its self-hosted and cloud plans have separate terms and features.
-- The catalog lists webhook-compatible services, not native/provider-specific connectors. CHAVPK can generate/import n8n-style JSON, receive inbound webhooks, and dispatch HTTP POSTs to a configured outbound URL; provider accounts, credentials, and workflow execution remain external.
-- Generated workflows support webhook and hourly schedule triggers. Database-change triggers are not implemented. Configure `CHAVPK_PUBLIC_URL` to the public base URL before importing generated callbacks into a hosted n8n instance.
+### 🔗 ChitraFlow Automation Hub
+- ChitraFlow stores workflows in the selected backend and can record manual or inbound-webhook runs; it does not run as a background scheduler or provide native provider connectors.
+- The integrations catalog describes webhook-compatible external tools, not configured/verified connections. Compatible n8n workflow JSON can be imported/exported as an interoperability format; provider accounts, credentials, and execution remain external.
+- Generated compatible workflows support webhook and hourly schedule triggers when imported and activated in a compatible external runner. Database-change triggers are not implemented. Configure `CHAVPK_PUBLIC_URL` to the public base URL before importing callbacks into hosted services.
 
 ### ⚡ Real-Time Database & Cloud Runtime Telemetry
 - **Native Real-Time DB:** SQLite3 WAL mode with Change Data Capture (`realtime_records`, `realtime_events`) and **Server-Sent Events (`GET /api/v1/realtime/stream`)**
-- **Offline Real-Time Sync:** Browser `BroadcastChannel('chavpk_realtime_db')` + IndexedDB v2 stores (`realtime_records`, `realtime_events`, `automation_workflows`, `automation_runs`)
+- **Offline Real-Time Sync:** Browser `BroadcastChannel('chavpk_realtime_db')` + IndexedDB v2 stores (`realtime_records`, `realtime_events`, `automation_workflows`, `automation_runs`); BroadcastChannel shares updates between tabs in the same browser profile, not across devices.
 - **Cloud Server Console:** Reports the current app runtime, DB/WAL and SSE telemetry (`/api/v1/cloud/status`). `/api/v1/cloud/sync` stores region metadata and broadcasts a local CDC event; it does not provision servers, autoscale, purge caches, or connect Supabase/Firebase/Turso/Upstash. Qdrant is separately configurable for vector search. Deployment manifests are provided, but deployment and persistent storage must be configured with the hosting provider.
+
+### 📦 Cloud Storage & Multimodal Vault
+- Stores uploaded file bytes in the selected backend: browser IndexedDB in static mode or SQLite in server mode.
+- Server uploads require a signed-in user and are isolated to that user's vault; files are limited to 1 MB each. Legacy metadata-only entries remain listed as unavailable for download.
+- The app does not compress files, provide provider-backed cloud storage, or encrypt file content at the application layer. Browser vault data is local to the browser profile; server files use the server's SQLite database and its hosting/storage configuration.
 
 ### 🧭 Enterprise Problem-Solving Studio
 - Evidence-led intake for the problem, desired outcome, impact, urgency, feasibility, deadline, and constraints
@@ -180,7 +185,7 @@ Selected labels and messaging are translated into English · Hindi · Sanskrit �
   │  │ automation_workflows · automation_runs    │  │
   │  │ vector_tenants (optional vector isolation)│  │
   │  └─────────────────────────────────────────┘  │
-  │  REST + SSE (/api/v1/realtime/stream) + n8n  │
+  │  REST + SSE (/api/v1/realtime/stream) + ChitraFlow │
   └───────────────────────────────────────────────┘
 ```
 
@@ -194,12 +199,12 @@ Selected labels and messaging are translated into English · Hindi · Sanskrit �
 | `email_verifications` | Email verification state |
 | `payments` | UPI/CHC transaction records with UTR duplicate guard |
 | `task_executions` | Task execution records |
-| `cloud_vault` | Uploaded file metadata |
+| `cloud_vault` | Authenticated per-user file contents and metadata (SQLite server mode) |
 | `contact_messages` | Support tickets submitted by users |
 | `vector_tenants` | Stable per-account Qdrant tenant isolation IDs |
 | `realtime_records` | Real-time key/document store with version tracking (`UNIQUE(collection, record_key)`) |
 | `realtime_events` | Append-only Change Data Capture (CDC) event stream for SSE replay |
-| `automation_workflows` | n8n-compatible & free/paid automation workflow definitions |
+| `automation_workflows` | ChitraFlow workflow metadata and optional compatible JSON definitions |
 | `automation_runs` | Execution logs for manual triggers and inbound webhooks |
 
 ---
@@ -255,15 +260,18 @@ Base URL: `http://127.0.0.1:8000`
 | `POST` | `/api/v1/auth/otp` | None | Generate demo OTP |
 | `POST` | `/api/v1/payments/submit` | Optional | Record UPI/CHC payment reference |
 | `POST` | `/api/v1/tasks/execute` | Optional | Record a simulated task execution |
-| `GET/POST/DELETE` | `/api/v1/vault/*` | Optional | Vault metadata operations |
+| `GET` | `/api/v1/vault/list` | Token | List files in the signed-in user's vault |
+| `POST` | `/api/v1/vault/upload` | Token | Store file content and metadata (maximum 1 MB) |
+| `GET` | `/api/v1/vault/{id}/download` | Token | Download the signed-in user's stored file |
+| `DELETE` | `/api/v1/vault/{id}` | Token | Delete the signed-in user's file |
 | `POST` | `/api/v1/contact` | None | Submit support ticket |
-| `GET` | `/api/v1/db/stats` | None | Database counts and recent users |
+| `GET` | `/api/v1/db/stats` | Founder token | Database counts and recent users |
 | `GET` | `/api/v1/realtime/stream` | None | Live SSE real-time DB change stream (`?since=`, `?once=1`) |
 | `GET` | `/api/v1/realtime/snapshot` | None | Real-time collections, records, and recent CDC events |
 | `POST` | `/api/v1/realtime/publish` | Optional | Upsert/delete real-time document and broadcast via SSE |
 | `GET` | `/api/v1/cloud/status` | None | Cloud Server runtime, DB WAL status, and adapters |
-| `POST` | `/api/v1/cloud/sync` | None | Sync cloud cluster regions & purge edge state |
-| `GET/POST/DELETE` | `/api/v1/automation/workflows` | None | Manage n8n-compatible & free/paid automation workflows |
+| `POST` | `/api/v1/cloud/sync` | None | Save region/autoscaling/cache-purge request metadata only |
+| `GET/POST/DELETE` | `/api/v1/automation/workflows` | None | Manage ChitraFlow workflows; optional compatible JSON import/export |
 | `POST` | `/api/v1/automation/trigger` | None | Execute workflow & optionally dispatch outbound webhook |
 | `POST` | `/api/v1/automation/webhook/{id}` | None | Inbound webhook receiver for n8n, Make, Zapier, Activepieces |
 | `POST` | `/api/v1/enterprise/vectors/{upsert,search,delete}` | Token | Qdrant-backed account-scoped retrieval |
@@ -329,7 +337,7 @@ Password → PBKDF2-HMAC-SHA256 (100,000 iterations, 16-byte salt) → stored ha
 ```
 - Session tokens: cryptographically random URL-safe tokens, stored in `sessions`
 - OTP: 6-digit, single-use, 10-minute expiry
-- Founder role checks are performed for founder-only UI sections; not all API endpoints enforce the role server-side
+- Founder-only database statistics are enforced by the API; vault operations require a signed-in user and are scoped to that user
 
 ### IndexedDB Fallback (Offline / file://)
 - WebCrypto SHA-256 password hashing
@@ -354,7 +362,7 @@ Password → PBKDF2-HMAC-SHA256 (100,000 iterations, 16-byte salt) → stored ha
 | Role | Username | Password | Virtual ID | Company ID |
 |------|----------|----------|------------|------------|
 | **Founder** | `harshul.founder` | `Founder@2026` | `harshulaggarwal004@gmail.com` | `PK-777001` |
-| **Member** | `aarav.sharma` | `Chavpk@1` | `aarav.sharma@chavpk.ai` | `PK-904128` |
+| **Member** | `aarav.sharma` | `Chavpk@1` | `aarav.sharma@chavpk.demo` | `PK-904128` |
 
 ---
 
@@ -503,7 +511,7 @@ Harshul Aggarwal is a passionate engineer with expertise across full-stack web d
 - 🏆 [CHAVPK Esports](https://chavpk-esports-app.pages.dev/)
 - 🎮 [The IAH Esports](https://the-iah-esports-app.pages.dev/)
 - 🚀 [CHAVPK Ventures](https://the-chitraharshavpk-ventures-pvt-ltd-website.pages.dev/) · [The IAH Creations](https://the-iah-creations.pages.dev/) · [The CHAVPK Sells](https://the-chitrasells-fashions-home-decor-goods.pages.dev/)
-- 📧 harshulaggarwal004@gmail.com
+- 📧 chavpkchataniya@gmail.com
 
 ---
 

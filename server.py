@@ -1159,10 +1159,12 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-cache, no-store")
-            self.send_header("Connection", "keep-alive")
+            self.send_header("Connection", "close" if once else "keep-alive")
             self.send_header("X-Accel-Buffering", "no")
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
+            if once:
+                self.close_connection = True
             try:
                 sync_payload = json.dumps({"ok": True, "latest_seq": latest_seq, "subscribers": REALTIME_HUB.subscriber_count()})
                 self.wfile.write(f"id: {latest_seq}\nevent: sync\ndata: {sync_payload}\n\n".encode("utf-8"))

@@ -207,6 +207,7 @@ class EnterpriseVectorApiTests(unittest.TestCase):
             page_response = conn.getresponse()
             page = page_response.read().decode("utf-8")
             self.assertEqual(page_response.status, 200)
+            self.assertIn('<script src="https://cdn.tailwindcss.com/3.4.17"></script>', page)
             self.assertIn('<script src="problem_solver.js"></script>', page)
             self.assertTrue(page.rstrip().endswith("</html>"))
         finally:

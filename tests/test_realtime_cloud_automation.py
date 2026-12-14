@@ -4,6 +4,7 @@ import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import patch
 
 import server
 
@@ -100,6 +101,9 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
         self.assertTrue(cloud["cloud_ready"])
         self.assertIn("WAL", cloud["db_engine"].upper())
         self.assertTrue(cloud["automation"]["n8n_compatible"])
+        self.assertFalse(cloud["cloud_resources_provisioned"])
+        self.assertFalse(cloud["autoscaling_supported"])
+        self.assertFalse(cloud["edge_cache_purge_supported"])
         self.assertGreaterEqual(len(cloud["cloud_adapters"]), 5)
 
         status, synced = self.request_json(
@@ -110,6 +114,38 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(synced["purge_cache"])
         self.assertEqual(synced["synced_region"], "Mumbai (ap-south-1)")
+        self.assertFalse(synced["resources_provisioned"])
+        self.assertFalse(synced["autoscaling_performed"])
+        self.assertFalse(synced["cache_purge_performed"])
+        synced_node = next(node for node in synced["nodes"] if node["node_id"] == "mumbai-ap-south-1")
+        self.assertEqual(synced_node["status"], "configured")
+        self.assertTrue(synced_node["cache_purge_requested"])
+
+    def test_generated_n8n_workflows_use_supported_triggers_and_app_callback(self):
+        uid = "wf-generated-test"
+        with patch.dict("os.environ", {"CHAVPK_PUBLIC_URL": "https://app.example.test"}):
+            webhook = server.build_n8n_workflow_json("Webhook", uid)
+            schedule = server.build_n8n_workflow_json("Schedule", uid, trigger_type="schedule")
+
+        webhook_node, set_node, request_node = webhook["nodes"]
+        self.assertEqual(webhook_node["type"], "n8n-nodes-base.webhook")
+        self.assertEqual(webhook_node["typeVersion"], 2.3)
+        self.assertEqual(set_node["typeVersion"], 3.5)
+        self.assertTrue(set_node["parameters"]["includeOtherFields"])
+        self.assertEqual(request_node["typeVersion"], 4.5)
+        self.assertEqual(request_node["parameters"]["url"], f"https://app.example.test/api/v1/automation/webhook/{uid}")
+
+        schedule_node = schedule["nodes"][0]
+        self.assertEqual(schedule_node["type"], "n8n-nodes-base.scheduleTrigger")
+        self.assertEqual(schedule_node["parameters"]["rule"]["interval"][0]["hoursInterval"], 1)
+
+        status, invalid = self.request_json(
+            "/api/v1/automation/workflows",
+            {"name": "Unsupported Trigger", "trigger_type": "realtime_db"},
+            method="POST",
+        )
+        self.assertEqual(status, 400)
+        self.assertFalse(invalid["ok"])
 
     def test_n8n_automation_workflows_webhooks_and_live_dispatch(self):
         status, catalog_res = self.request_json("/api/v1/automation/workflows", method="GET")
@@ -163,6 +199,12 @@ class RealtimeCloudAutomationTests(unittest.TestCase):
             self.assertEqual(status, 201)
             uid = created["workflow"]["workflow_uid"]
             self.assertIn("nodes", created["workflow"]["definition"])
+            callback_node = created["workflow"]["definition"]["nodes"][-1]
+            self.assertEqual(
+                callback_node["parameters"]["url"],
+                f"http://127.0.0.1:8000/api/v1/automation/webhook/{uid}",
+            )
+            self.assertNotEqual(callback_node["parameters"]["url"], f"http://127.0.0.1:{rx_port}/hook")
 
             status, triggered = self.request_json(
                 "/api/v1/automation/trigger",

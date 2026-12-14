@@ -145,12 +145,13 @@ server {
 
 ## Option 3: Cloud Platforms & Containers
 
-The repository includes `Dockerfile`, `Procfile`, and `render.yaml` ready for instant cloud server deployment (zero pip packages required). Notice `index.html` probes `/api/v1/health` on any HTTP/HTTPS domain, so cloud server deployments automatically unlock SQLite3 WAL + Real-Time SSE + n8n automation webhooks!
+The repository includes `Dockerfile`, `Procfile`, and `render.yaml` as deployment starting points (zero third-party Python packages required). Deploying `server.py` provides the SQLite WAL, SSE, and HTTP webhook APIs. It does not provision cloud nodes, enable autoscaling, purge caches, or configure external database adapters. On ephemeral hosting plans, SQLite data is not durable unless you configure persistent storage.
 
 ### Docker (Any Cloud / VPS / Cloud Run / Fly.io)
 ```bash
 docker build -t chavpk-chaitanya-ai .
 docker run -d -p 8000:8000 -v chavpk_data:/data \
+  -e CHAVPK_DB_PATH=/data/chavpk_auth.db \
   -e CHAVPK_FOUNDER_PASSWORD=YourSecurePass2026 \
   chavpk-chaitanya-ai
 ```
@@ -171,6 +172,7 @@ docker run -d -p 8000:8000 -v chavpk_data:/data \
 3. Start Command: `python server.py --host 0.0.0.0 --port $PORT`
 4. Health Check Path: `/api/v1/health`
 5. Environment variables: `CHAVPK_FOUNDER_PASSWORD`, `HOST=0.0.0.0`
+6. For generated n8n callbacks, set `CHAVPK_PUBLIC_URL` to the publicly reachable HTTPS base URL of this app (no trailing slash). The default callback address is localhost and is only suitable for local testing.
 
 ### PythonAnywhere
 
@@ -189,6 +191,7 @@ docker run -d -p 8000:8000 -v chavpk_data:/data \
 | `HOST` | `127.0.0.1` | Server bind address |
 | `PORT` | `8000` | Server listen port |
 | `CHAVPK_DB_PATH` | `./chavpk_auth.db` | SQLite database file path |
+| `CHAVPK_PUBLIC_URL` | `http://127.0.0.1:8000` | Public base URL used in generated n8n callback workflows; set to the deployed HTTPS origin for hosted use |
 | `CHAVPK_QDRANT_URL` | unset | Qdrant base URL; enables enterprise vector endpoints |
 | `CHAVPK_QDRANT_API_KEY` | unset | Qdrant API key, if required by the deployment |
 | `CHAVPK_QDRANT_COLLECTION` | `chavpk-enterprise` | Qdrant collection name |

@@ -89,15 +89,14 @@ The single-page app includes simulated task previews, sample globe content, an F
 - **ChitraFlow Autonomous Execution:** Local Machine Bridge & Turbo Auto-Pilot orchestration across studios (zero third-party trademarked branding)
 
 ### 🔗 n8n.io & Free / Paid Automation Hub
-- Aligned with **[n8n](https://n8n.io/)** (`n8n-nodes-base.webhook`, `n8n-nodes-base.set`, `n8n-nodes-base.httpRequest`) plus 10 free/open-source and paid automation platforms:
-  - **Free / Open-Source:** n8n (self-hosted/cloud), Activepieces, Windmill, Kestra, Node-RED
-  - **Freemium & Paid SaaS / Enterprise:** Make, Zapier, Pipedream, IFTTT, Microsoft Power Automate, Workato
-- Import/export valid `.n8n.json` workflows, trigger workflows locally or via live HTTP webhook dispatch, and receive external webhooks at `/api/v1/automation/webhook/{workflow_uid}`
+- Compatible with **[n8n](https://n8n.io/)** workflow JSON and standard HTTP webhooks. n8n describes itself as fair-code (not open source); its self-hosted and cloud plans have separate terms and features.
+- The catalog lists webhook-compatible services, not native/provider-specific connectors. CHAVPK can generate/import n8n-style JSON, receive inbound webhooks, and dispatch HTTP POSTs to a configured outbound URL; provider accounts, credentials, and workflow execution remain external.
+- Generated workflows support webhook and hourly schedule triggers. Database-change triggers are not implemented. Configure `CHAVPK_PUBLIC_URL` to the public base URL before importing generated callbacks into a hosted n8n instance.
 
-### ⚡ Real-Time Database & Cloud Server Cluster
+### ⚡ Real-Time Database & Cloud Runtime Telemetry
 - **Native Real-Time DB:** SQLite3 WAL mode with Change Data Capture (`realtime_records`, `realtime_events`) and **Server-Sent Events (`GET /api/v1/realtime/stream`)**
 - **Offline Real-Time Sync:** Browser `BroadcastChannel('chavpk_realtime_db')` + IndexedDB v2 stores (`realtime_records`, `realtime_events`, `automation_workflows`, `automation_runs`)
-- **Cloud Server Console:** Live server runtime, DB size, WAL mode, SSE subscriber telemetry (`/api/v1/cloud/status`, `/api/v1/cloud/sync`), optional adapters (Supabase Realtime, Firebase RTDB, Turso, Upstash Redis, Qdrant), plus `Dockerfile`, `Procfile`, and `render.yaml` for cloud deployment
+- **Cloud Server Console:** Reports the current app runtime, DB/WAL and SSE telemetry (`/api/v1/cloud/status`). `/api/v1/cloud/sync` stores region metadata and broadcasts a local CDC event; it does not provision servers, autoscale, purge caches, or connect Supabase/Firebase/Turso/Upstash. Qdrant is separately configurable for vector search. Deployment manifests are provided, but deployment and persistent storage must be configured with the hosting provider.
 
 ### 🧭 Enterprise Problem-Solving Studio
 - Evidence-led intake for the problem, desired outcome, impact, urgency, feasibility, deadline, and constraints

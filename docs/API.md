@@ -118,13 +118,15 @@ The payment history, task history, vault list/upload/delete, and database statis
 - `GET /api/v1/realtime/stream` streams `text/event-stream` events (`sync`, `record.upserted`, `record.deleted`, `automation.executed`, `automation.webhook_received`, `payments.submitted`, `tasks.executed`, `vault.uploaded`, `users.registered`, `contact.created`). Supports `Last-Event-ID` or `?since=<seq>` replay and `?once=1` for single-frame diagnostics.
 
 ### Cloud Server Telemetry & Sync
-- `GET /api/v1/cloud/status` returns server version, hostname, Python runtime, uptime, SQLite WAL journal status, DB size, active SSE subscribers, and adapter readiness (Native SQLite WAL+SSE, Supabase, Firebase RTDB, Turso, Upstash Redis, Qdrant).
-- `POST /api/v1/cloud/sync` updates `cloud_nodes` in `realtime_records` and emits live CDC events.
+- `GET /api/v1/cloud/status` returns server version, hostname, Python runtime, uptime, SQLite WAL journal status, DB size, active SSE subscribers, and adapter configuration indicators. Configured external adapter environment variables are not connectivity/health checks. Qdrant has separate optional vector endpoints.
+- `POST /api/v1/cloud/sync` records requested region/autoscaling/cache-purge metadata in `cloud_nodes` and emits local CDC events. It does not provision cloud resources, autoscale compute, purge a provider cache, or contact cloud providers. The response exposes `resources_provisioned`, `autoscaling_performed`, and `cache_purge_performed` as false.
 
 ## n8n.io & Automation Webhooks
 
-- `GET /api/v1/automation/workflows` returns saved workflows, recent `automation_runs`, and the catalog of 11 free/open-source and paid automation tools (`n8n`, `Activepieces`, `Windmill`, `Kestra`, `Node-RED`, `Make`, `Zapier`, `Pipedream`, `IFTTT`, `Microsoft Power Automate`, `Workato`).
+- `GET /api/v1/automation/workflows` returns saved workflows, recent `automation_runs`, and the catalog of 11 webhook-compatible platforms (`n8n`, `Activepieces`, `Windmill`, `Kestra`, `Node-RED`, `Make`, `Zapier`, `Pipedream`, `IFTTT`, `Microsoft Power Automate`, `Workato`). These are not provider-specific native integrations; n8n describes its license as fair-code, not open source.
 - `POST /api/v1/automation/workflows` accepts either structured metadata (`name`, `platform`, `pricing_tier`, `trigger_type`, `webhook_url`) or an imported `n8n_json` object containing a `nodes` array.
+- Generated workflows support `webhook` and `schedule` triggers (hourly default). They post callback results to this app's `/api/v1/automation/webhook/{workflow_uid}` endpoint, not to the configured outbound dispatch URL. Set `CHAVPK_PUBLIC_URL` to the publicly reachable app base URL before importing the generated workflow into hosted n8n; the default localhost URL is only suitable for a local setup.
+- Database-change triggers are not generated or automatically dispatched. A schedule trigger runs in n8n after import/activation; it is not a CHAVPK background scheduler.
 - `POST /api/v1/automation/trigger` runs `workflow_uid` locally and, if `dispatch_live: true` and `webhook_url` is set, sends an HTTP POST to the external automation endpoint.
 - `POST /api/v1/automation/webhook/{workflow_uid}` receives inbound JSON webhooks from n8n `HTTP Request` nodes or third-party automation platforms, stores payloads in `automation_runs` and `realtime_records` (`webhook_inbox`), and streams them over SSE.
 

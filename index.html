@@ -302,12 +302,12 @@
 
       <button type="button" onclick="openDrawerModule('cloudserver')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="server" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Cloud Server &amp; 10T SQL Cluster</div><div class="text-[11px] text-slate-400">Mumbai, US-East, EU &amp; Edge Auto-Scale</div></div>
+        <div><div class="text-xs font-semibold text-white">Cloud Runtime &amp; Region Metadata</div><div class="text-[11px] text-slate-400">Runtime telemetry • no resource provisioning</div></div>
       </button>
 
       <button type="button" onclick="openDrawerModule('realtimedb')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="activity" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Real-Time Database &amp; SSE Sync</div><div class="text-[11px] text-slate-400">Live WAL + SSE Stream, Supabase &amp; Firebase</div></div>
+        <div><div class="text-xs font-semibold text-white">Real-Time Database &amp; SSE Sync</div><div class="text-[11px] text-slate-400">Live WAL + SSE • External adapter status</div></div>
       </button>
 
       <button type="button" onclick="openDrawerModule('automation')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -362,7 +362,7 @@
 
       <button type="button" onclick="openDrawerModule('autoupdate')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="refresh-cw" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Auto-Update &amp; Offline Sync</div><div class="text-[11px] text-slate-400">Works Online &amp; Offline • 24/7 SLA</div></div>
+        <div><div class="text-xs font-semibold text-white">Auto-Update &amp; Offline Sync</div><div class="text-[11px] text-slate-400">Works Online &amp; Offline • Local-first resilience</div></div>
       </button>
 
       <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 pt-3">Venture, Founder &amp; Operations</div>
@@ -1058,7 +1058,7 @@
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400"></i> <strong>Unlimited Heavy Multitasking</strong> (32+ DAG/task)</li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400"></i> Custom VPC Connectors &amp; Post-Quantum Vault</li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400"></i> Petabyte Feature Store + Monte Carlo Twins</li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400"></i> Dedicated Founder Architecture &amp; 99.99% SLA</li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400"></i> Dedicated Founder Architecture • SLA terms negotiated separately</li>
                 </ul>
               </div>
               <button type="button" onclick="selectPaymentPlan('ent_5000')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-bold hover:opacity-95 transition">
@@ -2471,7 +2471,7 @@
       },
       automation: {
         catalog: [
-          { id: 'n8n', name: 'n8n', url: 'https://n8n.io/', tier: 'Free Self-Hosted / Paid Cloud', pricing_tier: 'free_oss', protocol: 'Webhook + n8n JSON Nodes', open_source: true },
+          { id: 'n8n', name: 'n8n', url: 'https://n8n.io/', tier: 'Fair-code: Free Self-Hosted / Paid Cloud', pricing_tier: 'free_oss', protocol: 'Webhook + n8n JSON Nodes', open_source: false, license_label: 'Fair-code' },
           { id: 'activepieces', name: 'Activepieces', url: 'https://www.activepieces.com/', tier: 'Free Open-Source (MIT) / Cloud', pricing_tier: 'free_oss', protocol: 'Webhook + REST Pieces', open_source: true },
           { id: 'windmill', name: 'Windmill', url: 'https://www.windmill.dev/', tier: 'Free Open-Source / Enterprise', pricing_tier: 'free_oss', protocol: 'Python/TS Scripts + Webhook', open_source: true },
           { id: 'kestra', name: 'Kestra', url: 'https://kestra.io/', tier: 'Free Open-Source / Enterprise', pricing_tier: 'free_oss', protocol: 'YAML DAG + Webhook Trigger', open_source: true },
@@ -2673,27 +2673,69 @@
         state.cloudFiles.forEach(f => this._mem.vault.push({ ...f, created_at: now }));
         this._seedRealtimeAndWorkflowsMemory(now);
       },
-      _buildLocalN8nJson(name, uid, triggerType = 'webhook', webhookUrl = '') {
+      _buildLocalN8nJson(name, uid, triggerType = 'webhook') {
+        const scheduled = triggerType === 'schedule';
+        const callbackBase = location.protocol === 'http:' || location.protocol === 'https:' ? location.origin : 'http://127.0.0.1:8000';
+        const triggerName = scheduled ? 'CHAVPK Schedule Trigger' : 'CHAVPK Webhook Trigger';
         return {
           name,
           nodes: [
-            { id: 'chavpk-trigger-1', name: 'CHAVPK Trigger', type: triggerType === 'webhook' ? 'n8n-nodes-base.webhook' : 'n8n-nodes-base.scheduleTrigger', typeVersion: 2, position: [240, 300], parameters: { path: `chavpk/${uid}`, httpMethod: 'POST' } },
-            { id: 'chavpk-set-2', name: 'ChitraFlow Normalize Payload', type: 'n8n-nodes-base.set', typeVersion: 3, position: [520, 300], parameters: { mode: 'manual' } },
-            { id: 'chavpk-http-3', name: 'Publish to CHAVPK Real-Time DB', type: 'n8n-nodes-base.httpRequest', typeVersion: 4, position: [800, 300], parameters: { method: 'POST', url: webhookUrl || `${location.origin || 'http://127.0.0.1:8000'}/api/v1/automation/webhook/${uid}` } }
+            {
+              id: 'chavpk-trigger-1',
+              name: triggerName,
+              type: scheduled ? 'n8n-nodes-base.scheduleTrigger' : 'n8n-nodes-base.webhook',
+              typeVersion: scheduled ? 1.4 : 2.3,
+              position: [240, 300],
+              parameters: scheduled
+                ? { rule: { interval: [{ field: 'hours', hoursInterval: 1 }] } }
+                : { path: `chavpk/${uid}`, httpMethod: 'POST', responseMode: 'onReceived' }
+            },
+            {
+              id: 'chavpk-set-2',
+              name: 'ChitraFlow Normalize Payload',
+              type: 'n8n-nodes-base.set',
+              typeVersion: 3.5,
+              position: [520, 300],
+              parameters: {
+                mode: 'manual',
+                includeOtherFields: true,
+                assignments: {
+                  assignments: [
+                    { id: 'a1', name: 'source', value: 'CHAVPK-Chaitanya-AI', type: 'string' },
+                    { id: 'a2', name: 'workflow_uid', value: uid, type: 'string' }
+                  ]
+                }
+              }
+            },
+            {
+              id: 'chavpk-http-3',
+              name: 'Publish to CHAVPK Real-Time DB',
+              type: 'n8n-nodes-base.httpRequest',
+              typeVersion: 4.5,
+              position: [800, 300],
+              parameters: {
+                method: 'POST',
+                url: `${callbackBase}/api/v1/automation/webhook/${uid}`,
+                sendBody: true,
+                specifyBody: 'json',
+                jsonBody: '={{ $json }}'
+              }
+            }
           ],
           connections: {
-            'CHAVPK Trigger': { main: [[{ node: 'ChitraFlow Normalize Payload', type: 'main', index: 0 }]] },
+            [triggerName]: { main: [[{ node: 'ChitraFlow Normalize Payload', type: 'main', index: 0 }]] },
             'ChitraFlow Normalize Payload': { main: [[{ node: 'Publish to CHAVPK Real-Time DB', type: 'main', index: 0 }]] }
           },
           active: true,
           settings: { executionOrder: 'v1' },
-          meta: { chavpkCompatible: true }
+          pinData: {},
+          meta: { templateCredsSetupCompleted: false, chavpkCompatible: true }
         };
       },
       _seedRealtimeAndWorkflowsMemory(now) {
         if (!this._mem.realtime_records.length) {
           this._mem.realtime_records.push(
-            { compound_key: 'cloud_nodes:mumbai-ap-south-1', collection: 'cloud_nodes', record_key: 'mumbai-ap-south-1', data: { region: 'Mumbai (ap-south-1)', status: 'online', latency_ms: 11, auto_scale: true }, version: 1, updated_by: 'cloud-cluster', updated_at: now },
+            { compound_key: 'cloud_nodes:mumbai-ap-south-1', collection: 'cloud_nodes', record_key: 'mumbai-ap-south-1', data: { region: 'Mumbai (ap-south-1)', status: 'configured', auto_scale_requested: true }, version: 1, updated_by: 'cloud-console', updated_at: now },
             { compound_key: 'telemetry:realtime-engine', collection: 'telemetry', record_key: 'realtime-engine', data: { engine: 'IndexedDB + BroadcastChannel Sync', status: 'healthy' }, version: 1, updated_by: 'system', updated_at: now }
           );
           this._mem.realtime_events.push({ seq: 1, event_type: 'record.seeded', collection: 'telemetry', record_key: 'realtime-engine', payload: { status: 'healthy' }, source: 'system', created_at: now });
@@ -2701,7 +2743,7 @@
         if (!this._mem.automation_workflows.length) {
           this._mem.automation_workflows.push(
             { workflow_uid: 'wf-n8n-lead-sync', name: 'CHAVPK Lead & Real-Time DB Sync (n8n)', platform: 'n8n', pricing_tier: 'free_oss', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('CHAVPK Lead & Real-Time DB Sync (n8n)', 'wf-n8n-lead-sync', 'webhook'), active: true, run_count: 0, created_at: now },
-            { workflow_uid: 'wf-activepieces-crm', name: 'Activepieces Open-Source CRM Bridge', platform: 'activepieces', pricing_tier: 'free_oss', trigger_type: 'realtime_db', webhook_url: '', definition: this._buildLocalN8nJson('Activepieces Open-Source CRM Bridge', 'wf-activepieces-crm', 'realtime_db'), active: true, run_count: 0, created_at: now },
+            { workflow_uid: 'wf-activepieces-crm', name: 'Activepieces Open-Source CRM Bridge', platform: 'activepieces', pricing_tier: 'free_oss', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('Activepieces Open-Source CRM Bridge', 'wf-activepieces-crm', 'webhook'), active: true, run_count: 0, created_at: now },
             { workflow_uid: 'wf-make-upi-alert', name: 'Make / Zapier Payment Ledger Notifier', platform: 'make', pricing_tier: 'freemium_paid', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('Make / Zapier Payment Ledger Notifier', 'wf-make-upi-alert', 'webhook'), active: true, run_count: 0, created_at: now }
           );
         }
@@ -2786,11 +2828,11 @@
         if (rtRecs.length === 0 && this.idb && this.idb.objectStoreNames.contains('realtime_records')) {
           const now = new Date().toISOString();
           const tx2 = this.idb.transaction(['realtime_records', 'realtime_events', 'automation_workflows'], 'readwrite');
-          tx2.objectStore('realtime_records').put({ compound_key: 'cloud_nodes:mumbai-ap-south-1', collection: 'cloud_nodes', record_key: 'mumbai-ap-south-1', data: { region: 'Mumbai (ap-south-1)', status: 'online', latency_ms: 11, auto_scale: true }, version: 1, updated_by: 'cloud-cluster', updated_at: now });
+          tx2.objectStore('realtime_records').put({ compound_key: 'cloud_nodes:mumbai-ap-south-1', collection: 'cloud_nodes', record_key: 'mumbai-ap-south-1', data: { region: 'Mumbai (ap-south-1)', status: 'configured', auto_scale_requested: true }, version: 1, updated_by: 'cloud-console', updated_at: now });
           tx2.objectStore('realtime_records').put({ compound_key: 'telemetry:realtime-engine', collection: 'telemetry', record_key: 'realtime-engine', data: { engine: 'IndexedDB + BroadcastChannel Sync', status: 'healthy' }, version: 1, updated_by: 'system', updated_at: now });
           tx2.objectStore('realtime_events').add({ event_type: 'record.seeded', collection: 'telemetry', record_key: 'realtime-engine', payload: { status: 'healthy' }, source: 'system', created_at: now });
           tx2.objectStore('automation_workflows').put({ workflow_uid: 'wf-n8n-lead-sync', name: 'CHAVPK Lead & Real-Time DB Sync (n8n)', platform: 'n8n', pricing_tier: 'free_oss', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('CHAVPK Lead & Real-Time DB Sync (n8n)', 'wf-n8n-lead-sync', 'webhook'), active: true, run_count: 0, created_at: now });
-          tx2.objectStore('automation_workflows').put({ workflow_uid: 'wf-activepieces-crm', name: 'Activepieces Open-Source CRM Bridge', platform: 'activepieces', pricing_tier: 'free_oss', trigger_type: 'realtime_db', webhook_url: '', definition: this._buildLocalN8nJson('Activepieces Open-Source CRM Bridge', 'wf-activepieces-crm', 'realtime_db'), active: true, run_count: 0, created_at: now });
+          tx2.objectStore('automation_workflows').put({ workflow_uid: 'wf-activepieces-crm', name: 'Activepieces Open-Source CRM Bridge', platform: 'activepieces', pricing_tier: 'free_oss', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('Activepieces Open-Source CRM Bridge', 'wf-activepieces-crm', 'webhook'), active: true, run_count: 0, created_at: now });
           tx2.objectStore('automation_workflows').put({ workflow_uid: 'wf-make-upi-alert', name: 'Make / Zapier Payment Ledger Notifier', platform: 'make', pricing_tier: 'freemium_paid', trigger_type: 'webhook', webhook_url: '', definition: this._buildLocalN8nJson('Make / Zapier Payment Ledger Notifier', 'wf-make-upi-alert', 'webhook'), active: true, run_count: 0, created_at: now });
         }
       },
@@ -3282,18 +3324,19 @@
           ok: true,
           server: 'Static Edge PWA (Offline-First)',
           cloud_ready: true,
+          cloud_mode: 'static-local-demo',
+          cloud_resources_provisioned: false,
+          cloud_sync_mode: 'metadata-only',
+          autoscaling_supported: false,
+          edge_cache_purge_supported: false,
           db_engine: this.idb ? 'IndexedDB + BroadcastChannel' : 'Edge Memory',
           uptime_seconds: Math.round(performance.now() / 1000),
           realtime: { subscribers: 1, records_count: (snap.records || []).length, events_count: (snap.events || []).length },
-          nodes: [
-            { node_id: 'mumbai-ap-south-1', region: 'Mumbai (ap-south-1)', status: 'online', latency_ms: 14, auto_scale: true },
-            { node_id: 'us-east-1', region: 'US-East (us-east-1)', status: 'online', latency_ms: 28, auto_scale: true },
-            { node_id: 'cloudflare-edge', region: 'Cloudflare Global Edge', status: 'online', latency_ms: 9, auto_scale: true }
-          ],
+          nodes: (snap.records || []).map(r => ({ node_id: r.record_key, ...r.data })),
           cloud_adapters: [
-            { name: 'CHAVPK IndexedDB + BroadcastChannel', status: 'Active', mode: 'Edge Real-Time' },
-            { name: 'Python Cloud Server (server.py)', status: 'Standby (Static Host)', mode: 'SQLite3 WAL + SSE' },
-            { name: 'Supabase / Firebase / Turso', status: 'Adapter Ready', mode: 'Cloud Sync' }
+            { name: 'CHAVPK IndexedDB + BroadcastChannel', status: 'Active', mode: 'Local browser storage and tab sync' },
+            { name: 'Python Cloud Server (server.py)', status: 'Not connected', mode: 'SQLite3 WAL + SSE' },
+            { name: 'Supabase / Firebase / Turso', status: 'Not configured', mode: 'Optional cloud adapters' }
           ]
         };
         state.cloudStatus = fallback;
@@ -3305,7 +3348,13 @@
           state.cloudStatus = r.data;
           return r.data;
         }
-        await this.publishRealtime('cloud_nodes', payload.region || 'all-regions', { region: payload.region, auto_scale: payload.auto_scale, cache_purged: Boolean(payload.purge_cache), status: 'online' });
+        await this.publishRealtime('cloud_nodes', payload.region || 'all-regions', {
+          region: payload.region,
+          status: 'configured',
+          auto_scale: payload.auto_scale,
+          auto_scale_requested: payload.auto_scale,
+          cache_purge_requested: Boolean(payload.purge_cache)
+        });
         return await this.getCloudStatus();
       },
       async getWorkflows() {
@@ -3336,7 +3385,7 @@
         const name = (payload.name || (def && def.name) || '').trim();
         if (!name) return { ok: false, error: 'Workflow name is required.' };
         const uid = (payload.workflow_uid || `wf-${payload.platform || 'n8n'}-${randomHex(3)}`).trim();
-        if (!def) def = this._buildLocalN8nJson(name, uid, payload.trigger_type || 'webhook', payload.webhook_url || '');
+        if (!def) def = this._buildLocalN8nJson(name, uid, payload.trigger_type || 'webhook');
         const wf = { workflow_uid: uid, name, platform: payload.platform || 'n8n', pricing_tier: payload.pricing_tier || 'free_oss', trigger_type: payload.trigger_type || 'webhook', webhook_url: payload.webhook_url || '', definition: def, active: true, run_count: 0, created_at: new Date().toISOString() };
         if (this.idb && this.idb.objectStoreNames.contains('automation_workflows')) {
           this.idb.transaction('automation_workflows', 'readwrite').objectStore('automation_workflows').put(wf);
@@ -4787,26 +4836,33 @@
       const region = document.getElementById('cloudRegionSelect')?.value || 'All Global Regions';
       const autoScale = Boolean(document.getElementById('cloudAutoScaleCheck')?.checked);
       const status = await DB.syncCloudNodes({ region, auto_scale: autoScale, purge_cache: false });
+      if (!status || !status.ok) {
+        showToast((status && status.error) || 'Could not save cloud-region metadata.');
+        return;
+      }
       const box = document.getElementById('cloudServerStatusBox');
       if (box && status && Array.isArray(status.nodes) && status.nodes.length) {
         box.innerHTML = status.nodes.slice(0, 3).map(n => `
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40">
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-cyan-500/40">
             <strong class="text-white">${escapeHtml(n.region || n.node_id)}</strong>
-            <div class="text-emerald-300">Synced ✓ • ${Number(n.latency_ms || 14)}ms • ${n.auto_scale ? 'Auto-Scale ON' : 'Fixed 4x'}</div>
+            <div class="text-cyan-200">Metadata saved • Autoscaling preference: ${(n.auto_scale_requested ?? n.auto_scale) ? 'On' : 'Off'}</div>
           </div>`).join('');
       }
       const log = document.getElementById('cloudClusterLog');
-      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cluster synced (${region}) • Auto-Scale: ${autoScale ? 'ENABLED' : 'MANUAL'} • Real-Time DB WAL Broadcast ✓`;
-      playShankhChime();
-      showToast('Cloud Server Nodes Synced & Deployed!');
+      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Region metadata recorded (${region}) • Autoscaling preference: ${autoScale ? 'ON' : 'OFF'} • No cloud resources were deployed.`;
+      showToast('Region metadata recorded; no cloud resources deployed.');
     }
     async function purgeCloudEdgeCache() {
       const region = document.getElementById('cloudRegionSelect')?.value || 'All Global Regions';
       const autoScale = Boolean(document.getElementById('cloudAutoScaleCheck')?.checked);
-      await DB.syncCloudNodes({ region, auto_scale: autoScale, purge_cache: true });
+      const status = await DB.syncCloudNodes({ region, auto_scale: autoScale, purge_cache: true });
+      if (!status || !status.ok) {
+        showToast((status && status.error) || 'Could not record the cache-purge request.');
+        return;
+      }
       const log = document.getElementById('cloudClusterLog');
-      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cloudflare Edge Cache purged across 310+ PoPs • Real-Time DB checkpoint synced ✓`;
-      showToast('Cloud Edge Cache Purged ✓');
+      if (log) log.textContent = `[${new Date().toLocaleTimeString()}] Cache-purge request recorded for ${region}; no edge cache was purged.`;
+      showToast('Cache-purge request recorded; no cache was purged.');
     }
     let _interviewTimerId = null;
 
@@ -4944,7 +5000,7 @@
           </div>
           <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold text-cyan-300">Cloud Server &amp; Edge Cluster Console</div>
+              <div class="font-bold text-cyan-300">App Runtime &amp; Cloud Region Metadata</div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="cloudRegionSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white">
                   <option value="All Global Regions">All Global Regions</option>
@@ -4954,18 +5010,16 @@
                 </select>
                 <label class="flex items-center gap-1 text-[11px] text-slate-200 cursor-pointer">
                   <input id="cloudAutoScaleCheck" type="checkbox" checked class="accent-emerald-400" />
-                  <span>Auto-Scale</span>
+                  <span>Record auto-scale preference</span>
                 </label>
-                <button type="button" onclick="purgeCloudEdgeCache()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Purge Cache</button>
-                <button type="button" onclick="deployCloudServerCluster()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Sync &amp; Deploy Cloud Nodes</button>
+                <button type="button" onclick="purgeCloudEdgeCache()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Record Cache-Purge Request</button>
+                <button type="button" onclick="deployCloudServerCluster()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Save Region Metadata</button>
               </div>
             </div>
             <div id="cloudServerStatusBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-white">Mumbai (ap-south-1)</strong><div class="text-emerald-300">Online • 14ms • 99.99%</div></div>
-              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-white">US-East (us-east-1)</strong><div class="text-emerald-300">Online • 28ms • 99.99%</div></div>
-              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-white">Cloudflare Global Edge</strong><div class="text-cyan-300">Active • Offline-Sync Ready</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-white">Cloud regions</strong><div class="text-cyan-200">No cloud resources provisioned by this console.</div></div>
             </div>
-            <div id="cloudClusterLog" class="text-[11px] font-mono text-slate-400">Cluster Health: 99.99% SLA • Zero-Trust TLS 1.3 Active</div>
+            <div id="cloudClusterLog" class="text-[11px] font-mono text-slate-400">Local metadata only • No deployment, autoscaling, SLA, or cache purge is performed.</div>
           </div>`;
       } else if (mod === 'scholar') {
         titleEl.textContent = 'CHAVPK Scholar (Pro Suite) — Deep Research, Novelty & Patentability';
@@ -5395,7 +5449,7 @@
             </div>
           </div>`;
       } else if (mod === 'cloudserver') {
-        titleEl.textContent = 'Cloud Server & Real-Time Cluster Console';
+        titleEl.textContent = 'App Runtime & Cloud Region Metadata';
         bodyEl.innerHTML = '<div class="text-cyan-300 text-xs">Loading live Cloud Server telemetry...</div>';
         document.getElementById('universalModal').classList.remove('hidden');
         document.getElementById('universalModal').classList.add('flex');
@@ -5411,7 +5465,7 @@
           </div>
           <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold text-cyan-300">Cloud Server &amp; Edge Cluster Sync</div>
+              <div class="font-bold text-cyan-300">Cloud Region Metadata (no provisioning)</div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="cloudRegionSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white">
                   <option value="All Global Regions">All Global Regions</option>
@@ -5421,20 +5475,20 @@
                 </select>
                 <label class="flex items-center gap-1 text-[11px] text-slate-200 cursor-pointer">
                   <input id="cloudAutoScaleCheck" type="checkbox" checked class="accent-emerald-400" />
-                  <span>Auto-Scale</span>
+                  <span>Record auto-scale preference</span>
                 </label>
-                <button type="button" onclick="purgeCloudEdgeCache()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Purge Cache</button>
-                <button type="button" onclick="deployCloudServerCluster()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Sync &amp; Deploy Cloud Nodes</button>
+                <button type="button" onclick="purgeCloudEdgeCache()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-200 font-semibold hover:bg-slate-700">Record Cache-Purge Request</button>
+                <button type="button" onclick="deployCloudServerCluster()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Save Region Metadata</button>
               </div>
             </div>
             <div id="cloudServerStatusBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
               ${nodes.map(n => `
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/35">
                   <strong class="text-white">${escapeHtml(n.region || n.node_id)}</strong>
-                  <div class="text-emerald-300">${escapeHtml(n.status || 'online')} • ${Number(n.latency_ms || 15)}ms • ${n.auto_scale ? 'Auto-Scale' : 'Fixed'}</div>
+                  <div class="text-cyan-200">Metadata only • Autoscaling preference: ${(n.auto_scale_requested ?? n.auto_scale) ? 'On' : 'Off'}</div>
                 </div>`).join('')}
             </div>
-            <div id="cloudClusterLog" class="text-[11px] font-mono text-slate-400">Cloud Server Ready • Supports Docker, Railway, Render, Fly.io, VPS &amp; Cloudflare Edge</div>
+            <div id="cloudClusterLog" class="text-[11px] font-mono text-slate-400">This console stores region metadata only; it does not provision servers, autoscale, or purge provider caches.</div>
           </div>
           <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2 text-xs">
             <div class="flex items-center justify-between">
@@ -5563,20 +5617,38 @@
       const f = state.automation.filter || 'all';
       const filteredCatalog = catalog.filter(t => f === 'all' || t.pricing_tier === f);
       const webhookBase = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://127.0.0.1:8000';
+      const workflowRows = workflows.map(wf => {
+        const appCallbackUrl = `${webhookBase}/api/v1/automation/webhook/${wf.workflow_uid}`;
+        const isScheduled = wf.trigger_type === 'schedule';
+        return `
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <strong class="text-white truncate">${escapeHtml(wf.name)}</strong>
+                    <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-200 text-[10px] font-bold uppercase shrink-0">${escapeHtml(wf.platform)}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400 font-mono truncate">${isScheduled ? 'n8n Schedule (hourly)' : 'Webhook Trigger'} · App callback: ${escapeHtml(appCallbackUrl)}</div>
+                  <div class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+                    <button type="button" onclick="triggerWorkflowFromModal('${escapeHtml(wf.workflow_uid)}')" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Run Trigger</button>
+                    <button type="button" onclick="exportWorkflowN8nJson('${escapeHtml(wf.workflow_uid)}')" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-200 font-semibold">Export n8n JSON</button>
+                    <button type="button" onclick="safeCopyText('${escapeHtml(appCallbackUrl)}', 'Copied app callback URL ✓')" class="px-2 py-1 rounded bg-slate-800 text-slate-200">Copy App Callback</button>
+                    <button type="button" onclick="deleteWorkflowFromModal('${escapeHtml(wf.workflow_uid)}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300">Del</button>
+                  </div>
+                </div>`;
+      }).join('');
       bodyEl.innerHTML = `
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-cyan-500/10 border border-orange-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
             <div class="font-bold text-white text-sm">Aligned with n8n (n8n.io) + Free &amp; Paid Automation Platforms</div>
-            <div class="text-slate-300">Import/export standard n8n workflow JSON, receive webhooks, and trigger automated flows synced to Real-Time DB.</div>
+            <div class="text-slate-300">HTTP webhooks and n8n workflow JSON import/export. Catalog entries are service references, not native connectors; schedules run in n8n, not this app.</div>
           </div>
           <a href="https://n8n.io/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-orange-500 text-slate-950 font-bold hover:bg-orange-400 shrink-0">Open n8n.io &nearr;</a>
         </div>
         <div class="space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-cyan-300">Supported Automation Tools (Free Open-Source &amp; Paid SaaS)</span>
+            <span class="font-bold text-cyan-300">Webhook-Compatible Automation Platforms</span>
             <div class="flex flex-wrap gap-1.5 text-[11px]">
               <button type="button" onclick="state.automation.filter='all'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='all'?'bg-cyan-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">All (${catalog.length})</button>
-              <button type="button" onclick="state.automation.filter='free_oss'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='free_oss'?'bg-emerald-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">Free / Open-Source</button>
+              <button type="button" onclick="state.automation.filter='free_oss'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='free_oss'?'bg-emerald-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">Free / Self-Hosted</button>
               <button type="button" onclick="state.automation.filter='freemium_paid'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='freemium_paid'?'bg-amber-500 text-slate-950 font-bold':'bg-slate-900 text-slate-300'}">Freemium / Paid</button>
               <button type="button" onclick="state.automation.filter='paid_enterprise'; renderAutomationHubModalBody();" class="px-2.5 py-1 rounded-lg ${f==='paid_enterprise'?'bg-indigo-500 text-white font-bold':'bg-slate-900 text-slate-300'}">Enterprise Paid</button>
             </div>
@@ -5586,7 +5658,7 @@
               <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-400/50 transition block">
                 <div class="flex items-center justify-between gap-1">
                   <strong class="text-white">${escapeHtml(t.name)}</strong>
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.open_source ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-200'}">${t.open_source ? 'OSS/Free' : 'SaaS/Paid'}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.open_source ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-200'}">${escapeHtml(t.license_label || (t.open_source ? 'Open Source' : 'Hosted / Proprietary'))}</span>
                 </div>
                 <div class="text-[10px] text-cyan-300 mt-0.5">${escapeHtml(t.tier)}</div>
                 <div class="text-[10px] text-slate-400">${escapeHtml(t.protocol)} &nearr;</div>
@@ -5598,36 +5670,22 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="wfNameInput" required type="text" placeholder="Workflow Name (e.g. Lead Sync Flow)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
             <select id="wfPlatformSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200">
-              ${catalog.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${t.open_source ? 'Free/OSS' : 'Paid/Freemium'})</option>`).join('')}
+              ${catalog.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${escapeHtml(t.license_label || (t.open_source ? 'Open Source' : 'Hosted / Proprietary'))})</option>`).join('')}
             </select>
             <select id="wfTriggerSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-200">
               <option value="webhook">Trigger: Webhook (POST)</option>
-              <option value="realtime_db">Trigger: Real-Time DB Change</option>
               <option value="schedule">Trigger: Cron Schedule</option>
             </select>
           </div>
           <input id="wfWebhookUrlInput" type="url" placeholder="Optional outbound n8n / Zapier / Make Webhook URL (https://...)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
           <textarea id="wfN8nJsonInput" rows="2" placeholder="Optional: Paste exported n8n workflow JSON ({&quot;name&quot;:..., &quot;nodes&quot;:[...], &quot;connections&quot;:{...}})" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-100 font-mono text-[11px]"></textarea>
-          <button type="submit" class="w-full py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Save Workflow &amp; Generate n8n Webhook &rarr;</button>
+          <button type="submit" class="w-full py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Save &amp; Generate n8n Workflow JSON &rarr;</button>
         </form>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div class="space-y-2">
-            <div class="font-bold text-white">Active Workflows (${workflows.length})</div>
+            <div class="font-bold text-white">Saved Workflows (${workflows.length})</div>
             <div class="space-y-2 max-h-56 overflow-y-auto custom-scroll">
-              ${workflows.map(wf => `
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <strong class="text-white truncate">${escapeHtml(wf.name)}</strong>
-                    <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-200 text-[10px] font-bold uppercase shrink-0">${escapeHtml(wf.platform)}</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 font-mono truncate">Webhook: ${escapeHtml(webhookBase)}/api/v1/automation/webhook/${escapeHtml(wf.workflow_uid)}</div>
-                  <div class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
-                    <button type="button" onclick="triggerWorkflowFromModal('${escapeHtml(wf.workflow_uid)}')" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Run Trigger</button>
-                    <button type="button" onclick="exportWorkflowN8nJson('${escapeHtml(wf.workflow_uid)}')" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-200 font-semibold">Export n8n JSON</button>
-                    <button type="button" onclick="safeCopyText('${escapeHtml(webhookBase)}/api/v1/automation/webhook/${escapeHtml(wf.workflow_uid)}', 'Copied n8n Webhook URL ✓')" class="px-2 py-1 rounded bg-slate-800 text-slate-200">Copy Hook</button>
-                    <button type="button" onclick="deleteWorkflowFromModal('${escapeHtml(wf.workflow_uid)}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300">Del</button>
-                  </div>
-                </div>`).join('') || '<div class="text-slate-400">No workflows created yet.</div>'}
+              ${workflowRows || '<div class="text-slate-400">No workflows created yet.</div>'}
             </div>
           </div>
           <div class="space-y-2">
@@ -5690,7 +5748,7 @@
     function exportWorkflowN8nJson(uid) {
       const wf = state.automation.workflows.find(w => w.workflow_uid === uid);
       if (!wf) return;
-      const def = wf.definition || DB._buildLocalN8nJson(wf.name, wf.workflow_uid, wf.trigger_type, wf.webhook_url);
+      const def = wf.definition || DB._buildLocalN8nJson(wf.name, wf.workflow_uid, wf.trigger_type);
       const blob = new Blob([JSON.stringify(def, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

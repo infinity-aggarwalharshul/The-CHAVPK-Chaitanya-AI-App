@@ -54,7 +54,7 @@ MAX_REALTIME_PAYLOAD_BYTES = 32_768
 WEBHOOK_TIMEOUT_SECONDS = 5
 
 AUTOMATION_TOOLS_CATALOG = [
-    {"id": "n8n", "name": "n8n", "url": "https://n8n.io/", "tier": "Free Self-Hosted / Paid Cloud", "pricing_tier": "free_oss", "protocol": "Webhook + n8n JSON Nodes", "open_source": True},
+    {"id": "n8n", "name": "n8n", "url": "https://n8n.io/", "tier": "Fair-code: Free Self-Hosted / Paid Cloud", "pricing_tier": "free_oss", "protocol": "Webhook + n8n JSON Nodes", "open_source": False, "license_label": "Fair-code"},
     {"id": "activepieces", "name": "Activepieces", "url": "https://www.activepieces.com/", "tier": "Free Open-Source (MIT) / Cloud", "pricing_tier": "free_oss", "protocol": "Webhook + REST Pieces", "open_source": True},
     {"id": "windmill", "name": "Windmill", "url": "https://www.windmill.dev/", "tier": "Free Open-Source / Enterprise", "pricing_tier": "free_oss", "protocol": "Python/TS Scripts + Webhook", "open_source": True},
     {"id": "kestra", "name": "Kestra", "url": "https://kestra.io/", "tier": "Free Open-Source / Enterprise", "pricing_tier": "free_oss", "protocol": "YAML DAG + Webhook Trigger", "open_source": True},
@@ -114,31 +114,36 @@ def build_n8n_workflow_json(
     name: str,
     workflow_uid: str,
     trigger_type: str = "webhook",
-    webhook_url: str = "",
+    callback_url: str = "",
 ) -> dict[str, Any]:
     """Build an n8n.io-compatible workflow JSON definition."""
-    trigger_node = (
-        {
-            "id": "chavpk-trigger-1",
-            "name": "CHAVPK Webhook Trigger" if trigger_type == "webhook" else "CHAVPK Real-Time DB Trigger",
-            "type": "n8n-nodes-base.webhook" if trigger_type == "webhook" else "n8n-nodes-base.scheduleTrigger",
-            "typeVersion": 2,
-            "position": [240, 300],
-            "parameters": {
+    is_schedule = trigger_type == "schedule"
+    trigger_name = "CHAVPK Schedule Trigger" if is_schedule else "CHAVPK Webhook Trigger"
+    trigger_node = {
+        "id": "chavpk-trigger-1",
+        "name": trigger_name,
+        "type": "n8n-nodes-base.scheduleTrigger" if is_schedule else "n8n-nodes-base.webhook",
+        "typeVersion": 1.4 if is_schedule else 2.3,
+        "position": [240, 300],
+        "parameters": (
+            {"rule": {"interval": [{"field": "hours", "hoursInterval": 1}]}}
+            if is_schedule
+            else {
                 "path": f"chavpk/{workflow_uid}",
                 "httpMethod": "POST",
                 "responseMode": "onReceived",
-            },
-        }
-    )
+            }
+        ),
+    }
     transform_node = {
         "id": "chavpk-set-2",
         "name": "ChitraFlow Normalize Payload",
         "type": "n8n-nodes-base.set",
-        "typeVersion": 3,
+        "typeVersion": 3.5,
         "position": [520, 300],
         "parameters": {
             "mode": "manual",
+            "includeOtherFields": True,
             "assignments": {
                 "assignments": [
                     {"id": "a1", "name": "source", "value": "CHAVPK-Chaitanya-AI", "type": "string"},
@@ -151,11 +156,11 @@ def build_n8n_workflow_json(
         "id": "chavpk-http-3",
         "name": "Publish to CHAVPK Real-Time DB",
         "type": "n8n-nodes-base.httpRequest",
-        "typeVersion": 4,
+        "typeVersion": 4.5,
         "position": [800, 300],
         "parameters": {
             "method": "POST",
-            "url": webhook_url or f"http://127.0.0.1:8000/api/v1/automation/webhook/{workflow_uid}",
+            "url": callback_url or _chavpk_webhook_callback_url(workflow_uid),
             "sendBody": True,
             "specifyBody": "json",
             "jsonBody": "={{ $json }}",
@@ -261,6 +266,11 @@ def _validate_webhook_url(raw_url: str) -> str:
         if "Disallowed" in str(exc):
             raise
     return url
+
+
+def _chavpk_webhook_callback_url(workflow_uid: str) -> str:
+    base_url = os.environ.get("CHAVPK_PUBLIC_URL", "").strip().rstrip("/") or "http://127.0.0.1:8000"
+    return f"{_validate_webhook_url(base_url)}/api/v1/automation/webhook/{workflow_uid}"
 
 
 def _dispatch_outbound_webhook(url: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -552,9 +562,9 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
             if rt_count == 0:
                 now = utc_now_iso()
                 seed_records = [
-                    ("cloud_nodes", "mumbai-ap-south-1", {"region": "Mumbai (ap-south-1)", "status": "online", "latency_ms": 11, "auto_scale": True, "wal_sync": "active"}, "cloud-cluster"),
-                    ("cloud_nodes", "us-east-1", {"region": "US-East (us-east-1)", "status": "online", "latency_ms": 24, "auto_scale": True, "wal_sync": "active"}, "cloud-cluster"),
-                    ("telemetry", "realtime-engine", {"engine": "SQLite3 WAL + SSE CDC", "throughput_rps": 1480, "uptime_sla": "99.99%", "status": "healthy"}, "system"),
+                    ("cloud_nodes", "mumbai-ap-south-1", {"region": "Mumbai (ap-south-1)", "status": "configured", "auto_scale_requested": True, "wal_sync": "active"}, "cloud-console"),
+                    ("cloud_nodes", "us-east-1", {"region": "US-East (us-east-1)", "status": "configured", "auto_scale_requested": True, "wal_sync": "active"}, "cloud-console"),
+                    ("telemetry", "realtime-engine", {"engine": "SQLite3 WAL + SSE CDC", "status": "healthy"}, "system"),
                 ]
                 for col, key, payload, actor in seed_records:
                     conn.execute(
@@ -584,9 +594,9 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                         "Activepieces Open-Source CRM Bridge",
                         "activepieces",
                         "free_oss",
-                        "realtime_db",
+                        "webhook",
                         "",
-                        build_n8n_workflow_json("Activepieces Open-Source CRM Bridge", "wf-activepieces-crm", "realtime_db"),
+                        build_n8n_workflow_json("Activepieces Open-Source CRM Bridge", "wf-activepieces-crm", "webhook"),
                     ),
                     (
                         "wf-make-upi-alert",
@@ -903,6 +913,11 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             "ok": True,
             "server": self.server_version,
             "cloud_ready": True,
+            "cloud_mode": "single-process-demo",
+            "cloud_resources_provisioned": False,
+            "cloud_sync_mode": "metadata-only",
+            "autoscaling_supported": False,
+            "edge_cache_purge_supported": False,
             "hostname": socket.gethostname(),
             "platform": f"{platform.system()} {platform.release()}",
             "python_version": platform.python_version(),
@@ -925,11 +940,11 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             "nodes": nodes,
             "cloud_adapters": [
                 {"name": "CHAVPK SQLite WAL + SSE", "status": "Active", "mode": "Native Real-Time DB"},
-                {"name": "Supabase Realtime (Postgres)", "status": "Configured" if os.environ.get("SUPABASE_URL") else "Adapter Ready", "mode": "Cloud Postgres CDC"},
-                {"name": "Firebase RTDB / Firestore", "status": "Configured" if os.environ.get("FIREBASE_DATABASE_URL") else "Adapter Ready", "mode": "Cloud NoSQL Sync"},
-                {"name": "Turso / LibSQL Edge", "status": "Configured" if os.environ.get("TURSO_DATABASE_URL") else "Adapter Ready", "mode": "Distributed Edge SQLite"},
-                {"name": "Upstash Redis Pub/Sub", "status": "Configured" if os.environ.get("UPSTASH_REDIS_REST_URL") else "Adapter Ready", "mode": "In-Memory Real-Time"},
-                {"name": "Qdrant Vector Cloud", "status": "Active" if qdrant_configured else "Optional (Set CHAVPK_QDRANT_URL)", "mode": "Enterprise Vector DB"},
+                {"name": "Supabase Realtime (Postgres)", "status": "Configured (not tested)" if os.environ.get("SUPABASE_URL") else "Not configured", "mode": "Cloud Postgres CDC"},
+                {"name": "Firebase RTDB / Firestore", "status": "Configured (not tested)" if os.environ.get("FIREBASE_DATABASE_URL") else "Not configured", "mode": "Cloud NoSQL Sync"},
+                {"name": "Turso / LibSQL Edge", "status": "Configured (not tested)" if os.environ.get("TURSO_DATABASE_URL") else "Not configured", "mode": "Distributed Edge SQLite"},
+                {"name": "Upstash Redis Pub/Sub", "status": "Configured (not tested)" if os.environ.get("UPSTASH_REDIS_REST_URL") else "Not configured", "mode": "In-Memory Real-Time"},
+                {"name": "Qdrant Vector Cloud", "status": "Configured (not tested)" if qdrant_configured else "Not configured (optional)", "mode": "Enterprise Vector DB"},
             ],
         }
 
@@ -2049,30 +2064,32 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             auto_scale = bool(data.get("auto_scale", True))
             purge_cache = bool(data.get("purge_cache", False))
             node_map = {
-                "Mumbai (ap-south-1)": ("mumbai-ap-south-1", 11),
-                "US-East (us-east-1)": ("us-east-1", 24),
-                "EU-Central (Frankfurt)": ("eu-central-1", 31),
-                "Cloudflare Global Edge": ("cloudflare-edge", 8),
+                "Mumbai (ap-south-1)": "mumbai-ap-south-1",
+                "US-East (us-east-1)": "us-east-1",
+                "EU-Central (Frankfurt)": "eu-central-1",
+                "Cloudflare Global Edge": "cloudflare-edge",
             }
-            targets = list(node_map.items()) if region == "All Global Regions" else [(region, node_map.get(region, (re.sub(r"[^a-z0-9]+", "-", region.lower()).strip("-") or "custom-node", 19)))]
+            targets = list(node_map.items()) if region == "All Global Regions" else [
+                (region, node_map.get(region, re.sub(r"[^a-z0-9]+", "-", region.lower()).strip("-") or "custom-node"))
+            ]
             events: list[dict[str, Any]] = []
             with DB_LOCK:
                 conn = get_connection(self.db_path)
                 try:
-                    for reg_label, (node_key, lat_ms) in targets:
+                    for reg_label, node_key in targets:
                         _, ev = upsert_realtime_record(
                             conn,
                             "cloud_nodes",
                             node_key,
                             {
                                 "region": reg_label,
-                                "status": "online",
-                                "latency_ms": lat_ms,
+                                "status": "configured",
                                 "auto_scale": auto_scale,
-                                "cache_purged": purge_cache,
+                                "auto_scale_requested": auto_scale,
+                                "cache_purge_requested": purge_cache,
                                 "wal_sync": "active",
                             },
-                            updated_by="cloud-cluster",
+                            updated_by="cloud-console",
                         )
                         events.append(ev)
                     conn.commit()
@@ -2083,6 +2100,10 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                     conn.close()
             status_payload["synced_region"] = region
             status_payload["purge_cache"] = purge_cache
+            status_payload["cache_purge_performed"] = False
+            status_payload["autoscaling_performed"] = False
+            status_payload["resources_provisioned"] = False
+            status_payload["operations_performed"] = ["local cloud-node metadata update", "SQLite CDC event broadcast"]
             self._send_json(HTTPStatus.OK, status_payload)
             return
 
@@ -2102,6 +2123,12 @@ class ChavpkHandler(BaseHTTPRequestHandler):
             platform_name = str(data.get("platform", "n8n")).strip().lower() or "n8n"
             pricing_tier = str(data.get("pricing_tier", "free_oss")).strip() or "free_oss"
             trigger_type = str(data.get("trigger_type", "webhook")).strip() or "webhook"
+            if raw_n8n is None and trigger_type not in {"webhook", "schedule"}:
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"ok": False, "error": "Generated workflows support only webhook or schedule triggers."},
+                )
+                return
             try:
                 webhook_url = _validate_webhook_url(str(data.get("webhook_url", "")))
             except ValueError as exc:
@@ -2128,7 +2155,20 @@ class ChavpkHandler(BaseHTTPRequestHandler):
                 definition.setdefault("name", name)
                 definition.setdefault("connections", {})
             else:
-                definition = build_n8n_workflow_json(name, workflow_uid, trigger_type=trigger_type, webhook_url=webhook_url)
+                try:
+                    callback_url = _chavpk_webhook_callback_url(workflow_uid)
+                except ValueError as exc:
+                    self._send_json(
+                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                        {"ok": False, "error": f"Invalid CHAVPK_PUBLIC_URL configuration: {exc}"},
+                    )
+                    return
+                definition = build_n8n_workflow_json(
+                    name,
+                    workflow_uid,
+                    trigger_type=trigger_type,
+                    callback_url=callback_url,
+                )
 
             now = utc_now_iso()
             with DB_LOCK:

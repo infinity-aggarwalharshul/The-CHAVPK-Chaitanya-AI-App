@@ -83,7 +83,7 @@ The current SQLite schema is initialized in `server.py` and contains `users`, `s
 ### Real-Time Database & n8n Automation Architecture
 - **Change Data Capture (CDC) & SSE:** Mutations to `realtime_records`, `users`, `payments`, `task_executions`, `cloud_vault`, `contact_messages`, and `automation_*` append an immutable row to `realtime_events` (`seq`, `event_type`, `collection`, `record_key`, `payload_json`) and broadcast via `RealtimeHub` to active `/api/v1/realtime/stream` SSE connections.
 - **Offline Real-Time Sync:** When running statically without `server.py`, `DB` uses IndexedDB v2 object stores plus `BroadcastChannel('chavpk_realtime_db')` for live multi-tab synchronization.
-- **n8n.io Alignment:** `build_n8n_workflow_json` generates valid n8n workflow definitions (`n8n-nodes-base.webhook`, `n8n-nodes-base.set`, `n8n-nodes-base.httpRequest`), while `/api/v1/automation/webhook/{workflow_uid}` and `/api/v1/automation/trigger` bridge inbound/outbound webhooks for n8n, Activepieces, Windmill, Kestra, Node-RED, Make, Zapier, Pipedream, IFTTT, Power Automate, and Workato.
+- **Automation compatibility:** `build_n8n_workflow_json` produces n8n-compatible Webhook/Schedule, Set, and HTTP Request node exports. The app supports generic inbound/outbound HTTP webhook exchange, not native connectors or automatic database-change triggers. The n8n catalog entry is fair-code; consult n8n licensing for deployment terms.
 
 ---
 

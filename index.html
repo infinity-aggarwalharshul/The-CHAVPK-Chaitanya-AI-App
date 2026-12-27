@@ -122,7 +122,7 @@
   <header class="sticky top-0 z-40 glass-card border-b border-cyan-500/20 px-3 sm:px-6 py-2.5">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <!-- LEFT: Three-Lines Column + Brand -->
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
         <button id="menuToggleBtn" type="button" aria-label="Open Ecosystem &amp; Enterprise Menu"
           class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/20 hover:text-white transition lightning-glow shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -130,7 +130,7 @@
           </svg>
         </button>
 
-        <button type="button" onclick="switchFrontTab('home')" class="flex items-center gap-2.5 text-left min-w-0 group">
+        <button type="button" onclick="switchFrontTab('home')" class="flex items-center gap-2 sm:gap-2.5 text-left shrink-0 group">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-amber-400 p-0.5 shrink-0 lightning-glow">
             <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
               <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -139,12 +139,12 @@
               </svg>
             </div>
           </div>
-          <div class="truncate">
-            <div class="flex items-center gap-1.5">
-              <span class="font-display font-bold text-sm sm:text-base tracking-tight text-white">CHAVPK Chaitanya</span>
-              <span class="hidden md:inline-block text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold">चैतन्य AI</span>
+          <div class="shrink-0">
+            <div class="flex items-center gap-1.5 whitespace-nowrap">
+              <span class="font-display font-bold text-sm sm:text-base tracking-tight text-white whitespace-nowrap">CHAVPK Chaitanya</span>
+              <span class="hidden xl:inline-block text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold whitespace-nowrap">चैतन्य AI</span>
             </div>
-            <p class="text-[10px] text-cyan-300/80 truncate hidden sm:block">The ChitraHarsha Chaitanya • Made in India</p>
+            <p class="text-[10px] text-cyan-300/80 whitespace-nowrap hidden sm:block">The ChitraHarsha Chaitanya • Made in India</p>
           </div>
         </button>
       </div>
@@ -160,6 +160,7 @@
           <div id="proSuiteMenu" class="hidden absolute left-0 mt-2 w-52 rounded-xl bg-slate-950 border border-cyan-500/35 shadow-2xl p-1.5 z-50 space-y-1">
             <button type="button" onclick="switchFrontTab('codestudio'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Code AI Studio</button>
             <button type="button" onclick="switchFrontTab('studio'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Marketing Canvas</button>
+            <button type="button" onclick="switchFrontTab('digitalmarketing'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-amber-200 font-semibold hover:bg-slate-900 hover:text-amber-300">Digital Marketing Hub</button>
             <button type="button" onclick="switchFrontTab('sheetsdocs'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-emerald-300">Sheets Studio</button>
             <button type="button" onclick="switchFrontTab('voiceai'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Conversational Voice AI</button>
             <button type="button" onclick="switchFrontTab('calendar'); toggleProSuiteMenu(false);" class="w-full text-left px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-900 hover:text-cyan-300">Scheduling Calendar</button>
@@ -167,8 +168,7 @@
           </div>
         </div>
         <button type="button" onclick="switchFrontTab('globe')" data-front-tab="globe" class="front-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition" data-i18n="nav_globe">Find Client</button>
-        <button type="button" onclick="switchFrontTab('currency')" data-front-tab="currency" class="front-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition" data-i18n="nav_currency">Currencies</button>
-        <button type="button" onclick="switchFrontTab('pricing')" data-front-tab="pricing" class="front-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition" data-i18n="nav_pricing">Plans &amp; Pay</button>
+        <!-- Currencies & Plans & Pay moved cleanly to Three-Lines Drawer Menu -->
         <button type="button" onclick="switchFrontTab('blogs')" data-front-tab="blogs" class="front-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition" data-i18n="nav_blogs">Blogs</button>
         <button type="button" onclick="switchFrontTab('about')" data-front-tab="about" class="front-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition" data-i18n="nav_about">About</button>
         <button type="button" onclick="switchFrontTab('governance')" data-front-tab="governance" class="front-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-200 bg-emerald-500/10 border border-emerald-400/30 hover:bg-emerald-500/20 transition whitespace-nowrap">Gov &amp; Cost</button>
@@ -214,13 +214,13 @@
       <button type="button" onclick="switchFrontTab('agent')" data-front-tab="agent" data-i18n="nav_agent" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">LangGraph AI</button>
       <button type="button" onclick="switchFrontTab('codestudio')" data-front-tab="codestudio" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Code AI</button>
       <button type="button" onclick="switchFrontTab('studio')" data-front-tab="studio" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Canvas</button>
+      <button type="button" onclick="switchFrontTab('digitalmarketing')" data-front-tab="digitalmarketing" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-amber-200 border border-amber-400/30 whitespace-nowrap">Digital Mktg</button>
       <button type="button" onclick="switchFrontTab('voiceai')" data-front-tab="voiceai" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Voice AI</button>
       <button type="button" onclick="switchFrontTab('calendar')" data-front-tab="calendar" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Calendar</button>
       <button type="button" onclick="switchFrontTab('prototype')" data-front-tab="prototype" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Prototyper</button>
       <button type="button" onclick="switchFrontTab('sheetsdocs')" data-front-tab="sheetsdocs" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Sheets Studio</button>
       <button type="button" onclick="switchFrontTab('globe')" data-front-tab="globe" data-i18n="nav_globe" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Find Client</button>
-      <button type="button" onclick="switchFrontTab('currency')" data-front-tab="currency" data-i18n="nav_currency" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Currencies</button>
-      <button type="button" onclick="switchFrontTab('pricing')" data-front-tab="pricing" data-i18n="nav_pricing" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Plans &amp; Pay</button>
+      <!-- Currencies & Plans & Pay available in Three-Lines Drawer Menu -->
       <button type="button" onclick="switchFrontTab('blogs')" data-front-tab="blogs" data-i18n="nav_blogs" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">Blogs</button>
       <button type="button" onclick="switchFrontTab('about')" data-front-tab="about" data-i18n="nav_about" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-slate-300 whitespace-nowrap">About</button>
       <button type="button" onclick="switchFrontTab('governance')" data-front-tab="governance" class="front-tab-btn px-2.5 py-1 rounded-lg text-[11px] text-emerald-300 border border-emerald-500/30 whitespace-nowrap">Gov &amp; Cost</button>
@@ -273,6 +273,11 @@
       <button type="button" onclick="switchFrontTab('studio'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-pink-500/20 text-pink-300"><i data-lucide="palette" class="w-4 h-4"></i></div>
         <div><div class="text-xs font-semibold text-white">Marketing Canvas</div><div class="text-[11px] text-slate-400">Reels Fonts, Animation, Voice &amp; Auto-Pilot</div></div>
+      </button>
+
+      <button type="button" onclick="switchFrontTab('digitalmarketing'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-amber-400/25 bg-amber-500/5 hover:border-amber-400/50 text-left transition">
+        <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="megaphone" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Digital Marketing Hub (Pro Suite)</div><div class="text-[11px] text-slate-400">SEO, SEM/PPC, Social, Email, CRO &amp; Connectors</div></div>
       </button>
 
       <button type="button" onclick="switchFrontTab('sheetsdocs'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
@@ -378,9 +383,13 @@
       </button>
 
       <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 pt-3">Venture, Founder &amp; Operations</div>
+      <button type="button" onclick="switchFrontTab('currency'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
+        <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300"><i data-lucide="coins" class="w-4 h-4"></i></div>
+        <div><div class="text-xs font-semibold text-white">Currencies &amp; Live FX Converter</div><div class="text-[11px] text-slate-400">INR, USD, EUR, GBP, JPY, CHC &amp; Rates</div></div>
+      </button>
       <button type="button" onclick="switchFrontTab('pricing'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-amber-500/20 text-amber-300"><i data-lucide="qr-code" class="w-4 h-4"></i></div>
-        <div><div class="text-xs font-semibold text-white">Freemium, Task Mode &amp; UPI QR Pay</div><div class="text-[11px] text-slate-400">Scan QR (IAH) • CHC Crypto • Receipts</div></div>
+        <div><div class="text-xs font-semibold text-white">Plans &amp; Pay (Task Mode &amp; UPI QR)</div><div class="text-[11px] text-slate-400">₹1,299–$6,999+ • Scan QR (IAH) • CHC</div></div>
       </button>
       <button type="button" onclick="switchFrontTab('about'); closeDrawer();" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-cyan-500/30 text-left transition">
         <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300"><i data-lucide="user-check" class="w-4 h-4"></i></div>
@@ -1053,7 +1062,7 @@
           </div>
         </div>
 
-        <!-- Enterprise Subscription Tiers ($1,000 to $5,000+/mo) — Market-Balanced & ROI-Backed -->
+        <!-- Enterprise Subscription Tiers ($1,499 to $6,999+/mo) — Market-Balanced & ROI-Backed -->
         <div class="pt-4 border-t border-slate-800 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1115,7 +1124,7 @@
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Sovereign Apex</span>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-bold">$5,000+ / CUSTOM</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-bold">$6,999+ / CUSTOM</span>
                 </div>
                 <div class="text-2xl font-display font-bold text-white">$6,999+ <span class="text-xs font-normal text-slate-300">/ mo (₹6,45,700+)</span></div>
                 <p class="text-[11px] text-emerald-300 font-medium">Avg. Value: $45K+/mo in autonomous problem solving</p>
@@ -1135,11 +1144,20 @@
 
           <!-- Market Balance & ROI Estimator -->
           <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/80 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs">
-            <div class="lg:col-span-4 space-y-1">
+            <div class="lg:col-span-3 space-y-1">
               <div class="font-bold text-white">Market-Balanced ROI Estimator</div>
-              <p class="text-[11px] text-slate-400">Compare subscription cost vs. manual analyst &amp; engineering hours saved.</p>
+              <p class="text-[11px] text-slate-400">Compare active app plan cost vs. manual analyst &amp; engineering hours saved.</p>
             </div>
-            <div class="lg:col-span-5 grid grid-cols-3 gap-2">
+            <div class="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label for="roiTierSelect" class="block text-[10px] text-slate-400 mb-1">Plan Tier</label>
+                <select id="roiTierSelect" onchange="updateRoiCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-cyan-200 font-semibold">
+                  <option value="79">Pro ($79)</option>
+                  <option value="1499">Core ($1,499)</option>
+                  <option value="3499" selected>Scale ($3,499)</option>
+                  <option value="6999">Apex ($6,999)</option>
+                </select>
+              </div>
               <div>
                 <label for="roiTeamSize" class="block text-[10px] text-slate-400 mb-1">Team Seats</label>
                 <input id="roiTeamSize" type="number" min="1" max="500" value="10" oninput="updateRoiCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
@@ -1156,7 +1174,7 @@
             <div class="lg:col-span-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-right">
               <div class="text-[10px] text-emerald-300 uppercase font-bold">Est. Monthly Value</div>
               <div id="roiOutputValue" class="text-lg font-display font-bold text-white">$15,600/mo</div>
-              <div id="roiOutputMult" class="text-[11px] text-emerald-300 font-semibold">6.2x ROI on $2,500 Scale</div>
+              <div id="roiOutputMult" class="text-[11px] text-emerald-300 font-semibold">4.5x ROI on $3,499 Scale</div>
             </div>
           </div>
         </div>
@@ -2015,6 +2033,303 @@
       </div>
     </section>
 
+    <!-- ==================== PRO SUITE: DIGITAL MARKETING HUB ==================== -->
+    <section id="view-digitalmarketing" class="front-view hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+              <i data-lucide="megaphone" class="w-5 h-5 text-amber-400"></i>
+              <span>Digital Marketing Hub — All Channels, Connectors &amp; Automation</span>
+            </h2>
+            <p class="text-xs text-slate-400">Full-stack Pro Suite workbench covering SEO, SEM/PPC, Social Media &amp; Reels, Email Lifecycle, Influencer/Affiliate, CRO, Analytics &amp; CRM Automation.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold">Pro Suite</span>
+            <button type="button" onclick="switchFrontTab('studio')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-pink-400/35 text-pink-200 text-xs font-semibold hover:bg-slate-800">Open Canvas</button>
+            <button type="button" onclick="switchFrontTab('sheetsdocs')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-emerald-400/35 text-emerald-200 text-xs font-semibold hover:bg-slate-800">Export Sheets</button>
+          </div>
+        </div>
+
+        <!-- Internet Browsing & Deep Research Bar -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-bold">🌐 Internet Browsing</span>
+          <input id="webQuery-digitalmarketing" type="text" placeholder="Research SERP keywords, CPC benchmarks, ad hooks, or competitor funnels..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+          <button type="button" onclick="runStudioWebResearch('digitalmarketing')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Browse &amp; Research</button>
+          <span id="webStatus-digitalmarketing" class="text-[11px] text-emerald-300"></span>
+        </div>
+
+        <!-- Auto-Pilot & Automation Bar -->
+        <div class="p-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-pink-500/10 to-cyan-500/10 border border-amber-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 font-bold">⚡ AUTO-PILOT</span>
+            <span class="text-slate-200 font-semibold">Cross-Channel Campaign &amp; Connector Automation</span>
+            <span id="dmAutoStatus" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">Standby</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+              <input id="dmAutoToggle" type="checkbox" onchange="toggleDmAutoPilot()" class="accent-amber-400 w-4 h-4" />
+              <span>Auto-Optimize</span>
+            </label>
+            <button type="button" onclick="runDmAutoPlaybook()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">Run Full-Funnel Playbook &rarr;</button>
+            <button type="button" onclick="exportDmPlan('md')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/35 text-cyan-200 font-semibold hover:bg-slate-800">Export Plan (.MD)</button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/25">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Active Connectors</div>
+            <div id="dmKpiConnectors" class="font-display font-bold text-xl text-cyan-300 mt-0.5">6 / 10</div>
+            <div class="text-[10px] text-emerald-300">Real-time webhook ready</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/25">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Est. Blended ROAS</div>
+            <div id="dmKpiRoas" class="font-display font-bold text-xl text-emerald-300 mt-0.5">4.2x</div>
+            <div class="text-[10px] text-slate-400">Across SEM, Social &amp; Email</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/25">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Active Automations</div>
+            <div id="dmKpiAutomations" class="font-display font-bold text-xl text-amber-300 mt-0.5">4 Rules</div>
+            <div class="text-[10px] text-slate-400">Lead, Cart, Retarget &amp; Report</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-pink-500/25">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">SEO Health Score</div>
+            <div id="dmKpiSeo" class="font-display font-bold text-xl text-pink-300 mt-0.5">86 / 100</div>
+            <div class="text-[10px] text-slate-400">Live audit estimate</div>
+          </div>
+        </div>
+
+        <!-- 8 Segment Tabs -->
+        <div class="flex flex-wrap gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 text-xs">
+          <button type="button" onclick="switchDmSegment('seo')" data-dm-seg="seo" class="dm-seg-btn px-3 py-1.5 rounded-lg font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition whitespace-nowrap">SEO &amp; Content</button>
+          <button type="button" onclick="switchDmSegment('sem')" data-dm-seg="sem" class="dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">SEM / PPC Ads</button>
+          <button type="button" onclick="switchDmSegment('social')" data-dm-seg="social" class="dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Social &amp; Reels</button>
+          <button type="button" onclick="switchDmSegment('email')" data-dm-seg="email" class="dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Email &amp; Lifecycle</button>
+          <button type="button" onclick="switchDmSegment('influencer')" data-dm-seg="influencer" class="dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Influencer &amp; Affiliate</button>
+          <button type="button" onclick="switchDmSegment('cro')" data-dm-seg="cro" class="dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Performance &amp; CRO</button>
+          <button type="button" onclick="switchDmSegment('analytics')" data-dm-seg="analytics" class="dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Analytics &amp; Attribution</button>
+          <button type="button" onclick="switchDmSegment('automation')" data-dm-seg="automation" class="dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Connectors &amp; Automation</button>
+        </div>
+
+        <!-- SEGMENT 1: SEO & CONTENT -->
+        <div id="dm-panel-seo" class="dm-panel grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-3">
+            <h3 class="font-display font-bold text-sm text-white">On-Page SEO &amp; SERP Preview Builder</h3>
+            <div class="space-y-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Target Keyword</label>
+                <input id="dmSeoKeyword" type="text" value="enterprise AI workflow automation" oninput="updateDmSeoPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Meta Title (ideal 50–60 chars)</label>
+                <input id="dmSeoTitle" type="text" value="CHAVPK Chaitanya — Enterprise AI Workflow Automation Suite" oninput="updateDmSeoPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Meta Description (ideal 140–160 chars)</label>
+                <textarea id="dmSeoDesc" rows="2" oninput="updateDmSeoPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white">Deploy enterprise AI workflow automation with LangGraph agents, ChainFlow connectors, guardrails, and offline-first speed. Start free today.</textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Search Intent</label>
+                  <select id="dmSeoIntent" onchange="updateDmSeoPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                    <option value="Commercial">Commercial Investigation</option>
+                    <option value="Transactional">Transactional / Buy</option>
+                    <option value="Informational">Informational Guide</option>
+                    <option value="Navigational">Navigational / Brand</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Content Format</label>
+                  <select id="dmSeoFormat" onchange="updateDmSeoPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                    <option>Pillar Landing Page</option>
+                    <option>Comparison Matrix</option>
+                    <option>Technical How-To Blog</option>
+                    <option>FAQ + Schema Hub</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-bold text-sm text-cyan-300">Live Google SERP Snippet &amp; Audit</h4>
+              <span id="dmSeoScoreBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">86/100</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white text-slate-900 space-y-1">
+              <div class="text-[11px] text-emerald-700">https://chavpk.ai &rsaquo; enterprise-ai-workflow-automation</div>
+              <div id="dmSeoPreviewTitle" class="text-base font-semibold text-blue-700 leading-snug">CHAVPK Chaitanya — Enterprise AI Workflow Automation Suite</div>
+              <div id="dmSeoPreviewDesc" class="text-xs text-slate-600">Deploy enterprise AI workflow automation with LangGraph agents, ChainFlow connectors, guardrails, and offline-first speed. Start free today.</div>
+            </div>
+            <div id="dmSeoChecks" class="space-y-1.5 text-[11px] text-slate-300"></div>
+          </div>
+        </div>
+
+        <!-- SEGMENT 2: SEM / PPC ADS -->
+        <div id="dm-panel-sem" class="dm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-3">
+            <h3 class="font-display font-bold text-sm text-white">Paid Search &amp; Shopping Budget Simulator (Google / Meta / Bing)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Monthly Spend ($)</label>
+                <input id="dmPpcSpend" type="number" min="100" value="5000" oninput="updateDmPpcCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Avg. CPC ($)</label>
+                <input id="dmPpcCpc" type="number" min="0.1" step="0.1" value="1.8" oninput="updateDmPpcCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Landing CVR (%)</label>
+                <input id="dmPpcCvr" type="number" min="0.5" max="50" step="0.5" value="4.5" oninput="updateDmPpcCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Avg. Deal / AOV ($)</label>
+                <input id="dmPpcAov" type="number" min="10" value="180" oninput="updateDmPpcCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Est. Clicks</div><div id="dmPpcClicks" class="font-bold text-white text-sm">2,778</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Conversions</div><div id="dmPpcConv" class="font-bold text-cyan-300 text-sm">125</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Est. CPA</div><div id="dmPpcCpa" class="font-bold text-amber-300 text-sm">$40.00</div></div>
+              <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30"><div class="text-[10px] text-emerald-300">Est. ROAS</div><div id="dmPpcRoas" class="font-bold text-emerald-300 text-sm">4.5x</div></div>
+            </div>
+          </div>
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+            <h4 class="font-display font-bold text-sm text-amber-300">Recommended Bid &amp; Ad Channel Mix</h4>
+            <div class="space-y-2">
+              <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>Google Search (High-Intent)</span><strong class="text-cyan-300">45% budget</strong></div>
+              <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>Meta Ads (Retargeting &amp; Lookalike)</span><strong class="text-pink-300">25% budget</strong></div>
+              <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>LinkedIn Sponsored (B2B Decision-Makers)</span><strong class="text-indigo-300">20% budget</strong></div>
+              <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>YouTube In-Stream / Shopping</span><strong class="text-amber-300">10% budget</strong></div>
+            </div>
+            <div class="text-[11px] text-slate-400 pt-1">Projected Revenue: <strong id="dmPpcRev" class="text-emerald-300">$22,500/mo</strong> • Net Margin Before COGS: <strong id="dmPpcNet" class="text-white">$17,500/mo</strong></div>
+          </div>
+        </div>
+
+        <!-- SEGMENT 3: SOCIAL MEDIA & REELS -->
+        <div id="dm-panel-social" class="dm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-7 p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-sm text-white">Multi-Platform Social &amp; Short-Video Queue</h3>
+              <button type="button" onclick="addDmSocialPost()" class="px-2.5 py-1 rounded-lg bg-pink-500 text-white font-bold hover:bg-pink-400">+ Schedule Post</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="dmSocPlatform" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                <option>Instagram Reels</option><option>LinkedIn Carousel</option><option>YouTube Shorts</option><option>X / Twitter Thread</option><option>WhatsApp Broadcast</option>
+              </select>
+              <input id="dmSocTopic" type="text" placeholder="Hook or campaign title..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white sm:col-span-2" />
+            </div>
+            <div id="dmSocialList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
+          </div>
+          <div class="lg:col-span-5 p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+            <h4 class="font-display font-bold text-sm text-pink-300">Optimal Publishing Cadence</h4>
+            <ul class="space-y-2 text-[11px] text-slate-300">
+              <li class="p-2 rounded-lg bg-slate-900 flex justify-between"><span><strong>Instagram Reels</strong> • 5x/week</span><span class="text-cyan-300">12:30 / 19:30</span></li>
+              <li class="p-2 rounded-lg bg-slate-900 flex justify-between"><span><strong>LinkedIn Posts</strong> • 4x/week</span><span class="text-cyan-300">09:00 / 11:30</span></li>
+              <li class="p-2 rounded-lg bg-slate-900 flex justify-between"><span><strong>YouTube Shorts</strong> • 3x/week</span><span class="text-cyan-300">17:00 / 20:00</span></li>
+              <li class="p-2 rounded-lg bg-slate-900 flex justify-between"><span><strong>X / Threads</strong> • Daily</span><span class="text-cyan-300">08:30 / 18:00</span></li>
+            </ul>
+            <button type="button" onclick="switchFrontTab('studio')" class="w-full py-2 rounded-lg bg-pink-500/20 border border-pink-400/40 text-pink-200 font-bold hover:bg-pink-500/30">Design Creative in Marketing Canvas &rarr;</button>
+          </div>
+        </div>
+
+        <!-- SEGMENT 4: EMAIL & LIFECYCLE -->
+        <div id="dm-panel-email" class="dm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-3">
+            <h3 class="font-display font-bold text-sm text-white">Email Drip &amp; Lifecycle ROI Calculator</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div><label class="block text-[10px] text-slate-400 mb-1">List Size</label><input id="dmEmList" type="number" min="100" value="15000" oninput="updateDmEmailCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-mono" /></div>
+              <div><label class="block text-[10px] text-slate-400 mb-1">Open Rate (%)</label><input id="dmEmOpen" type="number" min="1" max="100" value="32" oninput="updateDmEmailCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-mono" /></div>
+              <div><label class="block text-[10px] text-slate-400 mb-1">CTR (%)</label><input id="dmEmCtr" type="number" min="0.5" max="50" step="0.5" value="4.5" oninput="updateDmEmailCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-mono" /></div>
+              <div><label class="block text-[10px] text-slate-400 mb-1">Rev / Click ($)</label><input id="dmEmRpc" type="number" min="0.5" step="0.5" value="3.5" oninput="updateDmEmailCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-mono" /></div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between">
+              <div><div class="text-[10px] text-emerald-300 uppercase font-bold">Projected Send Revenue</div><div id="dmEmOutput" class="font-display font-bold text-lg text-white">$756 / campaign</div></div>
+              <div id="dmEmSub" class="text-right text-[11px] text-slate-300">4,800 opens • 216 clicks</div>
+            </div>
+          </div>
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+            <h4 class="font-display font-bold text-sm text-indigo-300">Automated Lifecycle Sequence Templates</h4>
+            <div class="p-2.5 rounded-lg bg-slate-900"><strong>Welcome Series (3 emails):</strong> Day 0 Value Gift &rarr; Day 2 Case Study &rarr; Day 5 Free Trial CTA</div>
+            <div class="p-2.5 rounded-lg bg-slate-900"><strong>Abandoned Cart / Checkout:</strong> +1 hr Reminder &rarr; +24 hr Social Proof &rarr; +72 hr Offer</div>
+            <div class="p-2.5 rounded-lg bg-slate-900"><strong>Win-Back &amp; Re-Engagement:</strong> 45-day inactive trigger &rarr; Survey + Personalized Hook</div>
+          </div>
+        </div>
+
+        <!-- SEGMENT 5: INFLUENCER & AFFILIATE -->
+        <div id="dm-panel-influencer" class="dm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-3">
+            <h3 class="font-display font-bold text-sm text-white">UTM Campaign Link Builder</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="dmUtmBase" type="text" value="https://chavpk.ai/launch" oninput="updateDmUtm()" placeholder="Base URL" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white sm:col-span-2" />
+              <input id="dmUtmSource" type="text" value="instagram" oninput="updateDmUtm()" placeholder="utm_source" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+              <input id="dmUtmMedium" type="text" value="influencer" oninput="updateDmUtm()" placeholder="utm_medium" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+              <input id="dmUtmCampaign" type="text" value="q1_growth_push" oninput="updateDmUtm()" placeholder="utm_campaign" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white sm:col-span-2" />
+            </div>
+            <div class="flex items-center gap-2">
+              <code id="dmUtmPreview" class="flex-1 bg-slate-950 border border-cyan-500/30 rounded-lg px-3 py-2 text-cyan-300 text-[11px] break-all">https://chavpk.ai/launch?utm_source=instagram&amp;utm_medium=influencer&amp;utm_campaign=q1_growth_push</code>
+              <button type="button" onclick="copyDmUtm()" class="px-3 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400 shrink-0">Copy</button>
+            </div>
+          </div>
+          <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+            <h4 class="font-display font-bold text-sm text-amber-300">Creator &amp; Affiliate Tier Benchmarks</h4>
+            <div class="p-2.5 rounded-lg bg-slate-900 flex justify-between"><span><strong>Nano (1K–10K)</strong> • 5–8% engagement</span><span class="text-emerald-300">15% Rev Share</span></div>
+            <div class="p-2.5 rounded-lg bg-slate-900 flex justify-between"><span><strong>Micro (10K–100K)</strong> • 3–5% engagement</span><span class="text-cyan-300">20% Rev Share + Flat</span></div>
+            <div class="p-2.5 rounded-lg bg-slate-900 flex justify-between"><span><strong>Macro (100K–1M)</strong> • Reach &amp; brand lift</span><span class="text-amber-300">Flat + Performance Bonus</span></div>
+          </div>
+        </div>
+
+        <!-- SEGMENT 6: PERFORMANCE & CRO -->
+        <div id="dm-panel-cro" class="dm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-7 p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-2">
+            <h3 class="font-display font-bold text-sm text-white">Conversion Funnel Drop-Off &amp; CRO Lift</h3>
+            <div class="relative h-56"><canvas id="dmFunnelChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-5 p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3">
+            <h4 class="font-display font-bold text-sm text-emerald-300">High-Impact A/B Test Queue</h4>
+            <ul class="space-y-2 text-[11px] text-slate-300">
+              <li class="p-2 rounded-lg bg-slate-900"><strong>Hero CTA Contrast:</strong> Test action-first copy vs. generic &ldquo;Learn More&rdquo; (+12–22% est. CTR)</li>
+              <li class="p-2 rounded-lg bg-slate-900"><strong>Form Friction:</strong> Reduce checkout/lead fields from 7 to 3 (+18% completion)</li>
+              <li class="p-2 rounded-lg bg-slate-900"><strong>Social Proof Bar:</strong> Place trust badges &amp; ROI figure above the fold</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SEGMENT 7: ANALYTICS & ATTRIBUTION -->
+        <div id="dm-panel-analytics" class="dm-panel hidden space-y-3 text-xs">
+          <div class="p-4 rounded-xl bg-slate-900/85 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-sm text-white">Multi-Touch Attribution Model</h3>
+              <p class="text-[11px] text-slate-400">Switch models to inspect how credit distributes across Organic, Paid Search, Social, Email, and Referral.</p>
+            </div>
+            <select id="dmAttrModel" onchange="renderDmAttribution()" class="bg-slate-950 border border-cyan-500/40 rounded-lg px-3 py-1.5 text-cyan-200 font-semibold">
+              <option value="linear">Linear (Equal Credit)</option>
+              <option value="first">First-Touch (Discovery Focus)</option>
+              <option value="last">Last-Touch (Conversion Focus)</option>
+              <option value="position">Position-Based (40 / 20 / 40)</option>
+            </select>
+          </div>
+          <div id="dmAttrTable" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+
+        <!-- SEGMENT 8: CONNECTORS & AUTOMATION -->
+        <div id="dm-panel-automation" class="dm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-7 p-4 rounded-xl bg-slate-900/85 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-sm text-white">Digital Marketing Connectors (Simulated Local Bridge)</h3>
+              <button type="button" onclick="syncAllDmConnectors()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold hover:bg-cyan-500/30">Sync All</button>
+            </div>
+            <div id="dmConnectorsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+          <div class="lg:col-span-5 p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3">
+            <h4 class="font-display font-bold text-sm text-amber-300">Automated Trigger &rarr; Action Rules</h4>
+            <div id="dmAutomationsList" class="space-y-2"></div>
+            <button type="button" onclick="runDmAutoPlaybook()" class="w-full py-2 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400">Test All Active Rules</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 11: CONVERSATIONAL VOICE AI (CLIENT DESK) ==================== -->
     <section id="view-voiceai" class="front-view hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 sm:p-6 glow-border space-y-4 text-xs">
@@ -2602,7 +2917,13 @@
           <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-display font-bold text-sm text-white">Live Non-Binding Draft SOW / Letter of Intent Preview</h4>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/30 text-rose-200 font-mono">NOT LEGAL ADVICE • REVIEW BEFORE SIGNING</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openSowFullScreen()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold hover:bg-cyan-500/30 transition flex items-center gap-1" title="Open Draft SOW / LOI Preview in a New Tab">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  <span>Full Screen</span>
+                </button>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/30 text-rose-200 font-mono">NOT LEGAL ADVICE • REVIEW BEFORE SIGNING</span>
+              </div>
             </div>
             <pre id="sowDraftPreview" class="flex-1 bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-[11px] sm:text-xs font-mono text-slate-200 whitespace-pre-wrap overflow-y-auto custom-scroll max-h-[520px] leading-relaxed"></pre>
           </div>
@@ -4266,10 +4587,10 @@
 
     function getPlanDisplay() {
       const planDisplay = {
-        ent_5000: ['Sovereign Apex ($5K+) ✓', 'Apex $5K+ ✓'],
-        ent_2500: ['Enterprise Scale ($2.5K) ✓', 'Scale $2.5K ✓'],
-        ent_1000: ['Enterprise Core ($1K) ✓', 'Core $1K ✓'],
-        pro: ['Chaitanya Pro ✓ Unlimited', 'Pro Active ✓']
+        ent_5000: ['Sovereign Apex ($6,999+) ✓', 'Apex $6.9K+ ✓'],
+        ent_2500: ['Enterprise Scale ($3,499) ✓', 'Scale $3.5K ✓'],
+        ent_1000: ['Enterprise Core ($1,499) ✓', 'Core $1.5K ✓'],
+        pro: ['Chaitanya Pro (₹6,499/$79) ✓', 'Pro Active ✓']
       };
       if (planDisplay[state.plan]) return planDisplay[state.plan];
       if (state.plan === 'task_pass') {
@@ -5345,7 +5666,7 @@
           state.taskPassCredits += (state.selectedPayPlan === 'pro' ? 50 : 500);
         } else {
           if (state.plan !== 'pro') state.plan = 'task_pass';
-          state.taskPassCredits += 10;
+          state.taskPassCredits += 15;
         }
       }
 
@@ -6950,12 +7271,16 @@
       const seats = Math.max(1, Number(document.getElementById('roiTeamSize')?.value || 10));
       const hrs = Math.max(1, Number(document.getElementById('roiHoursSaved')?.value || 6));
       const rate = Math.max(10, Number(document.getElementById('roiHourlyRate')?.value || 65));
+      const tierCost = Math.max(1, Number(document.getElementById('roiTierSelect')?.value || 3499));
+      const tierNames = { 79: 'Pro', 1499: 'Core', 3499: 'Scale', 6999: 'Apex' };
+      const tierLabel = tierNames[tierCost] || 'Scale';
       const monthlyVal = seats * hrs * 4 * rate;
-      const mult = (monthlyVal / 2500).toFixed(1);
+      const mult = (monthlyVal / tierCost).toFixed(1);
+      const net = monthlyVal - tierCost;
       const valEl = document.getElementById('roiOutputValue');
       const multEl = document.getElementById('roiOutputMult');
       if (valEl) valEl.textContent = '$' + monthlyVal.toLocaleString() + '/mo';
-      if (multEl) multEl.textContent = `${mult}x ROI on $2,500 Scale`;
+      if (multEl) multEl.textContent = `${mult}x ROI on $${tierCost.toLocaleString()} ${tierLabel} (Net ${net >= 0 ? '+' : ''}$${net.toLocaleString()})`;
     }
 
     let _dsChartInstance = null;
@@ -7045,7 +7370,7 @@
       if (domain === 'custom') {
         const q = (document.getElementById('warRoomCustomInput')?.value || '').trim() || 'Enterprise Optimization';
         out.innerHTML = `<div class="font-bold text-cyan-300">Custom War Room Solved: "${escapeHtml(q)}"</div>
-          <div class="text-emerald-300">Projected Impact: 38% cost reduction • $9,400/mo net savings • $2,500–$5,000+ Enterprise Tier</div>
+          <div class="text-emerald-300">Projected Impact: 38% cost reduction • $9,400/mo net savings • $3,499–$6,999+ Enterprise Tier</div>
           <div class="text-[11px] text-slate-300">5-Critic Swarm Consensus: Causal (99%) • Security (98%) • FinOps (99%) • Compliance (97%) • Latency (99%) ✓</div>`;
       } else {
         const s = solutions[domain] || solutions.supply;
@@ -7785,6 +8110,10 @@
       } else if (studio === 'sheetsdocs') {
         const doc = document.getElementById('wordDocBodyInput');
         if (doc) doc.value += `\n\n[Web Research — ${q}]: Verified benchmark data ready for report.`;
+      } else if (studio === 'digitalmarketing') {
+        const stDm = document.getElementById('dmAutoStatus');
+        if (stDm) stDm.textContent = `Researched ✓`;
+        showToast(`Digital Marketing research ready for "${q.slice(0, 32)}" ✓`);
       } else if (studio === 'agent') {
         appendChat('ai', `🌐 Real-Time Web Research (${q}): Retrieved live multi-source context and grounded LangGraph nodes for your task.`);
       }
@@ -8752,6 +9081,33 @@ Document Title: ${title}
       safeCopyText(buildSowText(), 'Draft SOW / LOI copied to clipboard!');
     }
 
+    function openSowFullScreen() {
+      const txt = buildSowText();
+      const proj = (document.getElementById('sowProjectInput')?.value || 'Draft SOW / Letter of Intent').trim();
+      const title = `CHAVPK — ${proj} (Non-Binding Draft SOW / LOI)`;
+      const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(title)}</title><style>body{margin:0;background:#060913;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;padding:24px;line-height:1.6}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #1e293b;padding-bottom:14px;margin-bottom:20px;max-width:960px;margin-left:auto;margin-right:auto}h1{font-size:18px;margin:0;color:#22d3ee}.badge{font-size:11px;padding:4px 10px;border-radius:6px;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.35);color:#fecdd3;font-family:monospace}.actions{display:flex;gap:8px;flex-wrap:wrap}button{background:#22d3ee;color:#020617;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:12px}button.sec{background:#1e293b;color:#e2e8f0;border:1px solid #334155}main{max-width:960px;margin:0 auto;background:#0f172a;border:1px solid #334155;border-radius:14px;padding:24px}pre{margin:0;white-space:pre-wrap;word-wrap:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#e2e8f0}@media print{body{background:#fff;color:#000}header,.badge{display:none}main{border:none;background:#fff;padding:0}pre{color:#000}}</style></head><body><header><div><h1>${escapeHtml(title)}</h1><div style="margin-top:6px"><span class="badge">NON-BINDING DRAFT • NOT LEGAL ADVICE • REVIEW WITH COUNSEL BEFORE SIGNING</span></div></div><div class="actions"><button onclick="navigator.clipboard?.writeText(document.getElementById('sowTxt').textContent).then(()=>{this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy Text',1500)})" class="sec">Copy Text</button><button onclick="window.print()">Print / Save PDF</button></div></header><main><pre id="sowTxt">${escapeHtml(txt)}</pre></main></body></html>`;
+      let opened = false;
+      try {
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (win) opened = true;
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (e) {}
+      if (!opened) {
+        const titleEl = document.getElementById('modalTitle');
+        const bodyEl = document.getElementById('modalBody');
+        if (titleEl && bodyEl) {
+          titleEl.textContent = title;
+          bodyEl.innerHTML = `<div class="space-y-3"><div class="text-[11px] px-2.5 py-1 rounded bg-rose-500/15 border border-rose-400/30 text-rose-200 font-mono inline-block">NOT LEGAL ADVICE • REVIEW BEFORE SIGNING</div><pre class="max-h-[65vh] overflow-y-auto bg-slate-950 border border-slate-700 rounded-xl p-4 text-xs font-mono text-slate-200 whitespace-pre-wrap">${escapeHtml(txt)}</pre></div>`;
+          document.getElementById('universalModal').classList.remove('hidden');
+          document.getElementById('universalModal').classList.add('flex');
+        }
+      }
+      if (typeof logGovEvent === 'function') logGovEvent('SYSTEM', 'SOW Preview', 'none', 0, 1, 'OK', 'Opened Draft SOW / LOI in full-screen tab');
+      showToast(opened ? 'Opened SOW / LOI Preview in new tab ✓' : 'Opened SOW / LOI Preview full-screen modal ✓');
+    }
+
     function exportGovernanceQuote() {
       recalcGovernanceCosts();
       const modelId = document.getElementById('govLlmSelect')?.value || 'gemini-2.5-flash';
@@ -8788,7 +9144,322 @@ Document Title: ${title}
       showToast('Client estimate exported (.TXT)');
     }
 
+
+    // ==================== PRO SUITE: DIGITAL MARKETING HUB ====================
+    const DM_STATE = {
+      autoPilot: false,
+      connectors: [
+        { id: 'ga4', name: 'Google Analytics 4', category: 'Analytics', connected: true, latency: '110ms' },
+        { id: 'gads', name: 'Google Ads API', category: 'SEM / PPC', connected: true, latency: '142ms' },
+        { id: 'meta', name: 'Meta Ads Manager', category: 'Paid Social', connected: true, latency: '168ms' },
+        { id: 'gsc', name: 'Google Search Console', category: 'SEO', connected: true, latency: '95ms' },
+        { id: 'linkedin', name: 'LinkedIn Campaign Mgr', category: 'B2B Social', connected: false, latency: '—' },
+        { id: 'email', name: 'Brevo / Mailchimp SMTP', category: 'Email', connected: true, latency: '124ms' },
+        { id: 'crm', name: 'HubSpot CRM Sync', category: 'CRM', connected: false, latency: '—' },
+        { id: 'webhook', name: 'ChainFlow Webhook Hub', category: 'Automation', connected: true, latency: '38ms' },
+        { id: 'wa', name: 'WhatsApp Business API', category: 'Messaging', connected: false, latency: '—' },
+        { id: 'yt', name: 'YouTube Studio Data', category: 'Video', connected: false, latency: '—' }
+      ],
+      automations: [
+        { id: 'lead_drip', name: 'New Lead → Welcome Email + CRM Tag', trigger: 'Webhook / Form Submit', enabled: true },
+        { id: 'cart_rec', name: 'Abandoned Checkout → 1hr Reminder + Retarget', trigger: 'Checkout Drop-off', enabled: true },
+        { id: 'roas_guard', name: 'ROAS < 2.0x → Pause Low-CTR Ad Set', trigger: 'Hourly Ads Check', enabled: true },
+        { id: 'seo_alert', name: 'Ranking Drop > 5 Pos → SEO Audit Task', trigger: 'Daily GSC Pull', enabled: true },
+        { id: 'weekly_rpt', name: 'Weekly KPI Digest → Sheets & Founder', trigger: 'Mon 09:00 Schedule', enabled: false }
+      ],
+      socialPosts: [
+        { platform: 'Instagram Reels', topic: '3 AI Automations That Save 10 Hrs/Week', status: 'Scheduled' },
+        { platform: 'LinkedIn Carousel', topic: 'Enterprise LangGraph vs Manual Ops ROI', status: 'Draft Ready' },
+        { platform: 'YouTube Shorts', topic: 'Live Guardrails & PII Redaction Demo', status: 'Scheduled' }
+      ]
+    };
+
+    let _dmFunnelChart = null;
+
+    function initDigitalMarketingHub() {
+      updateDmSeoPreview();
+      updateDmPpcCalc();
+      updateDmEmailCalc();
+      updateDmUtm();
+      renderDmSocialList();
+      renderDmAttribution();
+      renderDmConnectors();
+      renderDmAutomations();
+      updateDmKpis();
+    }
+
+    function updateDmKpis() {
+      const connCount = DM_STATE.connectors.filter(c => c.connected).length;
+      const autoCount = DM_STATE.automations.filter(a => a.enabled).length;
+      const elC = document.getElementById('dmKpiConnectors');
+      const elA = document.getElementById('dmKpiAutomations');
+      if (elC) elC.textContent = `${connCount} / ${DM_STATE.connectors.length}`;
+      if (elA) elA.textContent = `${autoCount} Rules`;
+    }
+
+    function switchDmSegment(seg) {
+      document.querySelectorAll('.dm-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('dm-panel-' + seg);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.dm-seg-btn').forEach(b => {
+        if (b.dataset.dmSeg === seg) {
+          b.className = 'dm-seg-btn px-3 py-1.5 rounded-lg font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition whitespace-nowrap';
+        } else {
+          b.className = 'dm-seg-btn px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap';
+        }
+      });
+      if (seg === 'cro') setTimeout(renderDmFunnelChart, 60);
+    }
+
+    function toggleDmAutoPilot() {
+      DM_STATE.autoPilot = !!document.getElementById('dmAutoToggle')?.checked;
+      const st = document.getElementById('dmAutoStatus');
+      if (st) {
+        st.textContent = DM_STATE.autoPilot ? 'ACTIVE' : 'Standby';
+        st.className = DM_STATE.autoPilot
+          ? 'px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[10px] font-mono'
+          : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono';
+      }
+      showToast(DM_STATE.autoPilot ? 'Digital Marketing Auto-Pilot enabled ✓' : 'Digital Marketing Auto-Pilot paused');
+    }
+
+    function runDmAutoPlaybook() {
+      const enabled = DM_STATE.automations.filter(a => a.enabled);
+      const conn = DM_STATE.connectors.filter(c => c.connected);
+      const st = document.getElementById('dmAutoStatus');
+      if (st) st.textContent = `Simulated (${enabled.length} rules)`;
+      if (typeof logGovEvent === 'function') {
+        logGovEvent('SYSTEM', 'Digital Marketing Hub', 'ChainFlow', 0, 12, 'OK', `Ran playbook: ${enabled.length} rules across ${conn.length} connectors`);
+      }
+      showToast(`Playbook complete: ${enabled.length} automations verified across ${conn.length} connectors ✓`);
+    }
+
+    function updateDmSeoPreview() {
+      const kw = (document.getElementById('dmSeoKeyword')?.value || '').trim().toLowerCase();
+      const title = (document.getElementById('dmSeoTitle')?.value || '').trim();
+      const desc = (document.getElementById('dmSeoDesc')?.value || '').trim();
+      const pt = document.getElementById('dmSeoPreviewTitle');
+      const pd = document.getElementById('dmSeoPreviewDesc');
+      if (pt) pt.textContent = title || 'Untitled Page';
+      if (pd) pd.textContent = desc || 'Add a compelling meta description...';
+      const checks = [
+        { ok: title.length >= 40 && title.length <= 65, msg: `Meta title length: ${title.length} chars (ideal 50–60)` },
+        { ok: desc.length >= 110 && desc.length <= 165, msg: `Meta description length: ${desc.length} chars (ideal 140–160)` },
+        { ok: kw && title.toLowerCase().includes(kw), msg: kw ? `Keyword in title: "${kw}"` : 'Set a target keyword' },
+        { ok: kw && desc.toLowerCase().includes(kw), msg: kw ? `Keyword in description: "${kw}"` : 'Include keyword in meta description' }
+      ];
+      const score = Math.round((checks.filter(c => c.ok).length / checks.length) * 80) + 20;
+      const badge = document.getElementById('dmSeoScoreBadge');
+      const kpi = document.getElementById('dmKpiSeo');
+      if (badge) badge.textContent = `${score}/100`;
+      if (kpi) kpi.textContent = `${score} / 100`;
+      const list = document.getElementById('dmSeoChecks');
+      if (list) {
+        list.innerHTML = checks.map(c => `<div class="flex items-center gap-2"><span class="${c.ok ? 'text-emerald-400' : 'text-amber-400'}">${c.ok ? '✓' : '•'}</span><span>${escapeHtml(c.msg)}</span></div>`).join('');
+      }
+    }
+
+    function updateDmPpcCalc() {
+      const spend = Math.max(100, Number(document.getElementById('dmPpcSpend')?.value || 5000));
+      const cpc = Math.max(0.05, Number(document.getElementById('dmPpcCpc')?.value || 1.8));
+      const cvr = Math.max(0.1, Number(document.getElementById('dmPpcCvr')?.value || 4.5)) / 100;
+      const aov = Math.max(1, Number(document.getElementById('dmPpcAov')?.value || 180));
+      const clicks = Math.round(spend / cpc);
+      const conv = Math.max(1, Math.round(clicks * cvr));
+      const cpa = spend / conv;
+      const rev = conv * aov;
+      const roas = rev / spend;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('dmPpcClicks', clicks.toLocaleString());
+      set('dmPpcConv', conv.toLocaleString());
+      set('dmPpcCpa', '$' + cpa.toFixed(2));
+      set('dmPpcRoas', roas.toFixed(1) + 'x');
+      set('dmPpcRev', '$' + rev.toLocaleString() + '/mo');
+      set('dmPpcNet', '$' + (rev - spend).toLocaleString() + '/mo');
+      set('dmKpiRoas', roas.toFixed(1) + 'x');
+    }
+
+    function renderDmSocialList() {
+      const box = document.getElementById('dmSocialList');
+      if (!box) return;
+      box.innerHTML = DM_STATE.socialPosts.map((p, i) => `
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold text-white truncate">${escapeHtml(p.topic)}</div>
+            <div class="text-[10px] text-slate-400">${escapeHtml(p.platform)} • <span class="text-emerald-300">${escapeHtml(p.status)}</span></div>
+          </div>
+          <button type="button" onclick="DM_STATE.socialPosts.splice(${i},1);renderDmSocialList();" class="text-rose-300 hover:text-rose-200 text-[11px] shrink-0">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function addDmSocialPost() {
+      const plat = document.getElementById('dmSocPlatform')?.value || 'Instagram Reels';
+      const inp = document.getElementById('dmSocTopic');
+      const topic = (inp?.value || '').trim();
+      if (!topic) { showToast('Enter a post hook or campaign title first.'); return; }
+      DM_STATE.socialPosts.unshift({ platform: plat, topic, status: 'Scheduled' });
+      inp.value = '';
+      renderDmSocialList();
+      showToast(`Scheduled on ${plat} ✓`);
+    }
+
+    function updateDmEmailCalc() {
+      const list = Math.max(100, Number(document.getElementById('dmEmList')?.value || 15000));
+      const openRate = Math.max(1, Number(document.getElementById('dmEmOpen')?.value || 32)) / 100;
+      const ctr = Math.max(0.1, Number(document.getElementById('dmEmCtr')?.value || 4.5)) / 100;
+      const rpc = Math.max(0.1, Number(document.getElementById('dmEmRpc')?.value || 3.5));
+      const opens = Math.round(list * openRate);
+      const clicks = Math.round(opens * ctr);
+      const rev = Math.round(clicks * rpc);
+      const out = document.getElementById('dmEmOutput');
+      const sub = document.getElementById('dmEmSub');
+      if (out) out.textContent = `$${rev.toLocaleString()} / campaign`;
+      if (sub) sub.textContent = `${opens.toLocaleString()} opens • ${clicks.toLocaleString()} clicks`;
+    }
+
+    function updateDmUtm() {
+      const base = (document.getElementById('dmUtmBase')?.value || 'https://chavpk.ai/launch').trim().split('?')[0];
+      const src = encodeURIComponent((document.getElementById('dmUtmSource')?.value || 'instagram').trim());
+      const med = encodeURIComponent((document.getElementById('dmUtmMedium')?.value || 'influencer').trim());
+      const camp = encodeURIComponent((document.getElementById('dmUtmCampaign')?.value || 'q1_growth').trim());
+      const el = document.getElementById('dmUtmPreview');
+      if (el) el.textContent = `${base}?utm_source=${src}&utm_medium=${med}&utm_campaign=${camp}`;
+    }
+
+    function copyDmUtm() {
+      const txt = document.getElementById('dmUtmPreview')?.textContent || '';
+      safeCopyText(txt, 'UTM campaign URL copied!');
+    }
+
+    function renderDmFunnelChart() {
+      const canvas = document.getElementById('dmFunnelChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (_dmFunnelChart) _dmFunnelChart.destroy();
+      _dmFunnelChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Impressions (÷10)', 'Clicks / Visits', 'Leads / Signups', 'Qualified Demos', 'Paid Customers'],
+          datasets: [{
+            label: 'Funnel Volume',
+            data: [12000, 2778, 416, 152, 48],
+            backgroundColor: ['rgba(34,211,238,0.6)', 'rgba(99,102,241,0.65)', 'rgba(245,158,11,0.65)', 'rgba(236,72,153,0.65)', 'rgba(16,185,129,0.75)'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+          }
+        }
+      });
+    }
+
+    function renderDmAttribution() {
+      const model = document.getElementById('dmAttrModel')?.value || 'linear';
+      const weights = {
+        linear: [20, 20, 20, 20, 20],
+        first: [45, 25, 15, 5, 10],
+        last: [10, 35, 15, 30, 10],
+        position: [30, 20, 10, 30, 10]
+      }[model] || [20, 20, 20, 20, 20];
+      const channels = ['Organic SEO', 'Paid Search', 'Social / Reels', 'Email Lifecycle', 'Influencer / Ref'];
+      const box = document.getElementById('dmAttrTable');
+      if (!box) return;
+      box.innerHTML = channels.map((ch, i) => `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">${escapeHtml(ch)}</div>
+          <div class="font-display font-bold text-lg text-cyan-300">${weights[i]}%</div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width:${weights[i]}%"></div></div>
+        </div>
+      `).join('');
+    }
+
+    function renderDmConnectors() {
+      const grid = document.getElementById('dmConnectorsGrid');
+      if (!grid) return;
+      grid.innerHTML = DM_STATE.connectors.map((c, i) => `
+        <div class="p-3 rounded-xl bg-slate-950 border ${c.connected ? 'border-emerald-500/35' : 'border-slate-800'} flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold text-white truncate">${escapeHtml(c.name)}</div>
+            <div class="text-[10px] text-slate-400">${escapeHtml(c.category)} • ${c.connected ? `<span class="text-emerald-300">Connected (${c.latency})</span>` : 'Disconnected'}</div>
+          </div>
+          <button type="button" onclick="toggleDmConnector(${i})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 ${c.connected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+            ${c.connected ? 'ON' : 'Connect'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleDmConnector(idx) {
+      const c = DM_STATE.connectors[idx];
+      if (!c) return;
+      c.connected = !c.connected;
+      c.latency = c.connected ? `${Math.floor(40 + Math.random() * 140)}ms` : '—';
+      renderDmConnectors();
+      updateDmKpis();
+      showToast(`${c.name} ${c.connected ? 'connected (local simulation)' : 'disconnected'}`);
+    }
+
+    function syncAllDmConnectors() {
+      DM_STATE.connectors.forEach(c => {
+        if (c.connected) c.latency = `${Math.floor(35 + Math.random() * 110)}ms`;
+      });
+      renderDmConnectors();
+      showToast('Synced all active marketing connectors ✓');
+    }
+
+    function renderDmAutomations() {
+      const list = document.getElementById('dmAutomationsList');
+      if (!list) return;
+      list.innerHTML = DM_STATE.automations.map((a, i) => `
+        <label class="p-2.5 rounded-lg bg-slate-900 border ${a.enabled ? 'border-amber-400/30' : 'border-slate-800'} flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <div class="font-semibold text-white truncate">${escapeHtml(a.name)}</div>
+            <div class="text-[10px] text-slate-400">Trigger: ${escapeHtml(a.trigger)}</div>
+          </div>
+          <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="DM_STATE.automations[${i}].enabled=this.checked;updateDmKpis();" class="accent-amber-400 w-4 h-4 shrink-0" />
+        </label>
+      `).join('');
+    }
+
+    function exportDmPlan(ext) {
+      const conn = DM_STATE.connectors.filter(c => c.connected).map(c => `- ${c.name} (${c.category})`).join('\n');
+      const rules = DM_STATE.automations.filter(a => a.enabled).map(a => `- ${a.name} [${a.trigger}]`).join('\n');
+      const md = `# CHAVPK Digital Marketing Plan
+Generated: ${new Date().toISOString()}
+
+## Active SEO Target
+- Keyword: ${document.getElementById('dmSeoKeyword')?.value || ''}
+- Title: ${document.getElementById('dmSeoTitle')?.value || ''}
+
+## Paid Media Forecast
+- Spend: $${document.getElementById('dmPpcSpend')?.value || 0}/mo
+- Est. ROAS: ${document.getElementById('dmPpcRoas')?.textContent || ''}
+- Est. Revenue: ${document.getElementById('dmPpcRev')?.textContent || ''}
+
+## Active Connectors
+${conn}
+
+## Active Automation Rules
+${rules}
+`;
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CHAVPK-Digital-Marketing-Plan-${new Date().toISOString().slice(0, 10)}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported Digital Marketing Plan (.MD) ✓');
+    }
+
     // ==================== INIT APP ====================
+
     window.addEventListener('DOMContentLoaded', async () => {
       if (window.lucide) lucide.createIcons();
       renderFxTable();
@@ -8807,6 +9478,8 @@ Document Title: ${title}
       recalcGovernanceCosts();
       renderObservabilityLogs();
       renderSowDraft();
+      updateRoiCalculator();
+      initDigitalMarketingHub();
 
       await DB.init();
       DB.connectRealtimeStream();

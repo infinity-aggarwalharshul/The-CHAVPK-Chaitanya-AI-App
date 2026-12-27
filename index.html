@@ -21,6 +21,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- problem_solver.js inlined below as window.CHAVPKProblemSolver for single-file portability -->
   <script type="application/ld+json">
   {
@@ -110,6 +112,8 @@
     button { transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease; cursor: pointer; }
     button:active:not(:disabled) { transform: scale(0.98); }
     button:focus-visible { outline: 2px solid rgba(34, 211, 238, 0.65); outline-offset: 2px; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: rgba(15, 23, 42, 0.96); color: #e2e8f0; border: 1px solid rgba(34, 211, 238, 0.4); }
+    .leaflet-container { background: #060913; font-family: 'Inter', sans-serif; }
   </style>
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
@@ -838,9 +842,43 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-7 flex flex-col items-center justify-center bg-slate-950/70 rounded-2xl border border-cyan-500/25 p-4 relative overflow-hidden">
-            <canvas id="virtualGlobeCanvas" width="460" height="400" class="max-w-full h-auto cursor-grab touch-none"></canvas>
-            <div class="text-[11px] text-cyan-300/80 mt-2 text-center">Drag to rotate (mouse or touch) • Click glowing amber nodes to inspect clients</div>
+          <div class="lg:col-span-7 flex flex-col bg-slate-950/70 rounded-2xl border border-cyan-500/25 p-3 sm:p-4 relative overflow-hidden space-y-3">
+            <!-- Map Mode Toggle & Layer Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px]">
+                <button type="button" id="globeModeBtn-3d" onclick="switchGlobeViewMode('3d')" class="px-3 py-1.5 rounded-lg font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition">3D Satellite Globe</button>
+                <button type="button" id="globeModeBtn-satellite" onclick="switchGlobeViewMode('satellite')" class="px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">🛰️ Satellite Map (Hybrid)</button>
+              </div>
+              <select id="satLayerSelect" onchange="switchSatelliteBasemap(this.value)" class="hidden bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] text-cyan-200 focus:outline-none">
+                <option value="hybrid">Hybrid Satellite (Imagery + Roads + Labels)</option>
+                <option value="imagery">Pure Satellite (Esri World Imagery)</option>
+                <option value="streets">Street Map (Esri World Street)</option>
+                <option value="dark">Enterprise Dark Canvas</option>
+              </select>
+            </div>
+
+            <!-- Open-Source Geocoding Search (Photon / OpenStreetMap) -->
+            <form id="satGeocodeBar" onsubmit="searchSatelliteLocation(event)" class="hidden flex flex-wrap items-center gap-2 text-xs">
+              <input id="satPlaceInput" type="text" placeholder="Search real-world city or address (e.g., Jagadhri, Bengaluru, London)..." class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white focus:border-cyan-400 focus:outline-none" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">Locate</button>
+              <button type="button" onclick="resetSatelliteView()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">World</button>
+              <span id="satGeoStatus" class="text-[11px] text-slate-400 w-full sm:w-auto"></span>
+            </form>
+
+            <!-- Mode A: Existing D3 3D Orthographic Globe -->
+            <div id="globe3dContainer" class="flex flex-col items-center justify-center">
+              <canvas id="virtualGlobeCanvas" width="460" height="400" class="max-w-full h-auto cursor-grab touch-none"></canvas>
+              <div class="text-[11px] text-cyan-300/80 mt-2 text-center">Drag to rotate (mouse or touch) • Click glowing amber nodes to inspect clients</div>
+            </div>
+
+            <!-- Mode B: Real-World Keyless Satellite Hybrid Map (Leaflet + Esri ArcGIS) -->
+            <div id="satMapContainer" class="hidden space-y-2">
+              <div id="satelliteLeafletMap" class="w-full rounded-xl border border-cyan-500/30 overflow-hidden" style="height: 400px;"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+                <span>APIs: <strong>Leaflet 1.9.4</strong> (BSD-2) • <strong>Esri ArcGIS World Imagery &amp; Labels</strong> (keyless) • <strong>Photon / OSM</strong> geocoder</span>
+                <span class="text-emerald-300 font-mono" id="satCoordsLabel">Lat/Lng ready</span>
+              </div>
+            </div>
           </div>
 
           <div class="lg:col-span-5 space-y-3">
@@ -4145,7 +4183,7 @@
           btn.classList.add('text-slate-300');
         }
       });
-      if (tab === 'globe') renderGlobeClients();
+      if (tab === 'globe') { renderGlobeClients(); if (globeViewMode === 'satellite' && satMapInstance) setTimeout(() => satMapInstance.invalidateSize(), 120); }
       if (tab === 'pricing') refreshPricingView();
       if (tab === 'agent') renderTaskCenter();
       if (tab === 'governance') { renderGovPolicies(); renderObservabilityLogs(); recalcGovernanceCosts(); }
@@ -4757,6 +4795,184 @@
       [[114,-22],[129,-14],[142,-11],[153,-26],[149,-37],[138,-35],[124,-34],[114,-22]]
     ];
 
+
+    // ==================== REAL-WORLD SATELLITE HYBRID MAP (LEAFLET + ARCGIS + PHOTON/OSM) ====================
+    let globeViewMode = '3d';
+    let satMapInstance = null;
+    let satBaseLayers = {};
+    let satOverlayLayers = [];
+    let satClientMarkersLayer = null;
+    let satClientMarkers = new Map();
+    let satSearchMarker = null;
+
+    function switchGlobeViewMode(mode) {
+      globeViewMode = mode;
+      const isSat = mode === 'satellite';
+      const btn3d = document.getElementById('globeModeBtn-3d');
+      const btnSat = document.getElementById('globeModeBtn-satellite');
+      const c3d = document.getElementById('globe3dContainer');
+      const cSat = document.getElementById('satMapContainer');
+      const layerSel = document.getElementById('satLayerSelect');
+      const geoBar = document.getElementById('satGeocodeBar');
+      const spinBtn = document.getElementById('globeSpinBtn');
+
+      if (btn3d) btn3d.className = !isSat ? 'px-3 py-1.5 rounded-lg font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition' : 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+      if (btnSat) btnSat.className = isSat ? 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 transition' : 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+      if (c3d) c3d.classList.toggle('hidden', isSat);
+      if (cSat) cSat.classList.toggle('hidden', !isSat);
+      if (layerSel) layerSel.classList.toggle('hidden', !isSat);
+      if (geoBar) geoBar.classList.toggle('hidden', !isSat);
+      if (spinBtn) spinBtn.classList.toggle('hidden', isSat);
+
+      if (isSat) {
+        initSatelliteMap();
+        setTimeout(() => {
+          if (satMapInstance) {
+            satMapInstance.invalidateSize();
+            syncSatelliteMarkers(window._filteredGlobeClients || state.clients);
+          }
+        }, 120);
+      }
+    }
+
+    function initSatelliteMap() {
+      if (satMapInstance) return;
+      const el = document.getElementById('satelliteLeafletMap');
+      if (!el || typeof L === 'undefined') {
+        const st = document.getElementById('satGeoStatus');
+        if (st) st.textContent = 'Satellite map library unavailable offline. Use 3D Globe.';
+        return;
+      }
+      satMapInstance = L.map(el, {
+        center: [22.97, 78.65],
+        zoom: 4,
+        worldCopyJump: true,
+        zoomControl: true
+      });
+
+      // Verified keyless ArcGIS MapServer tiles ({z}/{y}/{x} order)
+      satBaseLayers = {
+        imagery: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Imagery &copy; Esri, Earthstar Geographics &amp; GIS Community'
+        }),
+        streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+        }),
+        dark: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16,
+          attribution: 'Map &copy; Esri, &copy; OpenStreetMap contributors'
+        })
+      };
+      satOverlayLayers = [
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          opacity: 0.72
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        })
+      ];
+
+      satClientMarkersLayer = L.layerGroup().addTo(satMapInstance);
+      switchSatelliteBasemap(document.getElementById('satLayerSelect')?.value || 'hybrid');
+
+      satMapInstance.on('mousemove', e => {
+        const lbl = document.getElementById('satCoordsLabel');
+        if (lbl && e.latlng) lbl.textContent = `Lat ${e.latlng.lat.toFixed(4)}, Lng ${e.latlng.lng.toFixed(4)}`;
+      });
+
+      syncSatelliteMarkers(window._filteredGlobeClients || state.clients);
+    }
+
+    function switchSatelliteBasemap(mode) {
+      if (!satMapInstance) return;
+      Object.values(satBaseLayers).forEach(l => { if (satMapInstance.hasLayer(l)) satMapInstance.removeLayer(l); });
+      satOverlayLayers.forEach(l => { if (satMapInstance.hasLayer(l)) satMapInstance.removeLayer(l); });
+      if (mode === 'hybrid') {
+        satBaseLayers.imagery.addTo(satMapInstance);
+        satOverlayLayers.forEach(l => l.addTo(satMapInstance));
+      } else if (mode === 'imagery') {
+        satBaseLayers.imagery.addTo(satMapInstance);
+      } else if (mode === 'streets') {
+        satBaseLayers.streets.addTo(satMapInstance);
+      } else {
+        satBaseLayers.dark.addTo(satMapInstance);
+        satOverlayLayers[1].addTo(satMapInstance);
+      }
+    }
+
+    function syncSatelliteMarkers(list) {
+      if (!satMapInstance || !satClientMarkersLayer || typeof L === 'undefined') return;
+      satClientMarkersLayer.clearLayers();
+      satClientMarkers.clear();
+      (list || []).forEach(c => {
+        if (typeof c.lat !== 'number' || typeof c.lng !== 'number') return;
+        const isSel = state.selectedClient && state.selectedClient.name === c.name;
+        const marker = L.circleMarker([c.lat, c.lng], {
+          radius: isSel ? 9 : 7,
+          color: '#fef3c7',
+          weight: 2,
+          fillColor: isSel ? '#22d3ee' : '#f59e0b',
+          fillOpacity: 0.92
+        }).addTo(satClientMarkersLayer);
+        marker.bindPopup(`
+          <div style="min-width:170px;font-size:11px;line-height:1.4">
+            <div style="font-weight:700;color:#22d3ee">${escapeHtml(c.name)}</div>
+            <div style="color:#cbd5e1">${escapeHtml(c.city)} • ${escapeHtml(c.region)}</div>
+            <div style="color:#34d399;font-weight:600;margin-top:2px">${escapeHtml(c.value)}</div>
+            <div style="color:#94a3b8;margin-top:2px">${escapeHtml(c.need)}</div>
+          </div>
+        `);
+        marker.on('click', () => selectGlobeClient(c));
+        satClientMarkers.set(c.name, marker);
+      });
+    }
+
+    function resetSatelliteView() {
+      if (!satMapInstance) return;
+      satMapInstance.flyTo([20, 15], 2, { duration: 0.8 });
+      const st = document.getElementById('satGeoStatus');
+      if (st) st.textContent = '';
+    }
+
+    async function searchSatelliteLocation(e) {
+      e.preventDefault();
+      const q = (document.getElementById('satPlaceInput')?.value || '').trim();
+      const st = document.getElementById('satGeoStatus');
+      if (!q) { if (st) st.textContent = 'Enter a city or address.'; return; }
+      initSatelliteMap();
+      if (!satMapInstance) return;
+      if (st) st.textContent = 'Searching OpenStreetMap (Photon)...';
+      try {
+        const res = await fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=1');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const feat = data && data.features && data.features[0];
+        if (!feat || !feat.geometry || !feat.geometry.coordinates) {
+          if (st) st.textContent = 'No match found for "' + q + '".';
+          return;
+        }
+        const [lng, lat] = feat.geometry.coordinates;
+        const p = feat.properties || {};
+        const label = [p.name, p.city, p.state, p.country].filter(Boolean).join(', ') || q;
+        if (satSearchMarker) satMapInstance.removeLayer(satSearchMarker);
+        satSearchMarker = L.circleMarker([lat, lng], {
+          radius: 8,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: '#10b981',
+          fillOpacity: 0.95
+        }).addTo(satMapInstance);
+        satSearchMarker.bindPopup(`<div style="font-size:11px"><strong style="color:#34d399">${escapeHtml(label)}</strong><br/>${lat.toFixed(5)}, ${lng.toFixed(5)}</div>`).openPopup();
+        satMapInstance.flyTo([lat, lng], 12, { duration: 1.0 });
+        if (st) st.textContent = `Found: ${label}`;
+      } catch (err) {
+        if (st) st.textContent = 'Geocoder unreachable right now (try offline client list).';
+      }
+    }
+
     function initVirtualGlobe() {
       const canvas = document.getElementById('virtualGlobeCanvas');
       if (!canvas || typeof d3 === 'undefined') return;
@@ -4867,6 +5083,11 @@
         <button type="button" onclick="launchClientTaskFromGlobe()" class="w-full py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400 transition">
           Launch Client Task in Task Mode &rarr;
         </button>`;
+      if (satMapInstance && typeof c.lat === 'number' && typeof c.lng === 'number') {
+        satMapInstance.flyTo([c.lat, c.lng], 9, { duration: 0.9 });
+        const mk = satClientMarkers.get(c.name);
+        if (mk) setTimeout(() => mk.openPopup(), 350);
+      }
       showToast('Focused on ' + c.name);
     }
 
@@ -4906,6 +5127,7 @@
         </div>
       `).join('') : '<div class="p-3 rounded-xl bg-slate-900/70 text-xs text-slate-400">No matching enterprise clients in this filter.</div>';
       window._filteredGlobeClients = list;
+      if (satMapInstance) syncSatelliteMarkers(list);
     }
 
     function selectGlobeClientByName(idx) {
